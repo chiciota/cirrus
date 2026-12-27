@@ -24,7 +24,7 @@ The project roadmap and phase acceptance criteria live in `PLAN.md` at the repos
 - **Data flow:** Network -> Room -> `Flow` -> `ViewModel` -> Compose. UI reads solely from Room so offline mode works naturally.
 - **Navigation:** Use Jetpack Navigation 3 (`androidx.navigation3`) exclusively. Do **not** use `navigation-compose`, `NavController`, or `NavHost`.
 - **Charts:** Custom Compose `Canvas` (no third-party charting library).
-- **Toolchain (Set B):** AGP `8.13.2`, Gradle `8.14.3`, `compileSdk`/`targetSdk` `36`, `minSdk` `26`, Kotlin `2.3.21`, KSP `2.3.16`, Compose BOM `2026.06.01`, Hilt `2.58`, Room `2.8.5`, Navigation 3 `1.2.2`, Lifecycle `2.10.0`, Core `1.18.0`, Activity `1.13.1`, Coroutines `1.11.0`, kotlinx.serialization `1.11.0`. Do not mix Set A and Set B versions.
+- **Toolchain (Set B):** AGP `8.13.2`, Gradle `8.14.3`, `compileSdk`/`targetSdk` `36`, `minSdk` `26`, Kotlin `2.3.21`, KSP `2.3.16`, Compose BOM `2026.06.01`, Hilt `2.58`, Room `2.8.5`, Navigation 3 `1.2.2`, Lifecycle `2.10.0`, Core `1.18.0`, Activity `1.13.1`, Coroutines `1.11.0`, kotlinx.serialization `1.11.0`, Retrofit `3.0.0`, OkHttp `5.4.0` (`5.5.x` requires `compileSdk 37`). Do not mix Set A and Set B versions.
 
 ## Verification
 

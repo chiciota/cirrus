@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.chiciota.cirrus.data.local.CirrusDatabase
+import io.github.chiciota.cirrus.data.local.dao.ForecastDao
 import io.github.chiciota.cirrus.data.local.dao.PlaceDao
 import javax.inject.Singleton
 
@@ -23,8 +24,13 @@ object DatabaseModule {
         context,
         CirrusDatabase::class.java,
         "cirrus.db",
-    ).build()
+    )
+        .addMigrations(CirrusDatabase.MIGRATION_1_2)
+        .build()
 
     @Provides
     fun providePlaceDao(database: CirrusDatabase): PlaceDao = database.placeDao()
+
+    @Provides
+    fun provideForecastDao(database: CirrusDatabase): ForecastDao = database.forecastDao()
 }

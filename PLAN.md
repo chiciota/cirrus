@@ -74,7 +74,7 @@ Cerințele sunt citite din pachetele publicate, dar niciun set nu a fost încă 
 | Hilt | 2.61 | 2.58 (de la 2.59 cere AGP 9) |
 | kotlinx.serialization | 1.13.0 | 1.11.0 |
 
-- **La fel în ambele:** KSP 2.3.16, Navigation 3 1.2.2, Glance 1.2.0, Room 2.8.5, WorkManager 2.12.0, DataStore 1.3.0, Activity 1.13.1, coroutines 1.11.0, Retrofit 3.0.0, OkHttp 5.5.1, MapLibre 13.8.1 (nu varianta `-globe`), suncalc 3.11.
+- **La fel în ambele:** KSP 2.3.16, Navigation 3 1.2.2, Glance 1.2.0, Room 2.8.5, WorkManager 2.12.0, DataStore 1.3.0, Activity 1.13.1, coroutines 1.11.0, Retrofit 3.0.0, OkHttp 5.5.1 *(pe Setul B: **OkHttp 5.4.0**, deoarece `okhttp-android 5.5.0+` cere `compileSdk 37`)*, MapLibre 13.8.1 (nu varianta `-globe`), suncalc 3.11.
 - **De ce Kotlin 2.4.21:** Hilt 2.61 include cititorul de metadate Kotlin 2.3.21, care acoperă cel mult Kotlin 2.4. AGP 9.5.3 aduce implicit 2.2.10, deci versiunea se declară explicit.
 - **Regula de coborâre:** dacă primul build pe setul A dă conflicte de versiuni, agentul are cel mult **două** încercări de reparare. Apoi trece **complet** pe setul B, fără să mai întrebe, notează motivul în `PLAN.md` și continuă. Seturile nu se amestecă.
 - **Navigație:** numai Navigation 3 (`androidx.navigation3`). Fără `navigation-compose`, `NavController` sau `NavHost`.
@@ -106,10 +106,10 @@ Cerințele sunt citite din pachetele publicate, dar niciun set nu a fost încă 
 **Gata când:** `./gradlew :domain:test testDebugUnitTest lintDebug assembleDebug` trece și aplicația pornește pe telefon.
 
 ### Faza 2: Datele
-- [ ] Clienți Open-Meteo: prognoză (`past_days=1`, `forecast_days=10`, `timezone=auto`), calitatea aerului, căutare de orașe.
-- [ ] Selectarea modelului, cu UV și vizibilitate completate din Auto. Temperatura și ploaia **nu** se amestecă între modele.
-- [ ] Room: orașe și ultima prognoză pentru fiecare, cu ora și modelul. Reîmprospătare la deschidere dacă datele sunt mai vechi de 30 de minute.
-- [ ] Coordonate rotunjite la 2 zecimale înainte de trimitere.
+- [x] Clienți Open-Meteo: prognoză (`past_days=1`, `forecast_days=10`, `timezone=auto`), calitatea aerului, căutare de orașe.
+- [x] Selectarea modelului, cu UV și vizibilitate completate din Auto. Temperatura și ploaia **nu** se amestecă între modele.
+- [x] Room: orașe și ultima prognoză pentru fiecare, cu ora și modelul. Reîmprospătare la deschidere dacă datele sunt mai vechi de 30 de minute.
+- [x] Coordonate rotunjite la 2 zecimale înainte de trimitere.
 
 **Gata când:** testele acoperă valori `null`, schimbarea orei, oraș din alt fus orar, lipsa internetului și toate cele trei modele.
 
