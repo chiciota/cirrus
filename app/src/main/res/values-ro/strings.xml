@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cirrus</string>
+    <string name="foundation_headline">Cirrus</string>
+    <string name="foundation_subtitle">Fundația meteo este pregătită</string>
+    <string name="foundation_saved_places_count">Orașe salvate: %1$d</string>
+</resources>

@@ -1,0 +1,40 @@
+# Gradle & Build
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Android / Local configuration
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Signing keys & secrets (never commit)
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+google-services.json
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+.vscode/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+*.hprof
