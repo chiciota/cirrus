@@ -4,4 +4,39 @@
     <string name="foundation_headline">Cirrus</string>
     <string name="foundation_subtitle">Fundația meteo este pregătită</string>
     <string name="foundation_saved_places_count">Orașe salvate: %1$d</string>
+
+    <!-- One-line summary: units & joiner -->
+    <string name="unit_celsius">°C</string>
+    <string name="unit_fahrenheit">°F</string>
+    <string name="summary_joiner">%1$s, %2$s</string>
+    <string name="summary_hour_format">%1$02d:00</string>
+
+    <!-- One-line summary: temperature comparison -->
+    <string name="summary_warmer_yesterday">Cu %1$d%2$s mai cald ca ieri</string>
+    <string name="summary_colder_yesterday">Cu %1$d%2$s mai rece ca ieri</string>
+    <string name="summary_similar_yesterday">Ca ieri</string>
+    <string name="summary_warmer_tomorrow">Mâine cu %1$d%2$s mai cald</string>
+    <string name="summary_colder_tomorrow">Mâine cu %1$d%2$s mai rece</string>
+    <string name="summary_similar_tomorrow">Mâine ca azi</string>
+
+    <!-- One-line summary: weather events -->
+    <string name="summary_event_thunderstorm_after">furtună după %1$s</string>
+    <string name="summary_event_thunderstorm_now">furtună acum</string>
+    <string name="summary_event_freezing_rain_after">polei după %1$s</string>
+    <string name="summary_event_freezing_rain_now">polei acum</string>
+    <string name="summary_event_snow_after">ninsoare după %1$s</string>
+    <string name="summary_event_snow_stops">ninsoarea se oprește la %1$s</string>
+    <string name="summary_event_snow_continues">ninge în continuare</string>
+    <string name="summary_event_rain_after">plouă după %1$s</string>
+    <string name="summary_event_rain_stops">ploaia se oprește la %1$s</string>
+    <string name="summary_event_rain_continues">plouă în continuare</string>
+    <string name="summary_event_wind_after">vânt puternic după %1$s</string>
+    <string name="summary_event_wind_now">vânt puternic</string>
+    <string name="summary_event_fog_after">ceață după %1$s</string>
+    <string name="summary_event_fog_now">ceață acum</string>
+    <string name="summary_event_frost_after">îngheț după %1$s</string>
+    <string name="summary_event_frost_now">îngheț acum</string>
+    <string name="summary_event_high_uv_after">UV ridicat după %1$s</string>
+    <string name="summary_event_high_uv_now">UV ridicat acum</string>
+    <string name="summary_event_none">fără ploaie</string>
 </resources>

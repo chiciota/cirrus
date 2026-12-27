@@ -4,4 +4,39 @@
     <string name="foundation_headline">Cirrus</string>
     <string name="foundation_subtitle">Weather foundation ready</string>
     <string name="foundation_saved_places_count">Saved places: %1$d</string>
+
+    <!-- One-line summary: units & joiner -->
+    <string name="unit_celsius">°C</string>
+    <string name="unit_fahrenheit">°F</string>
+    <string name="summary_joiner">%1$s, %2$s</string>
+    <string name="summary_hour_format">%1$02d:00</string>
+
+    <!-- One-line summary: temperature comparison -->
+    <string name="summary_warmer_yesterday">%1$d%2$s warmer than yesterday</string>
+    <string name="summary_colder_yesterday">%1$d%2$s cooler than yesterday</string>
+    <string name="summary_similar_yesterday">Like yesterday</string>
+    <string name="summary_warmer_tomorrow">%1$d%2$s warmer tomorrow</string>
+    <string name="summary_colder_tomorrow">%1$d%2$s cooler tomorrow</string>
+    <string name="summary_similar_tomorrow">Tomorrow like today</string>
+
+    <!-- One-line summary: weather events -->
+    <string name="summary_event_thunderstorm_after">storms after %1$s</string>
+    <string name="summary_event_thunderstorm_now">storms now</string>
+    <string name="summary_event_freezing_rain_after">freezing rain after %1$s</string>
+    <string name="summary_event_freezing_rain_now">freezing rain now</string>
+    <string name="summary_event_snow_after">snow after %1$s</string>
+    <string name="summary_event_snow_stops">snow stops at %1$s</string>
+    <string name="summary_event_snow_continues">snow continues</string>
+    <string name="summary_event_rain_after">rain after %1$s</string>
+    <string name="summary_event_rain_stops">rain stops at %1$s</string>
+    <string name="summary_event_rain_continues">rain continues</string>
+    <string name="summary_event_wind_after">strong wind after %1$s</string>
+    <string name="summary_event_wind_now">strong wind</string>
+    <string name="summary_event_fog_after">fog after %1$s</string>
+    <string name="summary_event_fog_now">fog now</string>
+    <string name="summary_event_frost_after">frost after %1$s</string>
+    <string name="summary_event_frost_now">frost now</string>
+    <string name="summary_event_high_uv_after">high UV after %1$s</string>
+    <string name="summary_event_high_uv_now">high UV now</string>
+    <string name="summary_event_none">no rain</string>
 </resources>

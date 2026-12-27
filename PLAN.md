@@ -115,10 +115,10 @@ Cerințele sunt citite din pachetele publicate, dar niciun set nu a fost încă 
 
 ### Faza 3: Rezumatul pe o linie
 `SummaryEngine` întoarce date structurate, iar textul se formează din resurse, ca să meargă în ambele limbi.
-- [ ] **Partea 1, comparația:** maxima de azi față de ieri. Sub 2°C diferență: „ca ieri”. După ora 18: mâine față de azi.
-- [ ] **Partea 2, evenimentul următor din 18 ore**, în ordinea: furtună, polei, ninsoare, ploaie, vânt puternic, ceață, îngheț, UV ridicat. Dacă nu e nimic: „fără ploaie”.
-- [ ] Ploaia contează de la 50% probabilitate și 0,2 mm/oră. Dacă plouă deja, spune când se oprește.
-- [ ] Ore întregi, nu minute. Țintă: cel mult 60 de caractere.
+- [x] **Partea 1, comparația:** maxima de azi față de ieri. Sub 2°C diferență: „ca ieri”. După ora 18: mâine față de azi.
+- [x] **Partea 2, evenimentul următor din 18 ore**, în ordinea: furtună, polei, ninsoare, ploaie, vânt puternic, ceață, îngheț, UV ridicat. Dacă nu e nimic: „fără ploaie”.
+- [x] Ploaia contează de la 50% probabilitate și 0,2 mm/oră. Dacă plouă deja, spune când se oprește.
+- [x] Ore întregi, nu minute. Țintă: cel mult 60 de caractere.
 
 **Gata când:** trec cel puțin 25 de scenarii în tabelul de teste, în ambele limbi, inclusiv „Cu 4°C mai rece ca ieri, plouă după 17:00”.
 
