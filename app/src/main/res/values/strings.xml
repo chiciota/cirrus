@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Cirrus</string>
-    <string name="foundation_headline">Cirrus</string>
-    <string name="foundation_subtitle">Weather foundation ready</string>
-    <string name="foundation_saved_places_count">Saved places: %1$d</string>
 
-    <!-- One-line summary: units & joiner -->
+    <!-- Units & joiners -->
     <string name="unit_celsius">°C</string>
     <string name="unit_fahrenheit">°F</string>
+    <string name="temp_degree_value">%1$d°</string>
+    <string name="unit_kmh_value">%1$d km/h</string>
+    <string name="unit_percent_value">%1$d%%</string>
+    <string name="unit_hpa_value">%1$d hPa</string>
+    <string name="unit_km_value">%1$.1f km</string>
+    <string name="unit_m_value">%1$d m</string>
+    <string name="unit_mm_value">%1$.1f mm</string>
     <string name="summary_joiner">%1$s, %2$s</string>
     <string name="summary_hour_format">%1$02d:00</string>
 
@@ -39,4 +43,76 @@
     <string name="summary_event_high_uv_after">high UV after %1$s</string>
     <string name="summary_event_high_uv_now">high UV now</string>
     <string name="summary_event_none">no rain</string>
+
+    <!-- WMO weather condition labels -->
+    <string name="weather_clear">Clear sky</string>
+    <string name="weather_mainly_clear">Mainly clear</string>
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_overcast">Overcast</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_freezing_drizzle">Freezing drizzle</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_heavy_rain">Heavy rain</string>
+    <string name="weather_freezing_rain">Freezing rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_rain_showers">Rain showers</string>
+    <string name="weather_snow_showers">Snow showers</string>
+    <string name="weather_thunderstorm">Thunderstorm</string>
+    <string name="weather_thunderstorm_hail">Thunderstorm with hail</string>
+    <string name="weather_unknown">Weather</string>
+
+    <!-- Home screen layout & sections -->
+    <string name="home_feels_like">Feels like %1$s</string>
+    <string name="home_high_short">H %1$s</string>
+    <string name="home_low_short">L %1$s</string>
+    <string name="home_section_hourly">Next 24 hours</string>
+    <string name="home_section_daily">Daily forecast</string>
+    <string name="home_section_details">Details</string>
+    <string name="home_now">Now</string>
+    <string name="home_today">Today</string>
+    <string name="home_refresh_cd">Refresh weather</string>
+    <string name="home_loading_cd">Loading weather forecast</string>
+
+    <!-- Home screen metric cards -->
+    <string name="metric_wind">Wind</string>
+    <string name="metric_wind_gusts">Gusts %1$s</string>
+    <string name="metric_humidity">Humidity</string>
+    <string name="metric_dew_point">Dew point %1$s</string>
+    <string name="metric_uv">UV index</string>
+    <string name="metric_uv_low">Low</string>
+    <string name="metric_uv_moderate">Moderate</string>
+    <string name="metric_uv_high">High</string>
+    <string name="metric_uv_very_high">Very high</string>
+    <string name="metric_uv_extreme">Extreme</string>
+    <string name="metric_pressure">Pressure</string>
+    <string name="metric_visibility">Visibility</string>
+    <string name="metric_precipitation">Precipitation</string>
+    <string name="metric_precipitation_chance">Chance %1$d%%</string>
+    <string name="metric_sun">Sun</string>
+    <string name="metric_sunrise">Rise %1$s</string>
+    <string name="metric_sunset">Set %1$s</string>
+    <string name="metric_air_quality">Air quality</string>
+    <string name="metric_aqi_value">EU AQI %1$d</string>
+    <string name="metric_aqi_good">Good</string>
+    <string name="metric_aqi_fair">Fair</string>
+    <string name="metric_aqi_moderate">Moderate</string>
+    <string name="metric_aqi_poor">Poor</string>
+    <string name="metric_aqi_very_poor">Very poor</string>
+    <string name="metric_aqi_extremely_poor">Extremely poor</string>
+
+    <!-- Home screen states -->
+    <string name="home_offline_updated">Offline · updated %1$s</string>
+    <string name="home_error_title">Couldn\'t load weather</string>
+    <string name="home_error_subtitle">Check your internet connection and try again.</string>
+    <string name="action_retry">Try again</string>
+    <string name="home_empty_title">No city selected</string>
+    <string name="home_empty_subtitle">Choose a city to see your morning summary and forecast.</string>
+    <string name="home_empty_add_bucharest">Add Bucharest</string>
+
+    <!-- Alert severity badges -->
+    <string name="alert_code_yellow">Yellow</string>
+    <string name="alert_code_orange">Orange</string>
+    <string name="alert_code_red">Red</string>
+    <string name="alert_meta_separator">%1$s · %2$s</string>
 </resources>

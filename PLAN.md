@@ -123,9 +123,9 @@ Cerințele sunt citite din pachetele publicate, dar niciun set nu a fost încă 
 **Gata când:** trec cel puțin 25 de scenarii în tabelul de teste, în ambele limbi, inclusiv „Cu 4°C mai rece ca ieri, plouă după 17:00”.
 
 ### Faza 4: Ecranul principal
-- [ ] Temă: culori light și dark, un font cu ă â î ș ț, cifre de lățime egală, gradient după 5 grupe de vreme × 4 momente ale zilei, cu tranziție lentă.
-- [ ] Ordinea: oraș → banner de avertizare (doar dacă există) → temperatură → rezumat → 24 de ore → zilele → carduri pe 2 coloane.
-- [ ] Stări complete: încărcare, offline cu ora actualizării, eroare cu reîncercare, niciun oraș ales.
+- [x] Temă: culori light și dark, un font cu ă â î ș ț, cifre de lățime egală, gradient după 5 grupe de vreme × 4 momente ale zilei, cu tranziție lentă.
+- [x] Ordinea: oraș → banner de avertizare (doar dacă există) → temperatură → rezumat → 24 de ore → zilele → carduri pe 2 coloane.
+- [x] Stări complete: încărcare, offline cu ora actualizării, eroare cu reîncercare, niciun oraș ales.
 
 **Gata când:** textul are contrast de minim 4,5:1 pe toate gradientele și ecranul arată bine în light, dark, font mărit la 200% și ecran îngust.
 

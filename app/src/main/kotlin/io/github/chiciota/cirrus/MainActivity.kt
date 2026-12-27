@@ -1,7 +1,9 @@
 package io.github.chiciota.cirrus
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
@@ -15,6 +17,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.chiciota.cirrus.ui.home.HomeScreen
+import io.github.chiciota.cirrus.ui.home.HomeUiState
 import io.github.chiciota.cirrus.ui.home.HomeViewModel
 import io.github.chiciota.cirrus.ui.navigation.CirrusDestination
 import io.github.chiciota.cirrus.ui.theme.CirrusTheme
@@ -23,11 +26,12 @@ import io.github.chiciota.cirrus.ui.theme.CirrusTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         setContent {
-            CirrusTheme {
-                CirrusApp(activity = this)
-            }
+            CirrusApp(activity = this)
         }
     }
 }
@@ -53,7 +57,15 @@ private fun CirrusApp(activity: ComponentActivity) {
                     factory = activity.defaultViewModelProviderFactory,
                 )
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-                HomeScreen(uiState = uiState)
+                val atmosphere = (uiState as? HomeUiState.Content)?.atmosphere
+
+                CirrusTheme(atmosphere = atmosphere) {
+                    HomeScreen(
+                        uiState = uiState,
+                        onRefresh = { viewModel.refreshStaleForecasts(force = true) },
+                        onAddDefaultPlace = { viewModel.addDefaultPlace() },
+                    )
+                }
             }
         },
     )

@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Cirrus</string>
-    <string name="foundation_headline">Cirrus</string>
-    <string name="foundation_subtitle">Fundația meteo este pregătită</string>
-    <string name="foundation_saved_places_count">Orașe salvate: %1$d</string>
 
-    <!-- One-line summary: units & joiner -->
+    <!-- Units & joiners -->
     <string name="unit_celsius">°C</string>
     <string name="unit_fahrenheit">°F</string>
+    <string name="temp_degree_value">%1$d°</string>
+    <string name="unit_kmh_value">%1$d km/h</string>
+    <string name="unit_percent_value">%1$d%%</string>
+    <string name="unit_hpa_value">%1$d hPa</string>
+    <string name="unit_km_value">%1$.1f km</string>
+    <string name="unit_m_value">%1$d m</string>
+    <string name="unit_mm_value">%1$.1f mm</string>
     <string name="summary_joiner">%1$s, %2$s</string>
     <string name="summary_hour_format">%1$02d:00</string>
 
@@ -39,4 +43,76 @@
     <string name="summary_event_high_uv_after">UV ridicat după %1$s</string>
     <string name="summary_event_high_uv_now">UV ridicat acum</string>
     <string name="summary_event_none">fără ploaie</string>
+
+    <!-- WMO weather condition labels -->
+    <string name="weather_clear">Senin</string>
+    <string name="weather_mainly_clear">Mai mult senin</string>
+    <string name="weather_partly_cloudy">Parțial noros</string>
+    <string name="weather_overcast">Cer acoperit</string>
+    <string name="weather_fog">Ceață</string>
+    <string name="weather_drizzle">Burniță</string>
+    <string name="weather_freezing_drizzle">Burniță înghețată</string>
+    <string name="weather_rain">Ploaie</string>
+    <string name="weather_heavy_rain">Ploaie torențială</string>
+    <string name="weather_freezing_rain">Polei</string>
+    <string name="weather_snow">Ninsoare</string>
+    <string name="weather_rain_showers">Averse de ploaie</string>
+    <string name="weather_snow_showers">Averse de ninsoare</string>
+    <string name="weather_thunderstorm">Furtună</string>
+    <string name="weather_thunderstorm_hail">Furtună cu grindină</string>
+    <string name="weather_unknown">Vreme</string>
+
+    <!-- Home screen layout & sections -->
+    <string name="home_feels_like">Se simte %1$s</string>
+    <string name="home_high_short">Max %1$s</string>
+    <string name="home_low_short">Min %1$s</string>
+    <string name="home_section_hourly">Următoarele 24 de ore</string>
+    <string name="home_section_daily">Prognoză pe zile</string>
+    <string name="home_section_details">Detalii</string>
+    <string name="home_now">Acum</string>
+    <string name="home_today">Azi</string>
+    <string name="home_refresh_cd">Actualizează vremea</string>
+    <string name="home_loading_cd">Se încarcă prognoza meteo</string>
+
+    <!-- Home screen metric cards -->
+    <string name="metric_wind">Vânt</string>
+    <string name="metric_wind_gusts">Rafale %1$s</string>
+    <string name="metric_humidity">Umiditate</string>
+    <string name="metric_dew_point">Punct de rouă %1$s</string>
+    <string name="metric_uv">Indice UV</string>
+    <string name="metric_uv_low">Scăzut</string>
+    <string name="metric_uv_moderate">Moderat</string>
+    <string name="metric_uv_high">Ridicat</string>
+    <string name="metric_uv_very_high">Foarte ridicat</string>
+    <string name="metric_uv_extreme">Extrem</string>
+    <string name="metric_pressure">Presiune</string>
+    <string name="metric_visibility">Vizibilitate</string>
+    <string name="metric_precipitation">Precipitații</string>
+    <string name="metric_precipitation_chance">Șanse %1$d%%</string>
+    <string name="metric_sun">Soare</string>
+    <string name="metric_sunrise">Răsărit %1$s</string>
+    <string name="metric_sunset">Apus %1$s</string>
+    <string name="metric_air_quality">Calitatea aerului</string>
+    <string name="metric_aqi_value">EU AQI %1$d</string>
+    <string name="metric_aqi_good">Bună</string>
+    <string name="metric_aqi_fair">Acceptabilă</string>
+    <string name="metric_aqi_moderate">Moderată</string>
+    <string name="metric_aqi_poor">Slabă</string>
+    <string name="metric_aqi_very_poor">Foarte slabă</string>
+    <string name="metric_aqi_extremely_poor">Extrem de slabă</string>
+
+    <!-- Home screen states -->
+    <string name="home_offline_updated">Offline · actualizat la %1$s</string>
+    <string name="home_error_title">Nu am putut încărca vremea</string>
+    <string name="home_error_subtitle">Verifică conexiunea la internet și încearcă din nou.</string>
+    <string name="action_retry">Încearcă din nou</string>
+    <string name="home_empty_title">Niciun oraș ales</string>
+    <string name="home_empty_subtitle">Alege un oraș ca să vezi rezumatul de dimineață și prognoza.</string>
+    <string name="home_empty_add_bucharest">Adaugă București</string>
+
+    <!-- Alert severity badges -->
+    <string name="alert_code_yellow">Cod galben</string>
+    <string name="alert_code_orange">Cod portocaliu</string>
+    <string name="alert_code_red">Cod roșu</string>
+    <string name="alert_meta_separator">%1$s · %2$s</string>
 </resources>
