@@ -7,8 +7,11 @@
     <string name="unit_fahrenheit">°F</string>
     <string name="temp_degree_value">%1$d°</string>
     <string name="unit_kmh_value">%1$d km/h</string>
+    <string name="unit_ms_value">%1$.1f m/s</string>
+    <string name="unit_mph_value">%1$d mph</string>
     <string name="unit_percent_value">%1$d%%</string>
     <string name="unit_hpa_value">%1$d hPa</string>
+    <string name="unit_mmhg_value">%1$d mmHg</string>
     <string name="unit_km_value">%1$.1f km</string>
     <string name="unit_m_value">%1$d m</string>
     <string name="unit_mm_value">%1$.1f mm</string>
@@ -72,7 +75,10 @@
     <string name="home_now">Acum</string>
     <string name="home_today">Azi</string>
     <string name="home_refresh_cd">Actualizează vremea</string>
+    <string name="home_places_cd">Gestionează orașele</string>
+    <string name="home_settings_cd">Setări</string>
     <string name="home_loading_cd">Se încarcă prognoza meteo</string>
+    <string name="nav_back_cd">Înapoi</string>
 
     <!-- Home screen metric cards -->
     <string name="metric_wind">Vânt</string>
@@ -101,14 +107,62 @@
     <string name="metric_aqi_very_poor">Foarte slabă</string>
     <string name="metric_aqi_extremely_poor">Extrem de slabă</string>
 
-    <!-- Home screen states -->
+    <!-- Home screen states & location notices -->
     <string name="home_offline_updated">Offline · actualizat la %1$s</string>
     <string name="home_error_title">Nu am putut încărca vremea</string>
     <string name="home_error_subtitle">Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="action_retry">Încearcă din nou</string>
     <string name="home_empty_title">Niciun oraș ales</string>
-    <string name="home_empty_subtitle">Alege un oraș ca să vezi rezumatul de dimineață și prognoza.</string>
-    <string name="home_empty_add_bucharest">Adaugă București</string>
+    <string name="home_empty_subtitle">Caută un oraș sau folosește locația curentă ca să vezi rezumatul de dimineață și prognoza.</string>
+    <string name="action_search_city">Caută un oraș</string>
+    <string name="action_use_current_location">Folosește locația curentă</string>
+    <string name="location_current_fallback">Locația curentă</string>
+    <string name="location_locating">Se caută locația…</string>
+    <string name="location_permission_denied">Permisiunea de locație a fost refuzată. Caută orașul manual.</string>
+    <string name="location_disabled">Locația telefonului este oprită. Caută orașul manual.</string>
+    <string name="location_unavailable">Nu am putut determina locația. Caută orașul manual.</string>
+
+    <!-- Places screen -->
+    <string name="places_title">Orașe</string>
+    <string name="places_search_placeholder">Caută un oraș</string>
+    <string name="places_searching">Se caută…</string>
+    <string name="places_search_error">Nu am putut căuta acum. Verifică conexiunea.</string>
+    <string name="places_no_results">Niciun oraș găsit.</string>
+    <string name="places_saved_section">Orașe salvate</string>
+    <string name="places_empty_saved">Nu ai orașe salvate încă.</string>
+    <string name="places_move_up_cd">Mută orașul mai sus</string>
+    <string name="places_move_down_cd">Mută orașul mai jos</string>
+    <string name="places_delete_cd">Șterge orașul</string>
+    <string name="places_current_badge">Curent</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Setări</string>
+    <string name="settings_section_appearance">Aspect și limbă</string>
+    <string name="settings_language">Limbă</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_romanian">Română</string>
+    <string name="settings_theme">Temă</string>
+    <string name="settings_theme_system">Sistem</string>
+    <string name="settings_theme_light">Luminos</string>
+    <string name="settings_theme_dark">Întunecat</string>
+    <string name="settings_section_units">Unități</string>
+    <string name="settings_unit_temperature">Temperatură</string>
+    <string name="settings_unit_wind">Viteza vântului</string>
+    <string name="settings_unit_wind_kmh">km/h</string>
+    <string name="settings_unit_wind_ms">m/s</string>
+    <string name="settings_unit_wind_mph">mph</string>
+    <string name="settings_unit_pressure">Presiune</string>
+    <string name="settings_unit_pressure_hpa">hPa</string>
+    <string name="settings_unit_pressure_mmhg">mmHg</string>
+    <string name="settings_section_model">Model meteo</string>
+    <string name="settings_model_auto">Auto</string>
+    <string name="settings_model_auto_desc">Cea mai bună combinație regională pe 10 zile, cu UV și vizibilitate incluse.</string>
+    <string name="settings_model_ecmwf">ECMWF</string>
+    <string name="settings_model_ecmwf_desc">Modelul european global pe 10 zile. UV-ul este completat din Auto.</string>
+    <string name="settings_model_icon">ICON</string>
+    <string name="settings_model_icon_desc">Model german de rezoluție mare (~7 zile). UV-ul și vizibilitatea vin din Auto.</string>
+    <string name="settings_section_alerts">Avertizări oficiale</string>
+    <string name="settings_alerts_romania_note">Avertizările meteo oficiale sunt disponibile doar pentru România în v1.</string>
 
     <!-- Alert severity badges -->
     <string name="alert_code_yellow">Cod galben</string>

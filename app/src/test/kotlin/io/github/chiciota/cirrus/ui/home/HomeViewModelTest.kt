@@ -1,11 +1,18 @@
 package io.github.chiciota.cirrus.ui.home
 
 import io.github.chiciota.cirrus.data.local.ForecastPayloadCodec
+import io.github.chiciota.cirrus.data.local.SettingsRepository
+import io.github.chiciota.cirrus.data.local.SettingsRepositoryTest.InMemoryPreferencesDataStore
 import io.github.chiciota.cirrus.data.local.dao.ForecastDao
 import io.github.chiciota.cirrus.data.local.dao.PlaceDao
 import io.github.chiciota.cirrus.data.local.entity.ForecastEntity
 import io.github.chiciota.cirrus.data.local.entity.ForecastMetadata
 import io.github.chiciota.cirrus.data.local.entity.PlaceEntity
+import io.github.chiciota.cirrus.data.location.CurrentLocationResolver
+import io.github.chiciota.cirrus.data.location.LocationBackend
+import io.github.chiciota.cirrus.data.location.LocationFix
+import io.github.chiciota.cirrus.data.location.ReverseGeocodeResult
+import io.github.chiciota.cirrus.data.location.ReverseGeocoderBackend
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoAirQualityApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoAirQualityResponse
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoForecastApi
@@ -15,8 +22,10 @@ import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoGeocodingRespons
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoMapper
 import io.github.chiciota.cirrus.data.repository.PlaceRepository
 import io.github.chiciota.cirrus.data.repository.WeatherRepository
+import io.github.chiciota.cirrus.domain.CountyLocator
 import io.github.chiciota.cirrus.domain.model.SavedPlace
 import io.github.chiciota.cirrus.domain.model.WeatherModel
+import io.github.chiciota.cirrus.ui.places.LocationErrorKind
 import java.io.IOException
 import java.time.Clock
 import java.time.Instant
@@ -53,8 +62,8 @@ class HomeViewModelTest {
         coerceInputValues = true
         explicitNulls = false
     }
-    // 2026-12-27T18:45:00Z == 2026-12-27T20:45+02:00 (matches real Bucharest Auto fixture)
     private val fixtureClock = Clock.fixed(Instant.parse("2026-12-27T18:45:00Z"), ZoneOffset.UTC)
+    private val countyLocator = CountyLocator.default()
 
     @Before
     fun setUp() {
@@ -67,7 +76,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun startsInEmptyStateWhenNoCityIsSaved() = runTest(testDispatcher) {
+    fun startsWithEmptyPagesWhenNoCityIsSaved() = runTest(testDispatcher) {
         val viewModel = createViewModel(
             placeDao = FakePlaceDao(),
             forecastDao = FakeForecastDao(),
@@ -75,19 +84,17 @@ class HomeViewModelTest {
         )
 
         val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.uiState.collect()
+            viewModel.screenState.collect()
         }
         advanceUntilIdle()
 
-        assertEquals(HomeUiState.Empty, viewModel.uiState.value)
+        assertTrue(viewModel.screenState.value.pages.isEmpty())
         job.cancel()
     }
 
     @Test
-    fun loadsRealBucharestForecastAndShowsContentStateWithTwentyFourHoursAndTenDays() = runTest(testDispatcher) {
-        val placeDao = FakePlaceDao().apply {
-            upsert(bucharestEntity())
-        }
+    fun loadsRealBucharestForecastAndPopulatesTwentyFourHoursAndTenDays() = runTest(testDispatcher) {
+        val placeDao = FakePlaceDao().apply { upsert(bucharestEntity()) }
         val viewModel = createViewModel(
             placeDao = placeDao,
             forecastDao = FakeForecastDao(),
@@ -95,29 +102,27 @@ class HomeViewModelTest {
         )
 
         val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.uiState.collect()
+            viewModel.screenState.collect()
         }
         advanceUntilIdle()
 
-        val state = viewModel.uiState.value as HomeUiState.Content
-        assertEquals("Bucharest", state.place.name)
-        assertEquals(24, state.hourly.size)
-        assertTrue(state.hourly.first().isNow)
-        // Daily forecast excludes yesterday (2026-12-26) and starts at today (2026-12-27) -> 10 days.
-        assertEquals(10, state.daily.size)
-        assertEquals("2026-12-27", state.daily.first().dateIso)
-        assertTrue(state.daily.first().isToday)
-        assertNull(state.activeAlert)
-        assertFalse(state.isOffline)
-        assertTrue(state.metrics.isNotEmpty())
+        val page = viewModel.screenState.value.pages.single() as PlaceWeatherPage.Ready
+        val content = page.content
+        assertEquals("Bucharest", content.place.name)
+        assertEquals(24, content.hourly.size)
+        assertTrue(content.hourly.first().isNow)
+        assertEquals(10, content.daily.size)
+        assertEquals("2026-12-27", content.daily.first().dateIso)
+        assertTrue(content.daily.first().isToday)
+        assertNull(content.activeAlert)
+        assertFalse(content.isOffline)
+        assertTrue(content.metrics.isNotEmpty())
         job.cancel()
     }
 
     @Test
-    fun emitsErrorStateWhenOfflineWithoutCacheAndRecoversOnRetry() = runTest(testDispatcher) {
-        val placeDao = FakePlaceDao().apply {
-            upsert(bucharestEntity())
-        }
+    fun emitsErrorPageWhenOfflineWithoutCacheAndRecoversOnRetry() = runTest(testDispatcher) {
+        val placeDao = FakePlaceDao().apply { upsert(bucharestEntity()) }
         val forecastApi = FixtureForecastApi(json).apply {
             failWith = IOException("No internet")
         }
@@ -128,28 +133,25 @@ class HomeViewModelTest {
         )
 
         val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.uiState.collect()
+            viewModel.screenState.collect()
         }
         advanceUntilIdle()
 
-        assertEquals(HomeUiState.Error("Bucharest"), viewModel.uiState.value)
+        assertTrue(viewModel.screenState.value.pages.single() is PlaceWeatherPage.Error)
 
-        // Come back online and retry
         forecastApi.failWith = null
-        viewModel.refreshStaleForecasts(force = true)
+        viewModel.refreshPlace(placeId = 1L, force = true)
         advanceUntilIdle()
 
-        val content = viewModel.uiState.value as HomeUiState.Content
-        assertFalse(content.isOffline)
-        assertEquals("Bucharest", content.place.name)
+        val page = viewModel.screenState.value.pages.single() as PlaceWeatherPage.Ready
+        assertFalse(page.content.isOffline)
+        assertEquals("Bucharest", page.content.place.name)
         job.cancel()
     }
 
     @Test
     fun retainsCachedContentWithOfflineFlagWhenRefreshFailsLater() = runTest(testDispatcher) {
-        val placeDao = FakePlaceDao().apply {
-            upsert(bucharestEntity())
-        }
+        val placeDao = FakePlaceDao().apply { upsert(bucharestEntity()) }
         val forecastApi = FixtureForecastApi(json)
         val viewModel = createViewModel(
             placeDao = placeDao,
@@ -158,20 +160,58 @@ class HomeViewModelTest {
         )
 
         val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.uiState.collect()
+            viewModel.screenState.collect()
         }
         advanceUntilIdle()
-        assertFalse((viewModel.uiState.value as HomeUiState.Content).isOffline)
 
-        // Go offline and force refresh -> cached data preserved + offline flag true
         forecastApi.failWith = IOException("Airplane mode")
-        viewModel.refreshStaleForecasts(force = true)
+        viewModel.refreshPlace(placeId = 1L, force = true)
         advanceUntilIdle()
 
-        val offlineState = viewModel.uiState.value as HomeUiState.Content
-        assertTrue(offlineState.isOffline)
-        assertTrue(offlineState.updatedTimeLabel.matches(Regex("\\d{2}:\\d{2}")))
+        val offlinePage = viewModel.screenState.value.pages.single() as PlaceWeatherPage.Ready
+        assertTrue(offlinePage.content.isOffline)
+        assertTrue(offlinePage.content.updatedTimeLabel.matches(Regex("\\d{2}:\\d{2}")))
         job.cancel()
+    }
+
+    @Test
+    fun locationPermissionDeniedKeepsLastSavedCityAndExposesNotice() = runTest(testDispatcher) {
+        val placeDao = FakePlaceDao().apply { upsert(bucharestEntity()) }
+        val viewModel = createViewModel(
+            placeDao = placeDao,
+            forecastDao = FakeForecastDao(),
+            forecastApi = FixtureForecastApi(json),
+            hasLocationPermission = false,
+        )
+
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.screenState.collect()
+        }
+        advanceUntilIdle()
+
+        viewModel.requestCurrentLocation(fallbackName = "Current location")
+        advanceUntilIdle()
+
+        val state = viewModel.screenState.value
+        assertEquals(LocationErrorKind.PERMISSION_DENIED, state.locationNotice)
+        assertEquals(1, state.pages.size)
+        assertEquals("Bucharest", state.pages.single().place.name)
+        job.cancel()
+    }
+
+    @Test
+    fun addFavoriteEnrichesSearchedRomanianCityWithOfflineCountyCode() = runTest(testDispatcher) {
+        val placeDao = FakePlaceDao()
+        val placeRepository = PlaceRepository(placeDao, countyLocator)
+
+        val id = placeRepository.addFavorite(
+            name = "Voluntari",
+            latitude = 44.4925,
+            longitude = 26.1914,
+            countryCode = "RO",
+        )
+        val saved = requireNotNull(placeRepository.getById(id))
+        assertEquals("RO322", saved.countyCode)
     }
 
     @Test
@@ -192,7 +232,6 @@ class HomeViewModelTest {
             isRefreshing = false,
         )
 
-        // Raw unsupplemented ICON has null UV, null visibility, and null air quality -> cards omitted!
         assertFalse(content.metrics.any { it is WeatherMetricItem.Uv })
         assertFalse(content.metrics.any { it is WeatherMetricItem.Visibility })
         assertFalse(content.metrics.any { it is WeatherMetricItem.AirQuality })
@@ -205,7 +244,9 @@ class HomeViewModelTest {
         placeDao: FakePlaceDao,
         forecastDao: FakeForecastDao,
         forecastApi: FixtureForecastApi,
+        hasLocationPermission: Boolean = true,
     ): HomeViewModel {
+        val settingsRepository = SettingsRepository(InMemoryPreferencesDataStore())
         val weatherRepository = WeatherRepository(
             forecastApi = forecastApi,
             airQualityApi = FixtureAirQualityApi(json),
@@ -214,9 +255,26 @@ class HomeViewModelTest {
             codec = ForecastPayloadCodec(json),
             clock = fixtureClock,
         )
+        val locationResolver = CurrentLocationResolver(
+            locationBackend = object : LocationBackend {
+                override fun hasCoarseLocationPermission(): Boolean = hasLocationPermission
+                override fun isLocationEnabled(): Boolean = true
+                override fun bestProvider(): String = "fused"
+                override suspend fun requestCurrentLocation(provider: String): LocationFix? = null
+                override fun getLastKnownLocation(): LocationFix? = null
+            },
+            geocoderBackend = object : ReverseGeocoderBackend {
+                override fun isPresent(): Boolean = false
+                override suspend fun lookup(latitude: Double, longitude: Double): ReverseGeocodeResult? = null
+            },
+            countyLocator = countyLocator,
+            clock = fixtureClock,
+        )
         return HomeViewModel(
-            placeRepository = PlaceRepository(placeDao),
+            placeRepository = PlaceRepository(placeDao, countyLocator),
             weatherRepository = weatherRepository,
+            settingsRepository = settingsRepository,
+            locationResolver = locationResolver,
             clock = fixtureClock,
         )
     }
@@ -238,10 +296,20 @@ class HomeViewModelTest {
         override suspend fun getById(placeId: Long): PlaceEntity? =
             places.value.firstOrNull { it.id == placeId }
 
+        override suspend fun getCurrentLocationPlace(): PlaceEntity? =
+            places.value.firstOrNull { it.isCurrentLocation }
+
         override suspend fun upsert(place: PlaceEntity): Long {
             val assigned = if (place.id == 0L) place.copy(id = (places.value.size + 1).toLong()) else place
-            places.value = places.value.filterNot { it.id == assigned.id } + assigned
+            places.value = (places.value.filterNot { it.id == assigned.id } + assigned)
+                .sortedBy { it.sortOrder }
             return assigned.id
+        }
+
+        override suspend fun updateSortOrder(placeId: Long, sortOrder: Int) {
+            places.value = places.value.map {
+                if (it.id == placeId) it.copy(sortOrder = sortOrder) else it
+            }.sortedBy { it.sortOrder }
         }
 
         override suspend fun deleteById(placeId: Long) {

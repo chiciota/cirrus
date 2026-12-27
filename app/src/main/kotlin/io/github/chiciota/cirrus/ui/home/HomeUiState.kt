@@ -1,8 +1,35 @@
 package io.github.chiciota.cirrus.ui.home
 
+import io.github.chiciota.cirrus.domain.model.AppSettings
 import io.github.chiciota.cirrus.domain.model.SavedPlace
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
 import io.github.chiciota.cirrus.domain.model.WeatherSummary
+import io.github.chiciota.cirrus.ui.places.LocationErrorKind
+
+sealed interface PlaceWeatherPage {
+    val place: SavedPlace
+
+    data class Loading(
+        override val place: SavedPlace,
+    ) : PlaceWeatherPage
+
+    data class Error(
+        override val place: SavedPlace,
+    ) : PlaceWeatherPage
+
+    data class Ready(
+        override val place: SavedPlace,
+        val content: HomeUiState.Content,
+    ) : PlaceWeatherPage
+}
+
+data class HomeScreenState(
+    val pages: List<PlaceWeatherPage> = emptyList(),
+    val selectedPlaceId: Long? = null,
+    val settings: AppSettings = AppSettings(),
+    val isLocating: Boolean = false,
+    val locationNotice: LocationErrorKind? = null,
+)
 
 sealed interface HomeUiState {
     data object Empty : HomeUiState

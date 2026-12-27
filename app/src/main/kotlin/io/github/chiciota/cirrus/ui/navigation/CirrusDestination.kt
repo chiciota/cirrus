@@ -7,4 +7,10 @@ import kotlinx.serialization.Serializable
 sealed interface CirrusDestination : NavKey {
     @Serializable
     data object Home : CirrusDestination
+
+    @Serializable
+    data object Places : CirrusDestination
+
+    @Serializable
+    data object Settings : CirrusDestination
 }

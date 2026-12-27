@@ -130,16 +130,16 @@ Cerințele sunt citite din pachetele publicate, dar niciun set nu a fost încă 
 **Gata când:** textul are contrast de minim 4,5:1 pe toate gradientele și ecranul arată bine în light, dark, font mărit la 200% și ecran îngust.
 
 ### Faza 5: Orașe, locație, setări → **v0.1, folosibilă zilnic**
-- [ ] Căutare, favorite, reordonare, ștergere, glisare între orașe.
-- [ ] **Locația curentă nu blochează ecranul.** Se afișează imediat ultimul loc salvat, iar căutarea rulează separat:
+- [x] Căutare, favorite, reordonare, ștergere, glisare între orașe.
+- [x] **Locația curentă nu blochează ecranul.** Se afișează imediat ultimul loc salvat, iar căutarea rulează separat:
   1. `LocationManagerCompat.getCurrentLocation` cu `FUSED_PROVIDER` pe Android 12+, dacă există; altfel `NETWORK_PROVIDER`.
   2. Limită totală de 8 secunde. Apoi `getLastKnownLocation`, dacă are sub 2 ore.
   3. Dacă tot nu există: rămâne ultimul loc salvat, cu mesaj scurt și buton de căutare manuală.
-- [ ] **Coordonate → județ**, offline: `CountyLocator` caută punctul în poligoanele geoBoundaries, cărora li se atașează codul NUTS3 după nume. Se folosește și pentru orașele căutate, nu doar pentru GPS.
-- [ ] Un punct din România aflat la cel mult 5 km în afara poligoanelor (litoral, graniță) primește cel mai apropiat județ. Dacă țara nu e cunoscută, nu se ghicește.
-- [ ] **Coordonate → nume de oraș:** `Geocoder` din Android, cu limită de 5 secunde, apoi numele județului, apoi „Locația curentă”. Rezultatul se salvează. Fără Nominatim sau BigDataCloud, ca locația să nu ajungă la încă un serviciu.
-- [ ] Setări: limbă, temă, unități (°C/°F, km/h, m/s, mph, hPa/mmHg), model meteo cu o explicație scurtă.
-- [ ] Limba `en` se setează explicit la prima pornire; altfel, un telefon în română ar porni aplicația în română.
+- [x] **Coordonate → județ**, offline: `CountyLocator` caută punctul în poligoanele geoBoundaries, cărora li se atașează codul NUTS3 după nume. Se folosește și pentru orașele căutate, nu doar pentru GPS.
+- [x] Un punct din România aflat la cel mult 5 km în afara poligoanelor (litoral, graniță) primește cel mai apropiat județ. Dacă țara nu e cunoscută, nu se ghicește.
+- [x] **Coordonate → nume de oraș:** `Geocoder` din Android, cu limită de 5 secunde, apoi numele județului, apoi „Locația curentă”. Rezultatul se salvează. Fără Nominatim sau BigDataCloud, ca locația să nu ajungă la încă un serviciu.
+- [x] Setări: limbă, temă, unități (°C/°F, km/h, m/s, mph, hPa/mmHg), model meteo cu o explicație scurtă.
+- [x] Limba `en` se setează explicit la prima pornire; altfel, un telefon în română ar porni aplicația în română.
 
 **Gata când:** aplicația merge complet cu permisiunea refuzată, cu locația telefonului oprită și fără `Geocoder`; căutarea locației se termină mereu în 8 secunde; testele `CountyLocator` trec pentru București, Voluntari, Otopeni, Mangalia, Sulina, Giurgiu, Orșova, Sofia și Chișinău; limba se schimbă fără repornire manuală.
 

@@ -7,8 +7,11 @@
     <string name="unit_fahrenheit">°F</string>
     <string name="temp_degree_value">%1$d°</string>
     <string name="unit_kmh_value">%1$d km/h</string>
+    <string name="unit_ms_value">%1$.1f m/s</string>
+    <string name="unit_mph_value">%1$d mph</string>
     <string name="unit_percent_value">%1$d%%</string>
     <string name="unit_hpa_value">%1$d hPa</string>
+    <string name="unit_mmhg_value">%1$d mmHg</string>
     <string name="unit_km_value">%1$.1f km</string>
     <string name="unit_m_value">%1$d m</string>
     <string name="unit_mm_value">%1$.1f mm</string>
@@ -72,7 +75,10 @@
     <string name="home_now">Now</string>
     <string name="home_today">Today</string>
     <string name="home_refresh_cd">Refresh weather</string>
+    <string name="home_places_cd">Manage cities</string>
+    <string name="home_settings_cd">Settings</string>
     <string name="home_loading_cd">Loading weather forecast</string>
+    <string name="nav_back_cd">Back</string>
 
     <!-- Home screen metric cards -->
     <string name="metric_wind">Wind</string>
@@ -101,14 +107,62 @@
     <string name="metric_aqi_very_poor">Very poor</string>
     <string name="metric_aqi_extremely_poor">Extremely poor</string>
 
-    <!-- Home screen states -->
+    <!-- Home screen states & location notices -->
     <string name="home_offline_updated">Offline · updated %1$s</string>
     <string name="home_error_title">Couldn\'t load weather</string>
     <string name="home_error_subtitle">Check your internet connection and try again.</string>
     <string name="action_retry">Try again</string>
     <string name="home_empty_title">No city selected</string>
-    <string name="home_empty_subtitle">Choose a city to see your morning summary and forecast.</string>
-    <string name="home_empty_add_bucharest">Add Bucharest</string>
+    <string name="home_empty_subtitle">Search for a city or use your current location to see your morning summary and forecast.</string>
+    <string name="action_search_city">Search for a city</string>
+    <string name="action_use_current_location">Use current location</string>
+    <string name="location_current_fallback">Current location</string>
+    <string name="location_locating">Finding your location…</string>
+    <string name="location_permission_denied">Location permission denied. Search for a city manually.</string>
+    <string name="location_disabled">Location is turned off. Search for a city manually.</string>
+    <string name="location_unavailable">Couldn\'t determine your location. Search manually.</string>
+
+    <!-- Places screen -->
+    <string name="places_title">Cities</string>
+    <string name="places_search_placeholder">Search city name</string>
+    <string name="places_searching">Searching…</string>
+    <string name="places_search_error">Couldn\'t search right now. Check your connection.</string>
+    <string name="places_no_results">No cities found.</string>
+    <string name="places_saved_section">Saved cities</string>
+    <string name="places_empty_saved">No saved cities yet.</string>
+    <string name="places_move_up_cd">Move city up</string>
+    <string name="places_move_down_cd">Move city down</string>
+    <string name="places_delete_cd">Remove city</string>
+    <string name="places_current_badge">Current</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance &amp; language</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_romanian">Română</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_section_units">Units</string>
+    <string name="settings_unit_temperature">Temperature</string>
+    <string name="settings_unit_wind">Wind speed</string>
+    <string name="settings_unit_wind_kmh">km/h</string>
+    <string name="settings_unit_wind_ms">m/s</string>
+    <string name="settings_unit_wind_mph">mph</string>
+    <string name="settings_unit_pressure">Pressure</string>
+    <string name="settings_unit_pressure_hpa">hPa</string>
+    <string name="settings_unit_pressure_mmhg">mmHg</string>
+    <string name="settings_section_model">Weather model</string>
+    <string name="settings_model_auto">Auto</string>
+    <string name="settings_model_auto_desc">Best regional blend for 10 days, including UV and visibility.</string>
+    <string name="settings_model_ecmwf">ECMWF</string>
+    <string name="settings_model_ecmwf_desc">European global forecast for 10 days. UV is supplemented from Auto.</string>
+    <string name="settings_model_icon">ICON</string>
+    <string name="settings_model_icon_desc">High-resolution German model (~7 days). UV and visibility come from Auto.</string>
+    <string name="settings_section_alerts">Official alerts</string>
+    <string name="settings_alerts_romania_note">Official weather alerts are available for Romania only in v1.</string>
 
     <!-- Alert severity badges -->
     <string name="alert_code_yellow">Yellow</string>
