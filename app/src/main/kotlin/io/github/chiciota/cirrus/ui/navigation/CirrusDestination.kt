@@ -21,4 +21,7 @@ sealed interface CirrusDestination : NavKey {
         val kind: MetricKind,
         val startsWithDays: Boolean = false,
     ) : CirrusDestination
+
+    @Serializable
+    data class Alerts(val placeId: Long) : CirrusDestination
 }

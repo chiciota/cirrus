@@ -1,0 +1,238 @@
+{
+ "warnings": [
+  {
+   "alert": {
+    "code": [
+     "id:2.49.0.0.276.0.DWD.PVW.1798002960000.a7e783ed-1296-4d87-a384-5d24376f6f01",
+     "MCP:v2.0"
+    ],
+    "identifier": "2.49.0.0.276.0.DWD.PVW.1798002960000.a7e783ed-1296-4d87-a384-5d24376f6f01.MUL",
+    "incidents": "Update",
+    "info": [
+     {
+      "area": [
+       {
+        "altitude": 0.0,
+        "areaDesc": "Kreis Darmstadt-Dieburg und Stadt Darmstadt",
+        "ceiling": 9842.5197,
+        "geocode": [
+         {
+          "value": "DE047",
+          "valueName": "EMMA_ID"
+         },
+         {
+          "value": "906432999",
+          "valueName": "WARNCELLID"
+         }
+        ]
+       },
+       {
+        "altitude": 0.0,
+        "areaDesc": "Odenwaldkreis",
+        "ceiling": 9842.5197,
+        "geocode": [
+         {
+          "value": "DE360",
+          "valueName": "EMMA_ID"
+         },
+         {
+          "value": "106437000",
+          "valueName": "WARNCELLID"
+         }
+        ]
+       },
+       {
+        "altitude": 0.0,
+        "areaDesc": "Kreis Bergstraße",
+        "ceiling": 9842.5197,
+        "geocode": [
+         {
+          "value": "DE361",
+          "valueName": "EMMA_ID"
+         },
+         {
+          "value": "106431000",
+          "valueName": "WARNCELLID"
+         }
+        ]
+       }
+      ],
+      "category": [
+       "Met"
+      ],
+      "certainty": "Likely",
+      "contact": "Deutscher Wetterdienst",
+      "description": "Die amtliche Wetterwarnung vor NEBEL, ausgegeben vom Deutschen Wetterdienst am Dienstag, 22.12.2026 19:51 Uhr,\ngültig von Dienstag, 22.12.2026 19:51 Uhr \nbis Mittwoch, 23.12.2026 10:00 Uhr, \nwird am Mittwoch, 23.12.2026 06:16 Uhr, aufgehoben.\n\nBitte prüfen Sie, ob weitere Warnungen aktiv sind!",
+      "event": "NEBEL",
+      "eventCode": [
+       {
+        "value": "2.1.14",
+        "valueName": "PROFILE_VERSION"
+       },
+       {
+        "value": "© GeoBasis-DE / BKG 2021 (Daten modifiziert)",
+        "valueName": "LICENSE"
+       },
+       {
+        "value": "59",
+        "valueName": "II"
+       },
+       {
+        "value": "FOG",
+        "valueName": "GROUP"
+       },
+       {
+        "value": "255 235 59",
+        "valueName": "AREA_COLOR"
+       }
+      ],
+      "expires": "2026-12-23T06:16:00+01:00",
+      "headline": "AUFHEBUNG der WARNUNG vor NEBEL",
+      "language": "de-DE",
+      "onset": "2026-12-22T19:51:00+01:00",
+      "parameter": [
+       {
+        "value": "<150 [m]",
+        "valueName": "visibility"
+       },
+       {
+        "value": "mögliche starke Sichteinschränkungen",
+        "valueName": "impacts"
+       },
+       {
+        "value": "2; yellow; Moderate",
+        "valueName": "awareness_level"
+       },
+       {
+        "value": "4; Fog",
+        "valueName": "awareness_type"
+       }
+      ],
+      "responseType": [
+       "AllClear"
+      ],
+      "senderName": "Deutscher Wetterdienst",
+      "severity": "Minor",
+      "urgency": "Immediate",
+      "web": "https://dwd.de/warnungen"
+     },
+     {
+      "area": [
+       {
+        "altitude": 0.0,
+        "areaDesc": "Kreis Darmstadt-Dieburg und Stadt Darmstadt",
+        "ceiling": 9842.5197,
+        "geocode": [
+         {
+          "value": "DE047",
+          "valueName": "EMMA_ID"
+         },
+         {
+          "value": "906432999",
+          "valueName": "WARNCELLID"
+         }
+        ]
+       },
+       {
+        "altitude": 0.0,
+        "areaDesc": "Odenwaldkreis",
+        "ceiling": 9842.5197,
+        "geocode": [
+         {
+          "value": "DE360",
+          "valueName": "EMMA_ID"
+         },
+         {
+          "value": "106437000",
+          "valueName": "WARNCELLID"
+         }
+        ]
+       },
+       {
+        "altitude": 0.0,
+        "areaDesc": "Kreis Bergstraße",
+        "ceiling": 9842.5197,
+        "geocode": [
+         {
+          "value": "DE361",
+          "valueName": "EMMA_ID"
+         },
+         {
+          "value": "106431000",
+          "valueName": "WARNCELLID"
+         }
+        ]
+       }
+      ],
+      "category": [
+       "Met"
+      ],
+      "certainty": "Likely",
+      "contact": "Deutscher Wetterdienst",
+      "description": "This event no longer poses a threat.",
+      "event": "fog",
+      "eventCode": [
+       {
+        "value": "2.1.14",
+        "valueName": "PROFILE_VERSION"
+       },
+       {
+        "value": "© GeoBasis-DE / BKG 2021 (Daten modifiziert)",
+        "valueName": "LICENSE"
+       },
+       {
+        "value": "59",
+        "valueName": "II"
+       },
+       {
+        "value": "FOG",
+        "valueName": "GROUP"
+       },
+       {
+        "value": "255 235 59",
+        "valueName": "AREA_COLOR"
+       }
+      ],
+      "expires": "2026-12-23T06:16:00+01:00",
+      "headline": "Cancellation of Official WARNING of FOG",
+      "language": "en",
+      "onset": "2026-12-22T19:51:00+01:00",
+      "parameter": [
+       {
+        "value": "<150 [m]",
+        "valueName": "visibility"
+       },
+       {
+        "value": "severely reduced visibility possible",
+        "valueName": "impacts"
+       },
+       {
+        "value": "2; yellow; Moderate",
+        "valueName": "awareness_level"
+       },
+       {
+        "value": "4; Fog",
+        "valueName": "awareness_type"
+       }
+      ],
+      "responseType": [
+       "AllClear"
+      ],
+      "senderName": "Deutscher Wetterdienst",
+      "severity": "Minor",
+      "urgency": "Immediate",
+      "web": "https://dwd.de/warnungen"
+     }
+    ],
+    "msgType": "Update",
+    "references": "opendata@dwd.de,2.49.0.0.276.0.DWD.PVW.1797965460000.18d4a49e-da53-4d03-ae4b-191589d21f9e.MUL,2026-12-22T19:51:00+01:00",
+    "scope": "Public",
+    "sender": "opendata@dwd.de",
+    "sent": "2026-12-23T06:16:00+01:00",
+    "source": "PVW",
+    "status": "Actual"
+   },
+   "uuid": "2ad3910d-df81-49bd-b20b-196108419fed"
+  }
+ ]
+}

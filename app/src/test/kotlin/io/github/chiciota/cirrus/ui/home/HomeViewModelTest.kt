@@ -1,5 +1,6 @@
 package io.github.chiciota.cirrus.ui.home
 
+import io.github.chiciota.cirrus.data.local.AlertPayloadCodec
 import io.github.chiciota.cirrus.data.local.ForecastPayloadCodec
 import io.github.chiciota.cirrus.data.local.SettingsRepository
 import io.github.chiciota.cirrus.data.local.SettingsRepositoryTest.InMemoryPreferencesDataStore
@@ -13,6 +14,10 @@ import io.github.chiciota.cirrus.data.location.LocationBackend
 import io.github.chiciota.cirrus.data.location.LocationFix
 import io.github.chiciota.cirrus.data.location.ReverseGeocodeResult
 import io.github.chiciota.cirrus.data.location.ReverseGeocoderBackend
+import io.github.chiciota.cirrus.data.remote.meteoalarm.FakeMeteoalarmApi
+import io.github.chiciota.cirrus.data.remote.meteoalarm.InMemoryAlertFeedDao
+import io.github.chiciota.cirrus.data.remote.meteoalarm.MeteoalarmFeedDto
+import io.github.chiciota.cirrus.data.remote.meteoalarm.romaniaArchive
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoAirQualityApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoAirQualityResponse
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoForecastApi
@@ -20,6 +25,7 @@ import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoForecastResponse
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoGeocodingApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoGeocodingResponse
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoMapper
+import io.github.chiciota.cirrus.data.repository.AlertRepository
 import io.github.chiciota.cirrus.data.repository.PlaceRepository
 import io.github.chiciota.cirrus.data.repository.WeatherRepository
 import io.github.chiciota.cirrus.domain.CountyLocator
@@ -48,7 +54,7 @@ import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -114,10 +120,88 @@ class HomeViewModelTest {
         assertEquals(10, content.daily.size)
         assertEquals("2026-12-27", content.daily.first().dateIso)
         assertTrue(content.daily.first().isToday)
-        assertNull(content.activeAlert)
+        assertTrue(content.alerts.items.isEmpty())
+        assertFalse(content.alerts.isUnavailable)
+        assertNotNull(content.alerts.lastCheckedEpochSeconds)
         assertFalse(content.isOffline)
         assertTrue(content.metrics.isNotEmpty())
         job.cancel()
+    }
+
+    @Test
+    fun silentWarningSourceIsReportedAndClearedByThePullToRefresh() = runTest(testDispatcher) {
+        val alertsApi = FakeMeteoalarmApi { throw IOException("Service down") }
+        val viewModel = createViewModel(
+            placeDao = FakePlaceDao().apply { upsert(bucharestEntity()) },
+            forecastDao = FakeForecastDao(),
+            forecastApi = FixtureForecastApi(json),
+            alertsApi = alertsApi,
+        )
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.screenState.collect()
+        }
+        advanceUntilIdle()
+
+        val silent = (viewModel.screenState.value.pages.single() as PlaceWeatherPage.Ready).content
+        assertTrue(silent.alerts.isUnavailable)
+        assertFalse(silent.isOffline)
+        assertFalse(silent.isRefreshing)
+
+        alertsApi.reply = { decemberWarnings() }
+        viewModel.refreshPlace(placeId = 1L, force = true)
+        advanceUntilIdle()
+
+        val alerts = (viewModel.screenState.value.pages.single() as PlaceWeatherPage.Ready).content.alerts
+        assertFalse(alerts.isUnavailable)
+        assertEquals("București", alerts.countyName)
+        assertTrue(alerts.items.single().isInForce)
+        job.cancel()
+    }
+
+    @Test
+    fun placesOutsideRomaniaNeverAskForWarnings() = runTest(testDispatcher) {
+        val alertsApi = FakeMeteoalarmApi { throw IOException("Service down") }
+        val placeDao = FakePlaceDao().apply {
+            upsert(bucharestEntity().copy(name = "Vienna", countryCode = "AT", countyCode = null))
+        }
+        val viewModel = createViewModel(placeDao, FakeForecastDao(), FixtureForecastApi(json), alertsApi = alertsApi)
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.screenState.collect()
+        }
+        advanceUntilIdle()
+
+        val alerts = (viewModel.screenState.value.pages.single() as PlaceWeatherPage.Ready).content.alerts
+        assertEquals(0, alertsApi.calls)
+        assertFalse(alerts.isUnavailable)
+
+        placeDao.upsert(bucharestEntity().copy(id = 2L))
+        advanceUntilIdle()
+        assertEquals(1, alertsApi.calls)
+        job.cancel()
+    }
+
+    @Test
+    fun comingBackToTheAppRetriesAFailedDownload() = runTest(testDispatcher) {
+        val alertsApi = FakeMeteoalarmApi { throw IOException("Service down") }
+        val viewModel = createViewModel(
+            placeDao = FakePlaceDao().apply { upsert(bucharestEntity()) },
+            forecastDao = FakeForecastDao(),
+            forecastApi = FixtureForecastApi(json),
+            alertsApi = alertsApi,
+        )
+
+        viewModel.onAppForeground()
+        advanceUntilIdle()
+        assertEquals(1, alertsApi.calls)
+
+        alertsApi.reply = { MeteoalarmFeedDto(emptyList()) }
+        viewModel.onAppForeground()
+        advanceUntilIdle()
+        assertEquals(2, alertsApi.calls)
+
+        viewModel.onAppForeground()
+        advanceUntilIdle()
+        assertEquals(2, alertsApi.calls)
     }
 
     @Test
@@ -245,6 +329,7 @@ class HomeViewModelTest {
         forecastDao: FakeForecastDao,
         forecastApi: FixtureForecastApi,
         hasLocationPermission: Boolean = true,
+        alertsApi: FakeMeteoalarmApi = FakeMeteoalarmApi(),
     ): HomeViewModel {
         val settingsRepository = SettingsRepository(InMemoryPreferencesDataStore())
         val weatherRepository = WeatherRepository(
@@ -273,10 +358,31 @@ class HomeViewModelTest {
         return HomeViewModel(
             placeRepository = PlaceRepository(placeDao, countyLocator),
             weatherRepository = weatherRepository,
+            alertRepository = AlertRepository(
+                api = alertsApi,
+                dao = InMemoryAlertFeedDao(),
+                codec = AlertPayloadCodec(json),
+                countyLocator = countyLocator,
+                clock = fixtureClock,
+                diagnostics = {},
+            ),
+            countyLocator = countyLocator,
             settingsRepository = settingsRepository,
             locationResolver = locationResolver,
             clock = fixtureClock,
         )
+    }
+
+    /** The real red heat warning of July 2025 moved to the date of the forecast fixture. */
+    private fun decemberWarnings(): MeteoalarmFeedDto {
+        val archive = romaniaArchive("meteoalarm_romania_archive_20250725.xml")
+        val red = archive.warnings.single { it.alert.info.single().severity == "Extreme" }
+        val moved = red.alert.copy(
+            info = red.alert.info.map {
+                it.copy(onset = "2026-12-27T07:00:00+00:00", expires = "2026-12-28T07:00:00+00:00")
+            },
+        )
+        return MeteoalarmFeedDto(listOf(red.copy(alert = moved)))
     }
 
     private fun bucharestEntity() = PlaceEntity(

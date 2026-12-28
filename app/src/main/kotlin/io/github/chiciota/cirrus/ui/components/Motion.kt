@@ -24,9 +24,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
 /**
@@ -73,6 +75,11 @@ fun Modifier.sharedPanel(key: Any, shape: RoundedCornerShape): Modifier {
                     visibilityThreshold = Rect.VisibilityThreshold,
                 )
             },
+            // Anchored at the top, so a tall panel opens from its title and not from its middle.
+            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(
+                contentScale = ContentScale.FillWidth,
+                alignment = Alignment.TopCenter,
+            ),
             clipInOverlayDuringTransition = OverlayClip(shape),
         )
     }

@@ -1,6 +1,8 @@
 package io.github.chiciota.cirrus.ui.home
 
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoTimeParser
+import io.github.chiciota.cirrus.data.repository.AlertFeed
+import io.github.chiciota.cirrus.domain.AlertMatcher
 import io.github.chiciota.cirrus.domain.AstronomyCalculator
 import io.github.chiciota.cirrus.domain.ForecastSupplementer
 import io.github.chiciota.cirrus.domain.MetricDetailBuilder
@@ -31,7 +33,7 @@ object HomeUiMapper {
         displayZoneId: ZoneId,
         isOffline: Boolean,
         isRefreshing: Boolean,
-        activeAlert: AlertBannerUiModel? = null,
+        alerts: PlaceAlerts = PlaceAlerts(),
     ): HomeUiState.Content {
         val nowEpochSeconds = nowEpochMillis / 1_000L
         val cityZone = OpenMeteoTimeParser.resolveZoneId(forecast.timezone, forecast.utcOffsetSeconds)
@@ -115,10 +117,27 @@ object HomeUiMapper {
             hourly = next24Hours,
             daily = dailyItems,
             metrics = metrics,
-            activeAlert = activeAlert,
+            alerts = alerts,
             isOffline = isOffline,
             updatedTimeLabel = updatedLabel,
             isRefreshing = isRefreshing,
+        )
+    }
+
+    fun mapAlerts(
+        place: SavedPlace,
+        feed: AlertFeed?,
+        countyNames: Map<String, String>,
+        nowEpochMillis: Long,
+    ): PlaceAlerts {
+        val countyCode = place.countyCode ?: return PlaceAlerts()
+        val nowEpochSeconds = nowEpochMillis / 1_000L
+        return PlaceAlerts(
+            items = AlertMatcher.match(feed?.alerts.orEmpty(), countyCode, nowEpochSeconds),
+            countyName = countyNames[countyCode],
+            isUnavailable = feed?.isUnavailable ?: false,
+            lastCheckedEpochSeconds = feed?.fetchedAtEpochMillis?.div(1_000L),
+            evaluatedAtEpochSeconds = nowEpochSeconds,
         )
     }
 

@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
@@ -88,7 +89,9 @@ import io.github.chiciota.cirrus.domain.model.AppSettings
 import io.github.chiciota.cirrus.domain.model.MetricKind
 import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
-import io.github.chiciota.cirrus.ui.components.AlertTriangleIcon
+import io.github.chiciota.cirrus.ui.alerts.AlertBanner
+import io.github.chiciota.cirrus.ui.alerts.AlertsUnavailableNote
+import io.github.chiciota.cirrus.ui.alerts.rememberAlertFormatter
 import io.github.chiciota.cirrus.ui.components.ChevronRightIcon
 import io.github.chiciota.cirrus.ui.components.CirrusMotion
 import io.github.chiciota.cirrus.ui.components.LocationPinIcon
@@ -106,7 +109,6 @@ import io.github.chiciota.cirrus.ui.places.LocationErrorKind
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalIsDarkTheme
-import io.github.chiciota.cirrus.ui.theme.WeatherGradients
 import java.util.Locale
 
 @Composable
@@ -121,6 +123,7 @@ fun HomeScreen(
     onConsumeSelectedPlace: () -> Unit,
     onVisibleAtmosphereChanged: (WeatherAtmosphere?) -> Unit,
     onOpenMetric: (placeId: Long, kind: MetricKind, startsWithDays: Boolean) -> Unit,
+    onOpenAlerts: (placeId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAtmospherePalette.current
@@ -215,6 +218,7 @@ fun HomeScreen(
                         onOpenMetric = { kind, startsWithDays ->
                             onOpenMetric(page.place.id, kind, startsWithDays)
                         },
+                        onOpenAlerts = { onOpenAlerts(page.place.id) },
                     )
                 }
             }
@@ -237,8 +241,10 @@ private fun WeatherContentState(
     onOpenSettings: () -> Unit,
     onDismissLocationNotice: () -> Unit,
     onOpenMetric: (kind: MetricKind, startsWithDays: Boolean) -> Unit,
+    onOpenAlerts: () -> Unit,
 ) {
     val formatter = rememberWeatherFormatter(settings)
+    val alertFormatter = rememberAlertFormatter(content.zone, content.alerts.evaluatedAtEpochSeconds)
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     PullToRefreshBox(
@@ -259,7 +265,7 @@ private fun WeatherContentState(
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             // 1. City header (+ pager dots + offline badge + optional non-blocking location notice)
-            item(key = "city_header") {
+            section(key = "city_header") {
                 CityHeaderSection(
                     cityName = content.place.name,
                     isCurrentLocation = content.place.isCurrentLocation,
@@ -277,18 +283,26 @@ private fun WeatherContentState(
                 )
             }
 
-            // 2. Official alert banner — shown ONLY when active
-            if (content.activeAlert != null) {
-                item(key = "alert_banner") {
-                    WeatherAlertBanner(
-                        alert = content.activeAlert,
+            // 2. Official warnings: shown only when there is one, or when the source is silent
+            if (content.alerts.items.isNotEmpty()) {
+                section(key = "alert_banner") {
+                    AlertBanner(
+                        placeId = content.place.id,
+                        alerts = content.alerts,
+                        formatter = alertFormatter,
                         darkTheme = darkTheme,
+                        onClick = onOpenAlerts,
                     )
+                }
+            }
+            if (content.alerts.isUnavailable) {
+                section(key = "alerts_unavailable") {
+                    AlertsUnavailableNote(content.alerts, alertFormatter, palette)
                 }
             }
 
             // 3. Hero temperature block
-            item(key = "hero_temp") {
+            section(key = "hero_temp") {
                 HeroTemperatureSection(
                     currentTempC = content.currentTemperatureC,
                     apparentTempC = content.apparentTemperatureC,
@@ -302,7 +316,7 @@ private fun WeatherContentState(
             }
 
             // 4. Morning one-line summary
-            item(key = "one_line_summary") {
+            section(key = "one_line_summary") {
                 SummaryHighlightCard(
                     content = content,
                     temperatureUnit = settings.temperatureUnit,
@@ -312,7 +326,7 @@ private fun WeatherContentState(
 
             // 5. Next 24 hours
             if (content.hourly.isNotEmpty()) {
-                item(key = "hourly_24h") {
+                section(key = "hourly_24h") {
                     HourlyForecastSection(
                         items = content.hourly,
                         formatter = formatter,
@@ -324,7 +338,7 @@ private fun WeatherContentState(
 
             // 6. Daily forecast
             if (content.daily.isNotEmpty()) {
-                item(key = "daily_list") {
+                section(key = "daily_list") {
                     DailyForecastSection(
                         items = content.daily,
                         formatter = formatter,
@@ -336,7 +350,7 @@ private fun WeatherContentState(
 
             // 7. 2-column detail metric cards
             if (content.metrics.isNotEmpty()) {
-                item(key = "metric_cards") {
+                section(key = "metric_cards") {
                     MetricCardsSection(
                         placeId = content.place.id,
                         metrics = content.metrics,
@@ -347,9 +361,25 @@ private fun WeatherContentState(
                 }
             }
 
-            item(key = "source_footer") {
+            section(key = "source_footer") {
                 SourceFooter(updatedTimeLabel = content.updatedTimeLabel, palette = palette)
             }
+        }
+    }
+}
+
+/** A list section that glides to its new place when a warning appears or disappears above it. */
+private fun LazyListScope.section(key: String, content: @Composable () -> Unit) {
+    item(key = key) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateItem(
+                    fadeInSpec = tween(CirrusMotion.FADE_IN_MS, easing = CirrusMotion.EaseOut),
+                    fadeOutSpec = tween(CirrusMotion.FADE_OUT_MS),
+                ),
+        ) {
+            content()
         }
     }
 }
@@ -529,67 +559,6 @@ private fun LocationNoticeCard(
                     text = stringResource(R.string.action_search_city),
                     color = palette.accent,
                     style = MaterialTheme.typography.labelLarge,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun WeatherAlertBanner(
-    alert: AlertBannerUiModel,
-    darkTheme: Boolean,
-) {
-    val colors = WeatherGradients.alertColors(alert.severityLevel, darkTheme)
-    val levelLabel = when {
-        alert.severityLevel >= 4 -> stringResource(R.string.alert_code_red)
-        alert.severityLevel == 3 -> stringResource(R.string.alert_code_orange)
-        else -> stringResource(R.string.alert_code_yellow)
-    }
-
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = colors.container,
-        border = BorderStroke(1.dp, colors.border),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            AlertTriangleIcon(
-                tint = colors.content,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = colors.badge,
-                ) {
-                    Text(
-                        text = levelLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.onBadge,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                    )
-                }
-                Text(
-                    text = alert.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = colors.content,
-                )
-                Text(
-                    text = stringResource(
-                        R.string.alert_meta_separator,
-                        alert.countyName,
-                        alert.timeWindow,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.content,
                 )
             }
         }

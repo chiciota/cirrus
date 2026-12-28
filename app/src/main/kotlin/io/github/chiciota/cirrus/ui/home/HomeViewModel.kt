@@ -6,9 +6,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.chiciota.cirrus.data.local.SettingsRepository
 import io.github.chiciota.cirrus.data.location.CurrentLocationResolver
 import io.github.chiciota.cirrus.data.location.LocationLookupResult
+import io.github.chiciota.cirrus.data.repository.AlertRepository
 import io.github.chiciota.cirrus.data.repository.PlaceRepository
 import io.github.chiciota.cirrus.data.repository.WeatherRefreshResult
 import io.github.chiciota.cirrus.data.repository.WeatherRepository
+import io.github.chiciota.cirrus.domain.CountyLocator
 import io.github.chiciota.cirrus.domain.model.WeatherModel
 import io.github.chiciota.cirrus.ui.places.LocationErrorKind
 import java.time.Clock
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -28,6 +31,8 @@ import kotlinx.coroutines.launch
 class HomeViewModel @Inject constructor(
     private val placeRepository: PlaceRepository,
     private val weatherRepository: WeatherRepository,
+    private val alertRepository: AlertRepository,
+    private val countyLocator: CountyLocator,
     private val settingsRepository: SettingsRepository,
     private val locationResolver: CurrentLocationResolver,
     private val clock: Clock,
@@ -48,7 +53,9 @@ class HomeViewModel @Inject constructor(
         weatherRepository.observeAllForecasts(),
         settingsRepository.settings,
         overlay,
-    ) { places, forecasts, settings, status ->
+        alertRepository.observeFeed(),
+    ) { places, forecasts, settings, status, alertFeed ->
+        val nowEpochMillis = clock.millis()
         val forecastByPlace = forecasts.associateBy { it.placeId }
         val pages = places.map { place ->
             val forecast = forecastByPlace[place.id]
@@ -61,10 +68,16 @@ class HomeViewModel @Inject constructor(
                     content = HomeUiMapper.mapToContent(
                         place = place,
                         forecast = forecast,
-                        nowEpochMillis = clock.millis(),
+                        nowEpochMillis = nowEpochMillis,
                         displayZoneId = ZoneId.systemDefault(),
                         isOffline = lastFailed,
                         isRefreshing = isRefreshing,
+                        alerts = HomeUiMapper.mapAlerts(
+                            place = place,
+                            feed = alertFeed,
+                            countyNames = countyLocator.countyNames,
+                            nowEpochMillis = nowEpochMillis,
+                        ),
                     ),
                 )
 
@@ -98,7 +111,26 @@ class HomeViewModel @Inject constructor(
                     refreshAllPlaces(model = model, force = false)
                 }
         }
+        viewModelScope.launch {
+            // Only for the first Romanian city added later: the start itself is covered above.
+            placeRepository.observePlaces()
+                .map { places -> places.any { it.countyCode != null } }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { hasRomanianPlace -> if (hasRomanianPlace) alertRepository.refreshIfStale() }
+        }
         refreshCurrentLocationInBackgroundIfSaved()
+    }
+
+    private var wasStarted = false
+
+    /**
+     * The process often outlives the screen, so returning to the app the next morning must also
+     * check for new data. The first start is already covered by [init].
+     */
+    fun onAppForeground() {
+        if (wasStarted) refreshAllPlaces(force = false)
+        wasStarted = true
     }
 
     fun refreshAllPlaces(
@@ -115,6 +147,9 @@ class HomeViewModel @Inject constructor(
                 refreshingPlaceIds = overlay.value.refreshingPlaceIds + ids,
             )
 
+            val alertsJob = launch {
+                if (places.any { it.countyCode != null }) alertRepository.refreshIfStale(force)
+            }
             val failed = mutableSetOf<Long>()
             val succeeded = mutableSetOf<Long>()
             for (place in places) {
@@ -126,6 +161,7 @@ class HomeViewModel @Inject constructor(
                 }
             }
 
+            alertsJob.join()
             overlay.value = overlay.value.copy(
                 refreshingPlaceIds = overlay.value.refreshingPlaceIds - ids,
                 failedPlaceIds = (overlay.value.failedPlaceIds - succeeded) + failed,
@@ -142,12 +178,16 @@ class HomeViewModel @Inject constructor(
                 refreshingPlaceIds = overlay.value.refreshingPlaceIds + placeId,
             )
 
+            val alertsJob = launch {
+                if (place.countyCode != null) alertRepository.refreshIfStale(force)
+            }
             val result = weatherRepository.refreshIfStale(
                 place = place,
                 model = activeModel,
                 force = force,
             )
 
+            alertsJob.join()
             overlay.value = overlay.value.copy(
                 refreshingPlaceIds = overlay.value.refreshingPlaceIds - placeId,
                 failedPlaceIds = if (result is WeatherRefreshResult.Error) {

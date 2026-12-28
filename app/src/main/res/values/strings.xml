@@ -158,14 +158,50 @@
     <string name="settings_model_ecmwf_desc">European global forecast for 10 days. UV is supplemented from Auto.</string>
     <string name="settings_model_icon">ICON</string>
     <string name="settings_model_icon_desc">High-resolution German model (~7 days). UV and visibility come from Auto.</string>
-    <string name="settings_section_alerts">Official alerts</string>
-    <string name="settings_alerts_romania_note">Official weather alerts are available for Romania only in v1.</string>
+    <string name="settings_section_alerts">Official warnings</string>
+    <string name="settings_alerts_romania_note">Official warnings cover Romania only. They are issued by the national weather service and arrive through MeteoAlarm.</string>
 
-    <!-- Alert severity badges -->
-    <string name="alert_code_yellow">Yellow</string>
-    <string name="alert_code_orange">Orange</string>
-    <string name="alert_code_red">Red</string>
-    <string name="alert_meta_separator">%1$s · %2$s</string>
+    <!-- Phase 7: official warnings -->
+    <string name="alert_code_yellow">Code yellow</string>
+    <string name="alert_code_orange">Code orange</string>
+    <string name="alert_code_red">Code red</string>
+    <string name="alert_hazard_wind">Strong wind</string>
+    <string name="alert_hazard_snow_ice">Snow and ice</string>
+    <string name="alert_hazard_thunderstorm">Thunderstorms</string>
+    <string name="alert_hazard_fog">Fog</string>
+    <string name="alert_hazard_high_temperature">Extreme heat</string>
+    <string name="alert_hazard_low_temperature">Extreme cold</string>
+    <string name="alert_hazard_coastal">Coastal hazard</string>
+    <string name="alert_hazard_forest_fire">Forest fire risk</string>
+    <string name="alert_hazard_avalanche">Avalanche risk</string>
+    <string name="alert_hazard_rain">Heavy rain</string>
+    <string name="alert_hazard_flood">Flooding</string>
+    <string name="alert_hazard_other">Weather warning</string>
+    <string name="alert_status_in_force">In force now</string>
+    <string name="alert_status_starts">Starts %1$s</string>
+    <string name="alert_moment_today">today %1$s</string>
+    <string name="alert_moment_tomorrow">tomorrow %1$s</string>
+    <string name="alert_interval">%1$s – %2$s</string>
+    <string name="alert_interval_open">From %1$s</string>
+    <string name="alert_from">From</string>
+    <string name="alert_until">Until</string>
+    <string name="alert_area">Area</string>
+    <string name="alert_instruction_title">What to do</string>
+    <string name="alert_no_text">The issuing service gave no further details.</string>
+    <string name="alert_original_language">Original text. Available only in: %1$s.</string>
+    <string name="alert_source_named">Source: %1$s, through MeteoAlarm</string>
+    <string name="alert_source_default">Source: national weather service, through MeteoAlarm</string>
+    <string name="alert_issued">Issued %1$s</string>
+    <string name="alerts_none">No official warnings right now.</string>
+    <string name="alerts_unavailable">Warnings unavailable</string>
+    <string name="alerts_unavailable_since">Warnings unavailable · last checked %1$s</string>
+    <string name="alerts_source_note">Data from MeteoAlarm (EUMETNET), CC BY 4.0. Warnings can arrive late. In an emergency, follow the authorities.</string>
+    <string name="alerts_open_source">Open meteoalarm.org</string>
+    <string name="action_open_alert">read the full warning</string>
+    <plurals name="alert_more">
+        <item quantity="one">+%1$d more warning</item>
+        <item quantity="other">+%1$d more warnings</item>
+    </plurals>
 
     <!-- Phase 6: detail cards and charts -->
     <string name="value_missing">--</string>

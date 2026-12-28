@@ -1,0 +1,1134 @@
+{
+ "warnings": [
+  {
+   "alert": {
+    "identifier": "2.49.0.0.100.0.BG.261224120000.241226094502Z0121",
+    "incidents": "Alert",
+    "info": [
+     {
+      "area": [
+       {
+        "areaDesc": "Смолян",
+        "geocode": [
+         {
+          "value": "BG424",
+          "valueName": "NUTS3"
+         }
+        ]
+       }
+      ],
+      "category": [
+       "Met"
+      ],
+      "certainty": "Likely",
+      "description": "Значителни валежи от дъжд и сняг, количества 25-30 mm. Ще се образува снежна покривка.",
+      "effective": "2026-12-24T08:00:01+02:00",
+      "event": "Значителни валежи!",
+      "expires": "2026-12-25T00:00:00+02:00",
+      "headline": "Значителни валежи!",
+      "instruction": "Следвайте инструкциите на местните власти",
+      "language": "bg",
+      "onset": "2026-12-24T08:00:01+02:00",
+      "parameter": [
+       {
+        "value": "2; yellow; Moderate",
+        "valueName": "awareness_level"
+       },
+       {
+        "value": "2; snow-ice",
+        "valueName": "awareness_type"
+       }
+      ],
+      "responseType": [
+       "None"
+      ],
+      "senderName": "NIMH",
+      "severity": "Moderate",
+      "urgency": "Immediate",
+      "web": "http://www.weather.bg"
+     },
+     {
+      "area": [
+       {
+        "areaDesc": "Smolyan",
+        "geocode": [
+         {
+          "value": "BG424",
+          "valueName": "NUTS3"
+         }
+        ]
+       }
+      ],
+      "category": [
+       "Met"
+      ],
+      "certainty": "Likely",
+      "description": "There will be heavy precipitation in some places, with amounts ranging 25-30 mm. Snowfall is expected.",
+      "effective": "2026-12-24T08:00:01+02:00",
+      "event": "Heavy precipitation!",
+      "expires": "2026-12-25T00:00:00+02:00",
+      "headline": "Heavy precipitation!",
+      "instruction": "Follow the local authority instructions",
+      "language": "en-GB",
+      "onset": "2026-12-24T08:00:01+02:00",
+      "parameter": [
+       {
+        "value": "2; yellow; Moderate",
+        "valueName": "awareness_level"
+       },
+       {
+        "value": "2; snow-ice",
+        "valueName": "awareness_type"
+       }
+      ],
+      "responseType": [
+       "None"
+      ],
+      "senderName": "NIMH",
+      "severity": "Moderate",
+      "urgency": "Immediate",
+      "web": "http://www.weather.bg"
+     }
+    ],
+    "msgType": "Alert",
+    "scope": "Public",
+    "sender": "meteoalarm@meteo.bg",
+    "sent": "2026-12-24T12:00:00+02:00",
+    "status": "Actual"
+   },
+   "uuid": "dfc573bd-cd2b-47be-a6dc-85b7552438dd"
+  },
+  {
+   "alert": {
+    "identifier": "2.49.0.0.100.0.BG.261224120000.241226094502Z0921",
+    "incidents": "Alert",
+    "info": [
+     {
+      "area": [
+       {
+        "areaDesc": "Кърджали",
+        "geocode": [
+         {
+          "value": "BG425",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Ямбол",
+        "geocode": [
+         {
+          "value": "BG343",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Хасково",
+        "geocode": [
+         {
+          "value": "BG422",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Смолян",
+        "geocode": [
+         {
+          "value": "BG424",
+          "valueName": "NUTS3"
+         }
+        ]
+       }
+      ],
+      "category": [
+       "Met"
+      ],
+      "certainty": "Likely",
+      "description": "Значителни валежи от дъжд, количества 25-30 mm.",
+      "effective": "2026-12-24T07:00:01+02:00",
+      "event": "Значителни валежи!",
+      "expires": "2026-12-25T00:00:00+02:00",
+      "headline": "Значителни валежи!",
+      "instruction": "Следвайте инструкциите на местните власти",
+      "language": "bg",
+      "onset": "2026-12-24T07:00:01+02:00",
+      "parameter": [
+       {
+        "value": "2; yellow; Moderate",
+        "valueName": "awareness_level"
+       },
+       {
+        "value": "10; Rain",
+        "valueName": "awareness_type"
+       }
+      ],
+      "responseType": [
+       "None"
+      ],
+      "senderName": "NIMH",
+      "severity": "Moderate",
+      "urgency": "Immediate",
+      "web": "http://www.weather.bg"
+     },
+     {
+      "area": [
+       {
+        "areaDesc": "Kardzhali",
+        "geocode": [
+         {
+          "value": "BG425",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Yambol",
+        "geocode": [
+         {
+          "value": "BG343",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Haskovo",
+        "geocode": [
+         {
+          "value": "BG422",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Smolyan",
+        "geocode": [
+         {
+          "value": "BG424",
+          "valueName": "NUTS3"
+         }
+        ]
+       }
+      ],
+      "category": [
+       "Met"
+      ],
+      "certainty": "Likely",
+      "description": "There will be heavy precipitation in some places, with amounts ranging 25-30 mm.",
+      "effective": "2026-12-24T07:00:01+02:00",
+      "event": "Heavy precipitation!",
+      "expires": "2026-12-25T00:00:00+02:00",
+      "headline": "Heavy precipitation!",
+      "instruction": "Follow the local authority instructions",
+      "language": "en-GB",
+      "onset": "2026-12-24T07:00:01+02:00",
+      "parameter": [
+       {
+        "value": "2; yellow; Moderate",
+        "valueName": "awareness_level"
+       },
+       {
+        "value": "10; Rain",
+        "valueName": "awareness_type"
+       }
+      ],
+      "responseType": [
+       "None"
+      ],
+      "senderName": "NIMH",
+      "severity": "Moderate",
+      "urgency": "Immediate",
+      "web": "http://www.weather.bg"
+     }
+    ],
+    "msgType": "Alert",
+    "scope": "Public",
+    "sender": "meteoalarm@meteo.bg",
+    "sent": "2026-12-24T12:00:00+02:00",
+    "status": "Actual"
+   },
+   "uuid": "421cf64b-cd2e-4ef3-80a5-7a34048374a3"
+  },
+  {
+   "alert": {
+    "identifier": "2.49.0.0.100.0.BG.261224120000.241226114513Z1921",
+    "incidents": "Alert",
+    "info": [
+     {
+      "area": [
+       {
+        "areaDesc": "Велико Търново",
+        "geocode": [
+         {
+          "value": "BG321",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Русе",
+        "geocode": [
+         {
+          "value": "BG323",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Разград",
+        "geocode": [
+         {
+          "value": "BG324",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Добрич",
+        "geocode": [
+         {
+          "value": "BG332",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Варна",
+        "geocode": [
+         {
+          "value": "BG331",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Кърджали",
+        "geocode": [
+         {
+          "value": "BG425",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Габрово",
+        "geocode": [
+         {
+          "value": "BG322",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Търговище",
+        "geocode": [
+         {
+          "value": "BG334",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Силистра",
+        "geocode": [
+         {
+          "value": "BG325",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Шумен",
+        "geocode": [
+         {
+          "value": "BG333",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Хасково",
+        "geocode": [
+         {
+          "value": "BG422",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Смолян",
+        "geocode": [
+         {
+          "value": "BG424",
+          "valueName": "NUTS3"
+         }
+        ]
+       }
+      ],
+      "category": [
+       "Met"
+      ],
+      "certainty": "Likely",
+      "description": "През следващото денонощие ще има значителни валежи от дъжд с количества 25-35 mm.",
+      "effective": "2026-12-25T00:00:01+02:00",
+      "event": "Значителни валежи!",
+      "expires": "2026-12-26T00:00:00+02:00",
+      "headline": "Значителни валежи!",
+      "instruction": "Следвайте инструкциите на местните власти",
+      "language": "bg",
+      "onset": "2026-12-25T00:00:01+02:00",
+      "parameter": [
+       {
+        "value": "2; yellow; Moderate",
+        "valueName": "awareness_level"
+       },
+       {
+        "value": "10; Rain",
+        "valueName": "awareness_type"
+       }
+      ],
+      "responseType": [
+       "None"
+      ],
+      "senderName": "NIMH",
+      "severity": "Moderate",
+      "urgency": "Immediate",
+      "web": "http://www.weather.bg"
+     },
+     {
+      "area": [
+       {
+        "areaDesc": "Veliko Tarnovo",
+        "geocode": [
+         {
+          "value": "BG321",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Ruse",
+        "geocode": [
+         {
+          "value": "BG323",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Razgrad",
+        "geocode": [
+         {
+          "value": "BG324",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Dobrich",
+        "geocode": [
+         {
+          "value": "BG332",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Varna",
+        "geocode": [
+         {
+          "value": "BG331",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Kardzhali",
+        "geocode": [
+         {
+          "value": "BG425",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Gabrovo",
+        "geocode": [
+         {
+          "value": "BG322",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Targovishte",
+        "geocode": [
+         {
+          "value": "BG334",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Silistra",
+        "geocode": [
+         {
+          "value": "BG325",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Shumen",
+        "geocode": [
+         {
+          "value": "BG333",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Haskovo",
+        "geocode": [
+         {
+          "value": "BG422",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Smolyan",
+        "geocode": [
+         {
+          "value": "BG424",
+          "valueName": "NUTS3"
+         }
+        ]
+       }
+      ],
+      "category": [
+       "Met"
+      ],
+      "certainty": "Likely",
+      "description": "Over the next 24 hours, there will be significant rainfall, with amounts ranging from 25 to 35 mm.",
+      "effective": "2026-12-25T00:00:01+02:00",
+      "event": "Heavy precipitation!",
+      "expires": "2026-12-26T00:00:00+02:00",
+      "headline": "Heavy precipitation!",
+      "instruction": "Follow the local authority instructions",
+      "language": "en-GB",
+      "onset": "2026-12-25T00:00:01+02:00",
+      "parameter": [
+       {
+        "value": "2; yellow; Moderate",
+        "valueName": "awareness_level"
+       },
+       {
+        "value": "10; Rain",
+        "valueName": "awareness_type"
+       }
+      ],
+      "responseType": [
+       "None"
+      ],
+      "senderName": "NIMH",
+      "severity": "Moderate",
+      "urgency": "Immediate",
+      "web": "http://www.weather.bg"
+     }
+    ],
+    "msgType": "Alert",
+    "scope": "Public",
+    "sender": "meteoalarm@meteo.bg",
+    "sent": "2026-12-24T12:00:00+02:00",
+    "status": "Actual"
+   },
+   "uuid": "4d4d35b0-ae6e-4ae4-a0e3-72ce2fea4a11"
+  },
+  {
+   "alert": {
+    "identifier": "2.49.0.0.100.0.BG.261223120000.231226094509Z1311",
+    "incidents": "Alert",
+    "info": [
+     {
+      "area": [
+       {
+        "areaDesc": "Видин",
+        "geocode": [
+         {
+          "value": "BG311",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Монтана",
+        "geocode": [
+         {
+          "value": "BG312",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Ловеч",
+        "geocode": [
+         {
+          "value": "BG315",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Плевен",
+        "geocode": [
+         {
+          "value": "BG314",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Велико Търново",
+        "geocode": [
+         {
+          "value": "BG321",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Русе",
+        "geocode": [
+         {
+          "value": "BG323",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Разград",
+        "geocode": [
+         {
+          "value": "BG324",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Добрич",
+        "geocode": [
+         {
+          "value": "BG332",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Варна",
+        "geocode": [
+         {
+          "value": "BG331",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Бургас",
+        "geocode": [
+         {
+          "value": "BG341",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Сливен",
+        "geocode": [
+         {
+          "value": "BG342",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Пловдив",
+        "geocode": [
+         {
+          "value": "BG421",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Кърджали",
+        "geocode": [
+         {
+          "value": "BG425",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "София град",
+        "geocode": [
+         {
+          "value": "BG411",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Кюстендил",
+        "geocode": [
+         {
+          "value": "BG415",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Перник",
+        "geocode": [
+         {
+          "value": "BG414",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Габрово",
+        "geocode": [
+         {
+          "value": "BG322",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Враца",
+        "geocode": [
+         {
+          "value": "BG313",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Търговище",
+        "geocode": [
+         {
+          "value": "BG334",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Силистра",
+        "geocode": [
+         {
+          "value": "BG325",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Шумен",
+        "geocode": [
+         {
+          "value": "BG333",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Ямбол",
+        "geocode": [
+         {
+          "value": "BG343",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Хасково",
+        "geocode": [
+         {
+          "value": "BG422",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Смолян",
+        "geocode": [
+         {
+          "value": "BG424",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Пазарджик",
+        "geocode": [
+         {
+          "value": "BG423",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Благоевград",
+        "geocode": [
+         {
+          "value": "BG413",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Софийска област",
+        "geocode": [
+         {
+          "value": "BG412",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Стара Загора",
+        "geocode": [
+         {
+          "value": "BG344",
+          "valueName": "NUTS3"
+         }
+        ]
+       }
+      ],
+      "category": [
+       "Met"
+      ],
+      "certainty": "Likely",
+      "description": "Няма опасност",
+      "effective": "2026-12-24T00:00:01+02:00",
+      "event": "Няма опасност",
+      "expires": "2026-12-25T00:00:00+02:00",
+      "headline": "Няма опасност",
+      "instruction": "Специални инструкции не са необходими",
+      "language": "bg",
+      "onset": "2026-12-24T00:00:01+02:00",
+      "parameter": [
+       {
+        "value": "1; green; Minor",
+        "valueName": "awareness_level"
+       },
+       {
+        "value": "4; Fog",
+        "valueName": "awareness_type"
+       }
+      ],
+      "responseType": [
+       "None"
+      ],
+      "senderName": "NIMH",
+      "severity": "Minor",
+      "urgency": "Immediate",
+      "web": "http://www.weather.bg"
+     },
+     {
+      "area": [
+       {
+        "areaDesc": "Vidin",
+        "geocode": [
+         {
+          "value": "BG311",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Montana",
+        "geocode": [
+         {
+          "value": "BG312",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Lovech",
+        "geocode": [
+         {
+          "value": "BG315",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Pleven",
+        "geocode": [
+         {
+          "value": "BG314",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Veliko Tarnovo",
+        "geocode": [
+         {
+          "value": "BG321",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Ruse",
+        "geocode": [
+         {
+          "value": "BG323",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Razgrad",
+        "geocode": [
+         {
+          "value": "BG324",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Dobrich",
+        "geocode": [
+         {
+          "value": "BG332",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Varna",
+        "geocode": [
+         {
+          "value": "BG331",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Burgas",
+        "geocode": [
+         {
+          "value": "BG341",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Sliven",
+        "geocode": [
+         {
+          "value": "BG342",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Plovdiv",
+        "geocode": [
+         {
+          "value": "BG421",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Kardzhali",
+        "geocode": [
+         {
+          "value": "BG425",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Sofia-city",
+        "geocode": [
+         {
+          "value": "BG411",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Kyustendil",
+        "geocode": [
+         {
+          "value": "BG415",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Pernik",
+        "geocode": [
+         {
+          "value": "BG414",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Gabrovo",
+        "geocode": [
+         {
+          "value": "BG322",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Vratsa",
+        "geocode": [
+         {
+          "value": "BG313",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Targovishte",
+        "geocode": [
+         {
+          "value": "BG334",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Silistra",
+        "geocode": [
+         {
+          "value": "BG325",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Shumen",
+        "geocode": [
+         {
+          "value": "BG333",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Yambol",
+        "geocode": [
+         {
+          "value": "BG343",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Haskovo",
+        "geocode": [
+         {
+          "value": "BG422",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Smolyan",
+        "geocode": [
+         {
+          "value": "BG424",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Pazardzhik",
+        "geocode": [
+         {
+          "value": "BG423",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Blagoevgrad",
+        "geocode": [
+         {
+          "value": "BG413",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Sofia-region",
+        "geocode": [
+         {
+          "value": "BG412",
+          "valueName": "NUTS3"
+         }
+        ]
+       },
+       {
+        "areaDesc": "Stara Zagora",
+        "geocode": [
+         {
+          "value": "BG344",
+          "valueName": "NUTS3"
+         }
+        ]
+       }
+      ],
+      "category": [
+       "Met"
+      ],
+      "certainty": "Likely",
+      "description": "No hazardous events",
+      "effective": "2026-12-24T00:00:01+02:00",
+      "event": "No hazardous events",
+      "expires": "2026-12-25T00:00:00+02:00",
+      "headline": "No hazardous events",
+      "instruction": "Special instructions are not necessary",
+      "language": "en-GB",
+      "onset": "2026-12-24T00:00:01+02:00",
+      "parameter": [
+       {
+        "value": "1; green; Minor",
+        "valueName": "awareness_level"
+       },
+       {
+        "value": "4; Fog",
+        "valueName": "awareness_type"
+       }
+      ],
+      "responseType": [
+       "None"
+      ],
+      "senderName": "NIMH",
+      "severity": "Minor",
+      "urgency": "Immediate",
+      "web": "http://www.weather.bg"
+     }
+    ],
+    "msgType": "Alert",
+    "scope": "Public",
+    "sender": "meteoalarm@meteo.bg",
+    "sent": "2026-12-23T12:00:00+02:00",
+    "status": "Actual"
+   },
+   "uuid": "3398b22a-e5a6-4e9d-a2e5-7c0fee026384"
+  }
+ ]
+}

@@ -159,13 +159,50 @@
     <string name="settings_model_icon">ICON</string>
     <string name="settings_model_icon_desc">Model german de rezoluție mare (~7 zile). UV-ul și vizibilitatea vin din Auto.</string>
     <string name="settings_section_alerts">Avertizări oficiale</string>
-    <string name="settings_alerts_romania_note">Avertizările meteo oficiale sunt disponibile doar pentru România în v1.</string>
+    <string name="settings_alerts_romania_note">Avertizările oficiale sunt doar pentru România. Sunt emise de serviciul meteorologic național și vin prin MeteoAlarm.</string>
 
-    <!-- Alert severity badges -->
+    <!-- Phase 7: official warnings -->
     <string name="alert_code_yellow">Cod galben</string>
     <string name="alert_code_orange">Cod portocaliu</string>
     <string name="alert_code_red">Cod roșu</string>
-    <string name="alert_meta_separator">%1$s · %2$s</string>
+    <string name="alert_hazard_wind">Vânt puternic</string>
+    <string name="alert_hazard_snow_ice">Ninsoare și polei</string>
+    <string name="alert_hazard_thunderstorm">Furtuni</string>
+    <string name="alert_hazard_fog">Ceață</string>
+    <string name="alert_hazard_high_temperature">Caniculă</string>
+    <string name="alert_hazard_low_temperature">Ger</string>
+    <string name="alert_hazard_coastal">Pericol pe litoral</string>
+    <string name="alert_hazard_forest_fire">Risc de incendiu de pădure</string>
+    <string name="alert_hazard_avalanche">Risc de avalanșă</string>
+    <string name="alert_hazard_rain">Ploi abundente</string>
+    <string name="alert_hazard_flood">Inundații</string>
+    <string name="alert_hazard_other">Avertizare meteo</string>
+    <string name="alert_status_in_force">În vigoare acum</string>
+    <string name="alert_status_starts">Începe %1$s</string>
+    <string name="alert_moment_today">azi %1$s</string>
+    <string name="alert_moment_tomorrow">mâine %1$s</string>
+    <string name="alert_interval">%1$s – %2$s</string>
+    <string name="alert_interval_open">De %1$s</string>
+    <string name="alert_from">De la</string>
+    <string name="alert_until">Până la</string>
+    <string name="alert_area">Zona</string>
+    <string name="alert_instruction_title">Ce să faci</string>
+    <string name="alert_no_text">Emitentul nu a dat alte detalii.</string>
+    <string name="alert_original_language">Text original. Disponibil doar în: %1$s.</string>
+    <string name="alert_source_named">Sursa: %1$s, prin MeteoAlarm</string>
+    <string name="alert_source_default">Sursa: serviciul meteorologic național, prin MeteoAlarm</string>
+    <string name="alert_issued">Emisă %1$s</string>
+    <string name="alerts_none">Nicio avertizare oficială acum.</string>
+    <string name="alerts_unavailable">Avertizări indisponibile</string>
+    <string name="alerts_unavailable_since">Avertizări indisponibile · ultima verificare %1$s</string>
+    <string name="alerts_source_note">Date de la MeteoAlarm (EUMETNET), CC BY 4.0. Avertizările pot ajunge cu întârziere. În caz de urgență, urmează indicațiile autorităților.</string>
+    <string name="alerts_open_source">Deschide meteoalarm.org</string>
+    <string name="action_open_alert">citește avertizarea completă</string>
+    <plurals name="alert_more">
+        <item quantity="one">+%1$d avertizare</item>
+        <item quantity="few">+%1$d avertizări</item>
+        <item quantity="other">+%1$d de avertizări</item>
+    </plurals>
 
     <!-- Phase 6: detail cards and charts -->
     <string name="value_missing">--</string>

@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2">
+  <link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
+  <link type="application/atom+xml" rel="self" href="https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-romania"/>
+  <link type="text/html" rel="alternate" href="https://meteoalarm.org"/>
+  <rights>Copyright © 2026 MeteoAlarm.Org. Licensed under terms equivalent to CC BY 4.0, with additional requirements for redistributing outlined in our Terms and Conditions.</rights>
+  <generator>MeteoAlarm Producer Server</generator>
+  <logo>https://feeds.meteoalarm.org/images/logo.svg</logo>
+  <author>
+    <name>meteoalarm.org</name>
+    <uri>https://meteoalarm.org</uri>
+    <email>meteoalarm@geosphere.at</email>
+  </author>
+  <id>tag:meteoalarm.org,2021-02-19:RO</id>
+  <title>MeteoAlarm - Alerting Europe for Extreme Weather</title>
+  <updated>2026-01-23T22:05:07.565479Z</updated>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO215</value>
+    </cap:geocode>
+    <link title="Suceava" href="https://meteoalarm.org?geocode=EMMA_ID:RO004" hreflang="en"/>
+    <cap:areaDesc>Suceava</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=12&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Suceava</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO126</value>
+    </cap:geocode>
+    <link title="Sibiu" href="https://meteoalarm.org?geocode=EMMA_ID:RO042" hreflang="en"/>
+    <cap:areaDesc>Sibiu</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=11&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Sibiu</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO116</value>
+    </cap:geocode>
+    <link title="Sălaj" href="https://meteoalarm.org?geocode=EMMA_ID:RO018" hreflang="en"/>
+    <cap:areaDesc>Sălaj</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=10&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Sălaj</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO115</value>
+    </cap:geocode>
+    <link title="Satu Mare" href="https://meteoalarm.org?geocode=EMMA_ID:RO002" hreflang="en"/>
+    <cap:areaDesc>Satu Mare</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=9&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Satu Mare</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO125</value>
+    </cap:geocode>
+    <link title="Mureș" href="https://meteoalarm.org?geocode=EMMA_ID:RO041" hreflang="en"/>
+    <cap:areaDesc>Mureș</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=8&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Mureș</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO114</value>
+    </cap:geocode>
+    <link title="Maramureș" href="https://meteoalarm.org?geocode=EMMA_ID:RO003" hreflang="en"/>
+    <cap:areaDesc>Maramureș</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=7&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Maramureș</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO124</value>
+    </cap:geocode>
+    <link title="Harghita" href="https://meteoalarm.org?geocode=EMMA_ID:RO016" hreflang="en"/>
+    <cap:areaDesc>Harghita</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=6&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Harghita</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO123</value>
+    </cap:geocode>
+    <link title="Covasna" href="https://meteoalarm.org?geocode=EMMA_ID:RO033" hreflang="en"/>
+    <cap:areaDesc>Covasna</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=5&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Covasna</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO113</value>
+    </cap:geocode>
+    <link title="Cluj" href="https://meteoalarm.org?geocode=EMMA_ID:RO040" hreflang="en"/>
+    <cap:areaDesc>Cluj</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=4&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Cluj</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO122</value>
+    </cap:geocode>
+    <link title="Brașov" href="https://meteoalarm.org?geocode=EMMA_ID:RO034" hreflang="en"/>
+    <cap:areaDesc>Brașov</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=3&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Brașov</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO212</value>
+    </cap:geocode>
+    <link title="Botoșani" href="https://meteoalarm.org?geocode=EMMA_ID:RO005" hreflang="en"/>
+    <cap:areaDesc>Botoșani</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=2&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Botoșani</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO112</value>
+    </cap:geocode>
+    <link title="Bistrița-Năsăud" href="https://meteoalarm.org?geocode=EMMA_ID:RO017" hreflang="en"/>
+    <cap:areaDesc>Bistrița-Năsăud</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=1&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Bistrița-Năsăud</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+  <entry>
+    <cap:geocode>
+      <valueName>NUTS3</valueName>
+      <value>RO121</value>
+    </cap:geocode>
+    <link title="Alba" href="https://meteoalarm.org?geocode=EMMA_ID:RO001" hreflang="en"/>
+    <cap:areaDesc>Alba</cap:areaDesc>
+    <cap:event>awareness_type=6, awareness_level=2</cap:event>
+    <cap:sent>2026-01-21T07:59:25+00:00</cap:sent>
+    <cap:expires>2026-01-22T08:00:00+00:00</cap:expires>
+    <cap:effective>2026-01-21T07:51:00+00:00</cap:effective>
+    <cap:onset>2026-01-21T18:00:00+00:00</cap:onset>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:severity>Moderate</cap:severity>
+    <cap:urgency>Future</cap:urgency>
+    <cap:scope>Public</cap:scope>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <cap:identifier>2.49.0.0.642.0.RO.2601210951.7dc76a948abd738d</cap:identifier>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4"/>
+    <link title="Romania" rel="related" href="https://meteoalarm.org?region=RO" hreflang="en"/>
+    <author>
+      <name>meteoalarm.org</name>
+      <uri>https://meteoalarm.org</uri>
+    </author>
+    <published>2026-01-21T07:59:25Z</published>
+    <id>https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania/3fb8f267-1fcb-4f49-b4c7-7ec990cc12b4?index_info=1&amp;index_area=0&amp;index_geocode=0</id>
+    <title>Yellow Low-temperature Warning issued for Romania - Alba</title>
+    <updated>2026-01-21T07:59:25Z</updated>
+  </entry>
+</feed>

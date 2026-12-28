@@ -151,10 +151,11 @@ Cerințele sunt citite din pachetele publicate, dar niciun set nu a fost încă 
 **Gata când:** graficele pot fi citite și cu TalkBack și valorile coincid cu răspunsul API.
 
 ### Faza 7: Avertizări oficiale
-- [ ] Meteoalarm: `https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania`. Nivelul 2 = galben, 3 = portocaliu, 4 = roșu.
-- [ ] Potrivirea se face după codul NUTS3 dat de `CountyLocator` (Faza 5), nu după numele județului. O zonă cu cod necunoscut se ignoră și se notează în log.
-- [ ] Bannerul arată codul, fenomenul, județul și intervalul. La tap: textul integral, sursa și ora emiterii.
-- [ ] Dacă sursa nu răspunde, apare „avertizări indisponibile”, nu „nicio avertizare”.
+- [x] Meteoalarm: `https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania`. Nivelul 2 = galben, 3 = portocaliu, 4 = roșu.
+- [x] Potrivirea se face după codul NUTS3 dat de `CountyLocator` (Faza 5), nu după numele județului. O zonă cu cod necunoscut se ignoră și se notează în log.
+- [x] Bannerul arată codul, fenomenul, județul și intervalul. La tap: textul integral, sursa și ora emiterii.
+- [x] Dacă sursa nu răspunde, apare „avertizări indisponibile”, nu „nicio avertizare”.
+- [ ] **[TU]** La prima avertizare ANM reală, compară textul din aplicație cu cel de pe meteoalarm.org. În decembrie 2026 feedul României era gol, iar arhiva are doar varianta Atom, fără textul integral.
 
 **Gata când:** testele acoperă avertizare activă, viitoare, expirată, anulată, din alt județ și două simultan. Exemple reale: feedul viu al unei țări cu avertizări și arhiva web.archive.org pentru România (iunie 2025, ianuarie 2026).
 

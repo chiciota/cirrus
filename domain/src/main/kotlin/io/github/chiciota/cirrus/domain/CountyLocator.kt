@@ -75,6 +75,9 @@ class CountyLocator private constructor(
 
     val countyCount: Int get() = counties.size
 
+    /** NUTS3 code -> county name with Romanian diacritics, for all 42 counties. */
+    val countyNames: Map<String, String> = counties.associate { it.nuts3Code to it.name }
+
     private data class BoundingBox(
         val minLat: Double,
         val maxLat: Double,

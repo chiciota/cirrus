@@ -5,10 +5,13 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.chiciota.cirrus.BuildConfig
+import io.github.chiciota.cirrus.data.remote.meteoalarm.MeteoalarmApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoAirQualityApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoForecastApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoGeocodingApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoParams
+import io.github.chiciota.cirrus.data.repository.AlertDiagnostics
+import io.github.chiciota.cirrus.data.repository.LogcatAlertDiagnostics
 import java.time.Clock
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
@@ -80,6 +83,20 @@ object NetworkModule {
         okHttpClient = okHttpClient,
         json = json,
     ).create(OpenMeteoGeocodingApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideMeteoalarmApi(
+        okHttpClient: OkHttpClient,
+        json: Json,
+    ): MeteoalarmApi = buildRetrofit(
+        baseUrl = MeteoalarmApi.BASE_URL,
+        okHttpClient = okHttpClient,
+        json = json,
+    ).create(MeteoalarmApi::class.java)
+
+    @Provides
+    fun provideAlertDiagnostics(logcat: LogcatAlertDiagnostics): AlertDiagnostics = logcat
 
     private fun buildRetrofit(
         baseUrl: String,

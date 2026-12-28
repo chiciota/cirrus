@@ -33,7 +33,7 @@ Install the debug build on a connected device:
 ## Data Sources
 
 - Weather & air quality: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
-- Official alerts (Romania): [Meteoalarm](https://feeds.meteoalarm.org/)
+- Official alerts (Romania): [Meteoalarm](https://feeds.meteoalarm.org/) (EUMETNET members, CC BY 4.0)
 - Administrative boundaries: [geoBoundaries](https://www.geoboundaries.org/) (CC BY 4.0)
 - Radar & basemap: [RainViewer](https://www.rainviewer.com/) & [OpenFreeMap](https://openfreemap.org/)
 

@@ -3,6 +3,7 @@ package io.github.chiciota.cirrus.ui.home
 import io.github.chiciota.cirrus.domain.model.AppSettings
 import io.github.chiciota.cirrus.domain.model.MetricKind
 import io.github.chiciota.cirrus.domain.model.MoonInfo
+import io.github.chiciota.cirrus.domain.model.PlaceAlert
 import io.github.chiciota.cirrus.domain.model.PressureTendency
 import io.github.chiciota.cirrus.domain.model.SavedPlace
 import io.github.chiciota.cirrus.domain.model.SeriesId
@@ -62,18 +63,22 @@ sealed interface HomeUiState {
         val hourly: List<HourlyForecastItem>,
         val daily: List<DailyForecastItem>,
         val metrics: List<WeatherMetricItem>,
-        val activeAlert: AlertBannerUiModel? = null,
+        val alerts: PlaceAlerts = PlaceAlerts(),
         val isOffline: Boolean = false,
         val updatedTimeLabel: String,
         val isRefreshing: Boolean = false,
     ) : HomeUiState
 }
 
-data class AlertBannerUiModel(
-    val severityLevel: Int,
-    val title: String,
-    val countyName: String,
-    val timeWindow: String,
+/** Official warnings of one place. A place outside Romania has none and is never "unavailable". */
+data class PlaceAlerts(
+    val items: List<PlaceAlert> = emptyList(),
+    val countyName: String? = null,
+    /** The source did not answer, so [items] may be incomplete. */
+    val isUnavailable: Boolean = false,
+    val lastCheckedEpochSeconds: Long? = null,
+    /** Moment [items] was computed for; "today" and "tomorrow" are relative to it. */
+    val evaluatedAtEpochSeconds: Long = 0L,
 )
 
 data class HourlyForecastItem(

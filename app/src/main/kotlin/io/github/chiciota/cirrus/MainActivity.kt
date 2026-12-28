@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -27,6 +28,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.chiciota.cirrus.data.local.AppLocaleManager
 import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
+import io.github.chiciota.cirrus.ui.alerts.AlertsScreen
 import io.github.chiciota.cirrus.ui.components.AtmosphericBackdrop
 import io.github.chiciota.cirrus.ui.components.CirrusMotion
 import io.github.chiciota.cirrus.ui.components.LocalSharedTransitionScope
@@ -69,6 +71,10 @@ private fun CirrusApp(activity: ComponentActivity) {
         factory = activity.defaultViewModelProviderFactory,
     )
     val homeState by homeViewModel.screenState.collectAsStateWithLifecycle()
+    LifecycleStartEffect(homeViewModel) {
+        homeViewModel.onAppForeground()
+        onStopOrDispose { }
+    }
     val systemDark = isSystemInDarkTheme()
     val darkTheme = when (homeState.settings.theme) {
         ThemePreference.SYSTEM -> systemDark
@@ -154,6 +160,24 @@ private fun CirrusApp(activity: ComponentActivity) {
                                                 CirrusDestination.MetricDetail(placeId, kind, startsWithDays),
                                             )
                                         }
+                                    },
+                                    onOpenAlerts = { placeId ->
+                                        if (backStack.lastOrNull() == CirrusDestination.Home) {
+                                            backStack.add(CirrusDestination.Alerts(placeId))
+                                        }
+                                    },
+                                )
+                            }
+
+                            entry<CirrusDestination.Alerts> { destination ->
+                                AlertsScreen(
+                                    placeId = destination.placeId,
+                                    content = homeState.pages
+                                        .firstOrNull { it.place.id == destination.placeId }
+                                        .let { it as? PlaceWeatherPage.Ready }
+                                        ?.content,
+                                    onBack = {
+                                        if (backStack.size > 1) backStack.removeLastOrNull()
                                     },
                                 )
                             }
