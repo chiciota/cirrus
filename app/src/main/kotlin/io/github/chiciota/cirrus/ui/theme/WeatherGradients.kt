@@ -14,10 +14,17 @@ data class AtmospherePalette(
     val onBackdropPrimary: Color,
     val onBackdropSecondary: Color,
     val accent: Color,
+    val onAccent: Color,
     val cardSurface: Color,
     val cardBorder: Color,
     val onCardPrimary: Color,
     val onCardSecondary: Color,
+    /** Chart marks only. The pair stays distinguishable with colour-vision deficiencies. */
+    val chartPrimary: Color,
+    val chartSecondary: Color,
+    /** The lit part is the brighter one in both themes; otherwise the phase would look inverted. */
+    val moonLit: Color,
+    val moonShadow: Color,
 )
 
 @Immutable
@@ -38,14 +45,24 @@ object WeatherGradients {
     private val LightPrimaryInk = Color(0xFF0E1822)
     private val LightSecondaryInk = Color(0xFF263746)
     private val LightAccent = Color(0xFF0E4B73)
+    private val LightOnAccent = Color.White
     private val LightCardSurface = Color(0xE0FFFFFF)
     private val LightCardBorder = Color(0x220E1822)
+    private val LightChartPrimary = Color(0xFF1F6FA8)
+    private val LightChartSecondary = Color(0xFFB8611A)
+    private val LightMoonLit = Color(0xFFF6EBCF)
+    private val LightMoonShadow = Color(0xFF4A5B6B)
 
     private val DarkPrimaryInk = Color(0xFFF0F5FA)
     private val DarkSecondaryInk = Color(0xFFBDCCD9)
     private val DarkAccent = Color(0xFF8CCCF7)
+    private val DarkOnAccent = Color(0xFF0A141E)
     private val DarkCardSurface = Color(0xC7141F2B)
     private val DarkCardBorder = Color(0x26DCEAF7)
+    private val DarkChartPrimary = Color(0xFF4A96D6)
+    private val DarkChartSecondary = Color(0xFFD08340)
+    private val DarkMoonLit = Color(0xFFE6EBF0)
+    private val DarkMoonShadow = Color(0xFF3B4856)
 
     fun defaultAtmosphere(darkTheme: Boolean): AtmospherePalette =
         paletteFor(
@@ -74,10 +91,15 @@ object WeatherGradients {
                 onBackdropPrimary = DarkPrimaryInk,
                 onBackdropSecondary = DarkSecondaryInk,
                 accent = DarkAccent,
+                onAccent = DarkOnAccent,
                 cardSurface = DarkCardSurface,
                 cardBorder = DarkCardBorder,
                 onCardPrimary = DarkPrimaryInk,
                 onCardSecondary = DarkSecondaryInk,
+                chartPrimary = DarkChartPrimary,
+                chartSecondary = DarkChartSecondary,
+                moonLit = DarkMoonLit,
+                moonShadow = DarkMoonShadow,
             )
         } else {
             AtmospherePalette(
@@ -87,10 +109,15 @@ object WeatherGradients {
                 onBackdropPrimary = LightPrimaryInk,
                 onBackdropSecondary = LightSecondaryInk,
                 accent = LightAccent,
+                onAccent = LightOnAccent,
                 cardSurface = LightCardSurface,
                 cardBorder = LightCardBorder,
                 onCardPrimary = LightPrimaryInk,
                 onCardSecondary = LightSecondaryInk,
+                chartPrimary = LightChartPrimary,
+                chartSecondary = LightChartSecondary,
+                moonLit = LightMoonLit,
+                moonShadow = LightMoonShadow,
             )
         }
     }

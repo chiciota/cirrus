@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -45,11 +46,9 @@ import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.WeatherModel
 import io.github.chiciota.cirrus.domain.model.WindSpeedUnit
-import io.github.chiciota.cirrus.ui.components.AtmosphericBackdrop
 import io.github.chiciota.cirrus.ui.components.BackArrowIcon
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
-import io.github.chiciota.cirrus.ui.theme.LocalIsDarkTheme
 
 @Composable
 fun SettingsScreen(
@@ -64,11 +63,10 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAtmospherePalette.current
-    val darkTheme = LocalIsDarkTheme.current
     val context = LocalContext.current
     val activity = context as? Activity
 
-    AtmosphericBackdrop(palette = palette, modifier = modifier) {
+    Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -114,7 +112,6 @@ fun SettingsScreen(
                             ),
                             selected = settings.language,
                             palette = palette,
-                            darkTheme = darkTheme,
                             onSelect = { language ->
                                 onSelectLanguage(language) {
                                     AppLocaleManager.applyLanguage(context, language, activity)
@@ -133,7 +130,6 @@ fun SettingsScreen(
                             ),
                             selected = settings.theme,
                             palette = palette,
-                            darkTheme = darkTheme,
                             onSelect = onSelectTheme,
                         )
                     }
@@ -153,7 +149,6 @@ fun SettingsScreen(
                             ),
                             selected = settings.temperatureUnit,
                             palette = palette,
-                            darkTheme = darkTheme,
                             onSelect = onSelectTemperatureUnit,
                         )
 
@@ -168,7 +163,6 @@ fun SettingsScreen(
                             ),
                             selected = settings.windSpeedUnit,
                             palette = palette,
-                            darkTheme = darkTheme,
                             onSelect = onSelectWindSpeedUnit,
                         )
 
@@ -182,7 +176,6 @@ fun SettingsScreen(
                             ),
                             selected = settings.pressureUnit,
                             palette = palette,
-                            darkTheme = darkTheme,
                             onSelect = onSelectPressureUnit,
                         )
                     }
@@ -271,10 +264,9 @@ private fun <T> ChoiceSettingBlock(
     options: List<Pair<T, String>>,
     selected: T,
     palette: AtmospherePalette,
-    darkTheme: Boolean,
     onSelect: (T) -> Unit,
 ) {
-    val selectedContent = if (darkTheme) Color(0xFF0A141E) else Color.White
+    val selectedContent = palette.onAccent
 
     Column(
         modifier = Modifier

@@ -1,9 +1,9 @@
 package io.github.chiciota.cirrus.ui.home
 
 import android.Manifest
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -12,6 +12,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,11 +25,14 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,50 +59,55 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.chiciota.cirrus.R
-import io.github.chiciota.cirrus.domain.UnitConversions
 import io.github.chiciota.cirrus.domain.model.AppSettings
-import io.github.chiciota.cirrus.domain.model.PressureUnit
+import io.github.chiciota.cirrus.domain.model.MetricKind
 import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
-import io.github.chiciota.cirrus.domain.model.WindSpeedUnit
 import io.github.chiciota.cirrus.ui.components.AlertTriangleIcon
-import io.github.chiciota.cirrus.ui.components.AtmosphericBackdrop
+import io.github.chiciota.cirrus.ui.components.ChevronRightIcon
+import io.github.chiciota.cirrus.ui.components.CirrusMotion
 import io.github.chiciota.cirrus.ui.components.LocationPinIcon
 import io.github.chiciota.cirrus.ui.components.OfflineCloudIcon
 import io.github.chiciota.cirrus.ui.components.PlacesListIcon
-import io.github.chiciota.cirrus.ui.components.RefreshIcon
 import io.github.chiciota.cirrus.ui.components.SettingsGearIcon
 import io.github.chiciota.cirrus.ui.components.SummaryFormatter
 import io.github.chiciota.cirrus.ui.components.TemperatureRangeBar
 import io.github.chiciota.cirrus.ui.components.WeatherConditionIcon
+import io.github.chiciota.cirrus.ui.components.WeatherFormatter
 import io.github.chiciota.cirrus.ui.components.WmoWeatherResources
+import io.github.chiciota.cirrus.ui.components.pressScale
+import io.github.chiciota.cirrus.ui.components.rememberWeatherFormatter
 import io.github.chiciota.cirrus.ui.places.LocationErrorKind
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalIsDarkTheme
 import io.github.chiciota.cirrus.ui.theme.WeatherGradients
-import java.time.LocalDate
-import java.time.format.TextStyle
 import java.util.Locale
-import kotlin.math.roundToInt
 
 @Composable
 fun HomeScreen(
@@ -109,6 +120,7 @@ fun HomeScreen(
     onDismissLocationNotice: () -> Unit,
     onConsumeSelectedPlace: () -> Unit,
     onVisibleAtmosphereChanged: (WeatherAtmosphere?) -> Unit,
+    onOpenMetric: (placeId: Long, kind: MetricKind, startsWithDays: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAtmospherePalette.current
@@ -127,7 +139,7 @@ fun HomeScreen(
 
     if (screenState.pages.isEmpty()) {
         LaunchedEffect(Unit) { onVisibleAtmosphereChanged(null) }
-        AtmosphericBackdrop(palette = palette, modifier = modifier) {
+        Box(modifier = modifier.fillMaxSize()) {
             EmptyCityState(
                 palette = palette,
                 isLocating = screenState.isLocating,
@@ -160,41 +172,51 @@ fun HomeScreen(
         onVisibleAtmosphereChanged(visibleAtmosphere)
     }
 
-    AtmosphericBackdrop(palette = palette, modifier = modifier) {
+    Box(modifier = modifier.fillMaxSize()) {
         HorizontalPager(
             state = pagerState,
             key = { index -> screenState.pages[index].place.id },
             modifier = Modifier.fillMaxSize(),
         ) { pageIndex ->
-            when (val page = screenState.pages[pageIndex]) {
-                is PlaceWeatherPage.Loading -> LoadingWeatherState(
-                    cityName = page.place.name,
-                    palette = palette,
-                    onOpenPlaces = onOpenPlaces,
-                    onOpenSettings = onOpenSettings,
-                )
+            AnimatedContent(
+                targetState = screenState.pages[pageIndex],
+                contentKey = { it::class },
+                transitionSpec = CirrusMotion.contentSwap(),
+                label = "pageState",
+            ) { page ->
+                when (page) {
+                    is PlaceWeatherPage.Loading -> LoadingWeatherState(
+                        cityName = page.place.name,
+                        palette = palette,
+                        onOpenPlaces = onOpenPlaces,
+                        onOpenSettings = onOpenSettings,
+                    )
 
-                is PlaceWeatherPage.Error -> ErrorWeatherState(
-                    cityName = page.place.name,
-                    palette = palette,
-                    onRetry = { onRefreshPlace(page.place.id) },
-                    onOpenPlaces = onOpenPlaces,
-                    onOpenSettings = onOpenSettings,
-                )
+                    is PlaceWeatherPage.Error -> ErrorWeatherState(
+                        cityName = page.place.name,
+                        palette = palette,
+                        onRetry = { onRefreshPlace(page.place.id) },
+                        onOpenPlaces = onOpenPlaces,
+                        onOpenSettings = onOpenSettings,
+                    )
 
-                is PlaceWeatherPage.Ready -> WeatherContentState(
-                    content = page.content,
-                    settings = screenState.settings,
-                    pageCount = screenState.pages.size,
-                    currentPageIndex = pageIndex,
-                    locationNotice = screenState.locationNotice,
-                    palette = palette,
-                    darkTheme = darkTheme,
-                    onRefresh = { onRefreshPlace(page.place.id) },
-                    onOpenPlaces = onOpenPlaces,
-                    onOpenSettings = onOpenSettings,
-                    onDismissLocationNotice = onDismissLocationNotice,
-                )
+                    is PlaceWeatherPage.Ready -> WeatherContentState(
+                        content = page.content,
+                        settings = screenState.settings,
+                        pageCount = screenState.pages.size,
+                        currentPageIndex = pageIndex,
+                        locationNotice = screenState.locationNotice,
+                        palette = palette,
+                        darkTheme = darkTheme,
+                        onRefresh = { onRefreshPlace(page.place.id) },
+                        onOpenPlaces = onOpenPlaces,
+                        onOpenSettings = onOpenSettings,
+                        onDismissLocationNotice = onDismissLocationNotice,
+                        onOpenMetric = { kind, startsWithDays ->
+                            onOpenMetric(page.place.id, kind, startsWithDays)
+                        },
+                    )
+                }
             }
         }
     }
@@ -214,7 +236,11 @@ private fun WeatherContentState(
     onOpenPlaces: () -> Unit,
     onOpenSettings: () -> Unit,
     onDismissLocationNotice: () -> Unit,
+    onOpenMetric: (kind: MetricKind, startsWithDays: Boolean) -> Unit,
 ) {
+    val formatter = rememberWeatherFormatter(settings)
+    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     PullToRefreshBox(
         isRefreshing = content.isRefreshing,
         onRefresh = onRefresh,
@@ -223,11 +249,14 @@ private fun WeatherContentState(
             .statusBarsPadding(),
     ) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .navigationBarsPadding(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 20.dp,
+                top = 12.dp,
+                end = 20.dp,
+                bottom = 24.dp + navigationBar,
+            ),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             // 1. City header (+ pager dots + offline badge + optional non-blocking location notice)
             item(key = "city_header") {
@@ -267,7 +296,7 @@ private fun WeatherContentState(
                     todayLowC = content.todayLowC,
                     weatherCode = content.currentWeatherCode,
                     isDay = content.isDay,
-                    temperatureUnit = settings.temperatureUnit,
+                    formatter = formatter,
                     palette = palette,
                 )
             }
@@ -286,8 +315,9 @@ private fun WeatherContentState(
                 item(key = "hourly_24h") {
                     HourlyForecastSection(
                         items = content.hourly,
-                        temperatureUnit = settings.temperatureUnit,
+                        formatter = formatter,
                         palette = palette,
+                        onOpenChart = { onOpenMetric(MetricKind.TEMPERATURE, false) },
                     )
                 }
             }
@@ -297,8 +327,9 @@ private fun WeatherContentState(
                 item(key = "daily_list") {
                     DailyForecastSection(
                         items = content.daily,
-                        temperatureUnit = settings.temperatureUnit,
+                        formatter = formatter,
                         palette = palette,
+                        onOpenChart = { onOpenMetric(MetricKind.TEMPERATURE, true) },
                     )
                 }
             }
@@ -307,11 +338,17 @@ private fun WeatherContentState(
             if (content.metrics.isNotEmpty()) {
                 item(key = "metric_cards") {
                     MetricCardsSection(
+                        placeId = content.place.id,
                         metrics = content.metrics,
-                        settings = settings,
+                        formatter = formatter,
                         palette = palette,
+                        onOpenMetric = { kind -> onOpenMetric(kind, false) },
                     )
                 }
+            }
+
+            item(key = "source_footer") {
+                SourceFooter(updatedTimeLabel = content.updatedTimeLabel, palette = palette)
             }
         }
     }
@@ -322,7 +359,6 @@ private fun TopActionButtons(
     palette: AtmospherePalette,
     onOpenPlaces: () -> Unit,
     onOpenSettings: () -> Unit,
-    onRefresh: (() -> Unit)? = null,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onOpenPlaces, modifier = Modifier.size(48.dp)) {
@@ -331,15 +367,6 @@ private fun TopActionButtons(
                 tint = palette.onBackdropPrimary,
                 modifier = Modifier.semantics { contentDescription = cd },
             )
-        }
-        if (onRefresh != null) {
-            IconButton(onClick = onRefresh, modifier = Modifier.size(48.dp)) {
-                val cd = stringResource(R.string.home_refresh_cd)
-                RefreshIcon(
-                    tint = palette.onBackdropPrimary,
-                    modifier = Modifier.semantics { contentDescription = cd },
-                )
-            }
         }
         IconButton(onClick = onOpenSettings, modifier = Modifier.size(48.dp)) {
             val cd = stringResource(R.string.home_settings_cd)
@@ -373,8 +400,20 @@ private fun CityHeaderSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            val refreshLabel = stringResource(R.string.home_refresh_cd)
             Column(
-                modifier = Modifier.weight(1f),
+                // TalkBack users cannot pull to refresh, so the header offers it as an action.
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics(mergeDescendants = true) {
+                        heading()
+                        customActions = listOf(
+                            CustomAccessibilityAction(refreshLabel) {
+                                onRefresh()
+                                true
+                            },
+                        )
+                    },
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Row(
@@ -402,7 +441,6 @@ private fun CityHeaderSection(
                 palette = palette,
                 onOpenPlaces = onOpenPlaces,
                 onOpenSettings = onOpenSettings,
-                onRefresh = onRefresh,
             )
         }
 
@@ -567,11 +605,11 @@ private fun HeroTemperatureSection(
     todayLowC: Double?,
     weatherCode: Int?,
     isDay: Boolean,
-    temperatureUnit: TemperatureUnit,
+    formatter: WeatherFormatter,
     palette: AtmospherePalette,
 ) {
     val fontScale = LocalDensity.current.fontScale
-    val heroText = formatTempOrDash(currentTempC, temperatureUnit)
+    val heroText = formatter.temperature(currentTempC)
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
@@ -606,7 +644,7 @@ private fun HeroTemperatureSection(
                 Text(
                     text = stringResource(
                         R.string.home_feels_like,
-                        formatTempOrDash(apparentTempC, temperatureUnit),
+                        formatter.temperature(apparentTempC),
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.onBackdropSecondary,
@@ -616,7 +654,7 @@ private fun HeroTemperatureSection(
                 Text(
                     text = stringResource(
                         R.string.home_high_short,
-                        formatTempOrDash(todayHighC, temperatureUnit),
+                        formatter.temperature(todayHighC),
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.onBackdropSecondary,
@@ -626,7 +664,7 @@ private fun HeroTemperatureSection(
                 Text(
                     text = stringResource(
                         R.string.home_low_short,
-                        formatTempOrDash(todayLowC, temperatureUnit),
+                        formatter.temperature(todayLowC),
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.onBackdropSecondary,
@@ -684,32 +722,76 @@ private fun SummaryHighlightCard(
     }
 }
 
+/** Section heading that also opens the matching chart. */
+@Composable
+private fun ChartSectionHeader(
+    title: String,
+    palette: AtmospherePalette,
+    onOpenChart: () -> Unit,
+) {
+    val label = stringResource(R.string.home_temperature_chart_cd, title)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onOpenChart)
+            .heightIn(min = 48.dp)
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = Role.Button
+                onClick {
+                    onOpenChart()
+                    true
+                }
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        SectionTitle(text = title, palette = palette)
+        ChevronRightIcon(tint = palette.onBackdropSecondary)
+    }
+}
+
+@Composable
+internal fun SectionTitle(text: String, palette: AtmospherePalette) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = palette.onBackdropSecondary,
+        modifier = Modifier.semantics { heading() },
+    )
+}
+
 @Composable
 private fun HourlyForecastSection(
     items: List<HourlyForecastItem>,
-    temperatureUnit: TemperatureUnit,
+    formatter: WeatherFormatter,
     palette: AtmospherePalette,
+    onOpenChart: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            text = stringResource(R.string.home_section_hourly),
-            style = MaterialTheme.typography.titleSmall,
-            color = palette.onBackdropSecondary,
-        )
+    val showsChance = items.any { it.precipitationProbabilityPercent.isWorthShowing() }
+    val interactionSource = remember { MutableInteractionSource() }
+
+    Column {
+        ChartSectionHeader(stringResource(R.string.home_section_hourly), palette, onOpenChart)
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = palette.cardSurface,
             border = BorderStroke(1.dp, palette.cardBorder),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .pressScale(interactionSource)
+                .openOnTap(interactionSource, onOpenChart),
         ) {
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 18.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 items(items = items, key = { it.epochSeconds }) { item ->
                     HourlyColumnItem(
                         item = item,
-                        temperatureUnit = temperatureUnit,
+                        showsChance = showsChance,
+                        formatter = formatter,
                         palette = palette,
                     )
                 }
@@ -721,22 +803,34 @@ private fun HourlyForecastSection(
 @Composable
 private fun HourlyColumnItem(
     item: HourlyForecastItem,
-    temperatureUnit: TemperatureUnit,
+    showsChance: Boolean,
+    formatter: WeatherFormatter,
     palette: AtmospherePalette,
 ) {
     val timeLabel = if (item.isNow) {
         stringResource(R.string.home_now)
     } else {
-        stringResource(R.string.summary_hour_format, item.hourOfDay)
+        formatter.hour(item.hourOfDay)
     }
-    val tempLabel = formatTempOrDash(item.temperatureC, temperatureUnit)
+    val tempLabel = formatter.temperature(item.temperatureC)
+    val chance = item.precipitationProbabilityPercent.takeIf { it.isWorthShowing() }
+    val spoken = listOfNotNull(
+        stringResource(
+            R.string.hourly_item_cd,
+            timeLabel,
+            stringResource(WmoWeatherResources.descriptionRes(item.weatherCode)),
+            tempLabel,
+        ),
+        chance?.let { stringResource(R.string.precipitation_chance_cd, it) },
+    ).joinToString()
 
     Column(
         modifier = Modifier
-            .widthIn(min = 60.dp)
-            .padding(horizontal = 6.dp),
+            .widthIn(min = 56.dp)
+            .padding(horizontal = 6.dp)
+            .clearAndSetSemantics { contentDescription = spoken },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
             text = timeLabel,
@@ -751,20 +845,8 @@ private fun HourlyColumnItem(
             isDay = item.isDay,
             tint = palette.onCardPrimary,
             accentTint = palette.accent,
-            size = 24.dp,
+            size = 26.dp,
         )
-        val precip = item.precipitationProbabilityPercent
-        if (precip != null && precip >= 20) {
-            Text(
-                text = stringResource(R.string.unit_percent_value, precip),
-                style = MaterialTheme.typography.labelSmall,
-                color = palette.accent,
-                maxLines = 1,
-                softWrap = false,
-            )
-        } else {
-            Spacer(modifier = Modifier.height(15.dp))
-        }
         Text(
             text = tempLabel,
             style = MaterialTheme.typography.titleMedium,
@@ -772,29 +854,66 @@ private fun HourlyColumnItem(
             maxLines = 1,
             softWrap = false,
         )
+        // The line exists for every hour or for none, so columns stay aligned without a gap.
+        if (showsChance) {
+            Text(
+                text = chance?.let(formatter::percent).orEmpty(),
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.accent,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
+}
+
+/** Below this, a chance of rain is noise and would only clutter the list. */
+private const val MIN_SHOWN_CHANCE_PERCENT = 20
+
+private fun Int?.isWorthShowing(): Boolean = this != null && this >= MIN_SHOWN_CHANCE_PERCENT
+
+/**
+ * Makes a whole surface react to a tap without adding a second, unlabelled button for TalkBack: the
+ * section header above it is the accessible way to the same chart.
+ */
+private fun Modifier.openOnTap(
+    interactionSource: MutableInteractionSource,
+    onTap: () -> Unit,
+): Modifier = pointerInput(onTap) {
+    detectTapGestures(
+        onPress = { position ->
+            val press = PressInteraction.Press(position)
+            interactionSource.emit(press)
+            val released = tryAwaitRelease()
+            interactionSource.emit(
+                if (released) PressInteraction.Release(press) else PressInteraction.Cancel(press),
+            )
+        },
+        onTap = { onTap() },
+    )
 }
 
 @Composable
 private fun DailyForecastSection(
     items: List<DailyForecastItem>,
-    temperatureUnit: TemperatureUnit,
+    formatter: WeatherFormatter,
     palette: AtmospherePalette,
+    onOpenChart: () -> Unit,
 ) {
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.ENGLISH
+    val showsChance = items.any { it.precipitationProbabilityMaxPercent.isWorthShowing() }
+    val interactionSource = remember { MutableInteractionSource() }
     val fontScale = LocalDensity.current.fontScale
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            text = stringResource(R.string.home_section_daily),
-            style = MaterialTheme.typography.titleSmall,
-            color = palette.onBackdropSecondary,
-        )
+    Column {
+        ChartSectionHeader(stringResource(R.string.home_section_daily), palette, onOpenChart)
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = palette.cardSurface,
             border = BorderStroke(1.dp, palette.cardBorder),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .pressScale(interactionSource)
+                .openOnTap(interactionSource, onOpenChart),
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val stacked = fontScale >= 1.45f || maxWidth < 310.dp
@@ -802,8 +921,8 @@ private fun DailyForecastSection(
                     items.forEachIndexed { index, item ->
                         DailyRowItem(
                             item = item,
-                            temperatureUnit = temperatureUnit,
-                            locale = locale,
+                            showsChance = showsChance,
+                            formatter = formatter,
                             palette = palette,
                             stacked = stacked,
                         )
@@ -823,25 +942,36 @@ private fun DailyForecastSection(
 @Composable
 private fun DailyRowItem(
     item: DailyForecastItem,
-    temperatureUnit: TemperatureUnit,
-    locale: Locale,
+    showsChance: Boolean,
+    formatter: WeatherFormatter,
     palette: AtmospherePalette,
     stacked: Boolean,
 ) {
     val dayLabel = if (item.isToday) {
         stringResource(R.string.home_today)
     } else {
-        formatShortDayName(item.dateIso, locale)
+        formatter.shortDay(item.dateIso)
     }
-    val minLabel = formatTempOrDash(item.minTempC, temperatureUnit)
-    val maxLabel = formatTempOrDash(item.maxTempC, temperatureUnit)
-    val precip = item.precipitationProbabilityMaxPercent
+    val minLabel = formatter.temperature(item.minTempC)
+    val maxLabel = formatter.temperature(item.maxTempC)
+    val chance = item.precipitationProbabilityMaxPercent.takeIf { it.isWorthShowing() }
+    val spoken = listOfNotNull(
+        stringResource(
+            R.string.daily_item_cd,
+            dayLabel,
+            stringResource(WmoWeatherResources.descriptionRes(item.weatherCode)),
+            minLabel,
+            maxLabel,
+        ),
+        chance?.let { stringResource(R.string.precipitation_chance_cd, it) },
+    ).joinToString()
 
     if (stacked) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .clearAndSetSemantics { contentDescription = spoken }
+                .padding(vertical = 13.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
@@ -859,9 +989,9 @@ private fun DailyRowItem(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (precip != null && precip >= 20) {
+                    if (chance != null) {
                         Text(
-                            text = stringResource(R.string.unit_percent_value, precip),
+                            text = formatter.percent(chance),
                             style = MaterialTheme.typography.labelMedium,
                             color = palette.accent,
                         )
@@ -908,7 +1038,8 @@ private fun DailyRowItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .clearAndSetSemantics { contentDescription = spoken }
+                .padding(vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -928,18 +1059,15 @@ private fun DailyRowItem(
                 accentTint = palette.accent,
                 size = 22.dp,
             )
-            Box(
-                modifier = Modifier.width(36.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (precip != null && precip >= 20) {
-                    Text(
-                        text = stringResource(R.string.unit_percent_value, precip),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.accent,
-                        maxLines = 1,
-                    )
-                }
+            if (showsChance) {
+                Text(
+                    text = chance?.let(formatter::percent).orEmpty(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.accent,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.width(36.dp),
+                )
             }
             Text(
                 text = minLabel,
@@ -971,212 +1099,29 @@ private fun DailyRowItem(
     }
 }
 
+/** Open-Meteo data is licensed CC BY 4.0 and has to be credited where it is shown. */
 @Composable
-private fun MetricCardsSection(
-    metrics: List<WeatherMetricItem>,
-    settings: AppSettings,
-    palette: AtmospherePalette,
-) {
-    val fontScale = LocalDensity.current.fontScale
-
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            text = stringResource(R.string.home_section_details),
-            style = MaterialTheme.typography.titleSmall,
-            color = palette.onBackdropSecondary,
-        )
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val singleColumn = maxWidth < 300.dp && fontScale >= 1.8f
-            if (singleColumn) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    metrics.forEach { metric ->
-                        MetricCard(
-                            metric = metric,
-                            settings = settings,
-                            palette = palette,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    metrics.chunked(2).forEach { pair ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Min),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            pair.forEach { metric ->
-                                MetricCard(
-                                    metric = metric,
-                                    settings = settings,
-                                    palette = palette,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight(),
-                                )
-                            }
-                            if (pair.size == 1) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MetricCard(
-    metric: WeatherMetricItem,
-    settings: AppSettings,
-    palette: AtmospherePalette,
-    modifier: Modifier = Modifier,
-) {
-    val (title, primaryValue, secondaryValue) = when (metric) {
-        is WeatherMetricItem.Wind -> Triple(
-            stringResource(R.string.metric_wind),
-            formatWindSpeed(metric.speedKmh, settings.windSpeedUnit),
-            metric.gustsKmh?.let { gusts ->
-                stringResource(
-                    R.string.metric_wind_gusts,
-                    formatWindSpeed(gusts, settings.windSpeedUnit),
-                )
-            },
-        )
-
-        is WeatherMetricItem.Humidity -> Triple(
-            stringResource(R.string.metric_humidity),
-            stringResource(R.string.unit_percent_value, metric.percent),
-            metric.dewPointC?.let { dew ->
-                stringResource(
-                    R.string.metric_dew_point,
-                    formatTempOrDash(dew, settings.temperatureUnit),
-                )
-            },
-        )
-
-        is WeatherMetricItem.Uv -> Triple(
-            stringResource(R.string.metric_uv),
-            metric.index.roundToInt().toString(),
-            uvLevelLabel(metric.index),
-        )
-
-        is WeatherMetricItem.Pressure -> Triple(
-            stringResource(R.string.metric_pressure),
-            formatPressure(metric.hpa, settings.pressureUnit),
-            null,
-        )
-
-        is WeatherMetricItem.Visibility -> Triple(
-            stringResource(R.string.metric_visibility),
-            if (metric.meters >= 1_000.0) {
-                stringResource(R.string.unit_km_value, metric.meters / 1_000.0)
-            } else {
-                stringResource(R.string.unit_m_value, metric.meters.roundToInt())
-            },
-            null,
-        )
-
-        is WeatherMetricItem.Precipitation -> Triple(
-            stringResource(R.string.metric_precipitation),
-            stringResource(R.string.unit_mm_value, metric.todayTotalMm),
-            metric.maxProbabilityPercent?.let { prob ->
-                stringResource(R.string.metric_precipitation_chance, prob)
-            },
-        )
-
-        is WeatherMetricItem.Sun -> Triple(
-            stringResource(R.string.metric_sun),
-            stringResource(R.string.metric_sunrise, metric.sunriseTime),
-            stringResource(R.string.metric_sunset, metric.sunsetTime),
-        )
-
-        is WeatherMetricItem.AirQuality -> Triple(
-            stringResource(R.string.metric_air_quality),
-            stringResource(R.string.metric_aqi_value, metric.europeanAqi),
-            aqiLevelLabel(metric.europeanAqi),
-        )
-    }
-
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
-        modifier = modifier,
+private fun SourceFooter(updatedTimeLabel: String, palette: AtmospherePalette) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelMedium,
-                color = palette.onCardSecondary,
-            )
-            Text(
-                text = primaryValue,
-                style = MaterialTheme.typography.titleLarge,
-                color = palette.onCardPrimary,
-            )
-            if (secondaryValue != null) {
-                Text(
-                    text = secondaryValue,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.onCardSecondary,
-                )
-            }
-        }
+        Text(
+            text = stringResource(R.string.home_footer_updated, updatedTimeLabel),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.onBackdropSecondary,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(R.string.home_footer_source),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.onBackdropSecondary,
+            textAlign = TextAlign.Center,
+        )
     }
-}
-
-@Composable
-private fun formatTempOrDash(tempC: Double?, unit: TemperatureUnit): String {
-    if (tempC == null) return "--"
-    val converted = UnitConversions.convertTemperature(tempC, unit).roundToInt()
-    return stringResource(R.string.temp_degree_value, converted)
-}
-
-@Composable
-private fun formatWindSpeed(kmh: Double, unit: WindSpeedUnit): String {
-    val converted = UnitConversions.convertWindSpeed(kmh, unit)
-    return when (unit) {
-        WindSpeedUnit.KMH -> stringResource(R.string.unit_kmh_value, converted.roundToInt())
-        WindSpeedUnit.MS -> stringResource(R.string.unit_ms_value, converted)
-        WindSpeedUnit.MPH -> stringResource(R.string.unit_mph_value, converted.roundToInt())
-    }
-}
-
-@Composable
-private fun formatPressure(hpa: Double, unit: PressureUnit): String {
-    val converted = UnitConversions.convertPressure(hpa, unit).roundToInt()
-    return when (unit) {
-        PressureUnit.HPA -> stringResource(R.string.unit_hpa_value, converted)
-        PressureUnit.MMHG -> stringResource(R.string.unit_mmhg_value, converted)
-    }
-}
-
-@Composable
-private fun uvLevelLabel(uvIndex: Double): String = when {
-    uvIndex < 3.0 -> stringResource(R.string.metric_uv_low)
-    uvIndex < 6.0 -> stringResource(R.string.metric_uv_moderate)
-    uvIndex < 8.0 -> stringResource(R.string.metric_uv_high)
-    uvIndex < 11.0 -> stringResource(R.string.metric_uv_very_high)
-    else -> stringResource(R.string.metric_uv_extreme)
-}
-
-@Composable
-private fun aqiLevelLabel(europeanAqi: Int): String = when {
-    europeanAqi <= 20 -> stringResource(R.string.metric_aqi_good)
-    europeanAqi <= 40 -> stringResource(R.string.metric_aqi_fair)
-    europeanAqi <= 60 -> stringResource(R.string.metric_aqi_moderate)
-    europeanAqi <= 80 -> stringResource(R.string.metric_aqi_poor)
-    europeanAqi <= 100 -> stringResource(R.string.metric_aqi_very_poor)
-    else -> stringResource(R.string.metric_aqi_extremely_poor)
 }
 
 @Composable
@@ -1186,34 +1131,17 @@ private fun LoadingWeatherState(
     onOpenPlaces: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val reduceMotion = remember(context) {
-        try {
-            Settings.Global.getFloat(
-                context.contentResolver,
-                Settings.Global.ANIMATOR_DURATION_SCALE,
-                1f,
-            ) == 0f
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    val pulseAlpha = if (reduceMotion) {
-        0.55f
-    } else {
-        val transition = rememberInfiniteTransition(label = "loadingPulse")
-        val alpha by transition.animateFloat(
-            initialValue = 0.42f,
-            targetValue = 0.78f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 900),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "skeletonAlpha",
-        )
-        alpha
-    }
+    val transition = rememberInfiniteTransition(label = "loadingPulse")
+    val pulse = transition.animateFloat(
+        initialValue = 0.42f,
+        targetValue = 0.78f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "skeletonAlpha",
+    )
+    val pulseAlpha = { pulse.value }
 
     val loadingCd = stringResource(R.string.home_loading_cd)
 
@@ -1289,12 +1217,12 @@ private fun LoadingWeatherState(
 @Composable
 private fun SkeletonBlock(
     color: Color,
-    alpha: Float,
+    alpha: () -> Float,
     modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier
-            .graphicsLayer { this.alpha = alpha }
+            .graphicsLayer { this.alpha = alpha() }
             .clip(RoundedCornerShape(20.dp))
             .background(color),
     )
@@ -1357,7 +1285,7 @@ private fun ErrorWeatherState(
                 onClick = onRetry,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accent,
-                    contentColor = if (LocalIsDarkTheme.current) Color(0xFF0A141E) else Color.White,
+                    contentColor = palette.onAccent,
                 ),
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
@@ -1427,7 +1355,7 @@ private fun EmptyCityState(
                 onClick = onSearchCity,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accent,
-                    contentColor = if (LocalIsDarkTheme.current) Color(0xFF0A141E) else Color.White,
+                    contentColor = palette.onAccent,
                 ),
                 modifier = Modifier
                     .fillMaxWidth(0.82f)
@@ -1472,11 +1400,4 @@ private fun EmptyCityState(
             }
         }
     }
-}
-
-private fun formatShortDayName(dateIso: String, locale: Locale): String = try {
-    val name = LocalDate.parse(dateIso).dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
-    name.replaceFirstChar { ch -> if (ch.isLowerCase()) ch.titlecase(locale) else ch.toString() }
-} catch (_: Exception) {
-    dateIso
 }

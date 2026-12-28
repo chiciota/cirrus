@@ -1,11 +1,16 @@
 package io.github.chiciota.cirrus.ui.home
 
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoTimeParser
+import io.github.chiciota.cirrus.domain.AstronomyCalculator
 import io.github.chiciota.cirrus.domain.ForecastSupplementer
+import io.github.chiciota.cirrus.domain.MetricDetailBuilder
 import io.github.chiciota.cirrus.domain.SummaryEngine
 import io.github.chiciota.cirrus.domain.WeatherAtmosphereClassifier
 import io.github.chiciota.cirrus.domain.model.DailyWeather
+import io.github.chiciota.cirrus.domain.model.HourlyWeather
+import io.github.chiciota.cirrus.domain.model.MetricKind
 import io.github.chiciota.cirrus.domain.model.SavedPlace
+import io.github.chiciota.cirrus.domain.model.SunDay
 import io.github.chiciota.cirrus.domain.model.WeatherForecast
 import java.time.Instant
 import java.time.LocalDate
@@ -16,6 +21,8 @@ import java.time.temporal.ChronoUnit
 object HomeUiMapper {
 
     private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+    private const val SECONDS_PER_HOUR = 3_600L
 
     fun mapToContent(
         place: SavedPlace,
@@ -80,9 +87,12 @@ object HomeUiMapper {
 
         val todayDaily = forecast.daily.firstOrNull { it.dateIso == todayIso }
         val metrics = buildMetrics(
+            place = place,
             forecast = forecast,
             currentHourSlot = currentHourSlot,
+            upcomingDaily = upcomingDaily,
             todayDaily = todayDaily,
+            nowEpochSeconds = nowEpochSeconds,
             cityZone = cityZone,
         )
 
@@ -93,6 +103,7 @@ object HomeUiMapper {
         val current = forecast.current
         return HomeUiState.Content(
             place = place,
+            zone = cityZone,
             atmosphere = atmosphere,
             currentTemperatureC = current?.temperatureC ?: currentHourSlot?.temperatureC,
             apparentTemperatureC = current?.apparentTemperatureC ?: currentHourSlot?.apparentTemperatureC,
@@ -112,25 +123,53 @@ object HomeUiMapper {
     }
 
     private fun buildMetrics(
+        place: SavedPlace,
         forecast: WeatherForecast,
-        currentHourSlot: io.github.chiciota.cirrus.domain.model.HourlyWeather?,
+        currentHourSlot: HourlyWeather?,
+        upcomingDaily: List<DailyWeather>,
         todayDaily: DailyWeather?,
+        nowEpochSeconds: Long,
         cityZone: ZoneId,
     ): List<WeatherMetricItem> = buildList {
         val current = forecast.current
+        fun next24Hours(kind: MetricKind): List<Double?> = MetricDetailBuilder
+            .build(kind, forecast, place.latitude, place.longitude, nowEpochSeconds, cityZone)
+            ?.hourly?.panels?.first()?.series?.first()?.values
+            .orEmpty()
 
-        val windSpeed = current?.windSpeedKmh ?: currentHourSlot?.windSpeedKmh
-        if (windSpeed != null) {
+        todayDaily?.precipitationSumMm?.let { total ->
             add(
-                WeatherMetricItem.Wind(
-                    speedKmh = windSpeed,
-                    gustsKmh = current?.windGustsKmh ?: currentHourSlot?.windGustsKmh,
+                WeatherMetricItem.Precipitation(
+                    todayTotalMm = total,
+                    maxProbabilityPercent = todayDaily.precipitationProbabilityMaxPercent,
+                    next24HoursMm = next24Hours(MetricKind.PRECIPITATION),
                 ),
             )
         }
 
-        val humidity = current?.relativeHumidityPercent ?: currentHourSlot?.relativeHumidityPercent
-        if (humidity != null) {
+        (current?.windSpeedKmh ?: currentHourSlot?.windSpeedKmh)?.let { speed ->
+            add(
+                WeatherMetricItem.Wind(
+                    speedKmh = speed,
+                    gustsKmh = current?.windGustsKmh ?: currentHourSlot?.windGustsKmh,
+                    directionDegrees = current?.windDirectionDegrees
+                        ?: currentHourSlot?.windDirectionDegrees,
+                ),
+            )
+        }
+
+        (current?.uvIndex ?: currentHourSlot?.uvIndex ?: todayDaily?.uvIndexMax)?.let { uv ->
+            add(WeatherMetricItem.Uv(index = uv))
+        }
+
+        val currentAir = forecast.airQuality?.current
+        val currentAirSlot = forecast.airQuality?.hourly
+            ?.lastOrNull { it.epochSeconds in (nowEpochSeconds - SECONDS_PER_HOUR + 1)..nowEpochSeconds }
+        (currentAir?.europeanAqi ?: currentAirSlot?.europeanAqi)?.let { aqi ->
+            add(WeatherMetricItem.AirQuality(europeanAqi = aqi))
+        }
+
+        (current?.relativeHumidityPercent ?: currentHourSlot?.relativeHumidityPercent)?.let { humidity ->
             add(
                 WeatherMetricItem.Humidity(
                     percent = humidity,
@@ -139,47 +178,74 @@ object HomeUiMapper {
             )
         }
 
-        val uv = current?.uvIndex ?: currentHourSlot?.uvIndex ?: todayDaily?.uvIndexMax
-        if (uv != null) {
-            add(WeatherMetricItem.Uv(index = uv))
-        }
-
-        val pressure = current?.pressureMslHpa ?: currentHourSlot?.pressureMslHpa
-        if (pressure != null) {
-            add(WeatherMetricItem.Pressure(hpa = pressure))
-        }
-
-        val visibility = current?.visibilityMeters ?: currentHourSlot?.visibilityMeters
-        if (visibility != null) {
-            add(WeatherMetricItem.Visibility(meters = visibility))
-        }
-
-        val precipSum = todayDaily?.precipitationSumMm
-        if (precipSum != null) {
+        (current?.pressureMslHpa ?: currentHourSlot?.pressureMslHpa)?.let { pressure ->
             add(
-                WeatherMetricItem.Precipitation(
-                    todayTotalMm = precipSum,
-                    maxProbabilityPercent = todayDaily.precipitationProbabilityMaxPercent,
+                WeatherMetricItem.Pressure(
+                    hpa = pressure,
+                    tendency = MetricDetailBuilder.pressureTendency(forecast, nowEpochSeconds),
+                    next24HoursHpa = next24Hours(MetricKind.PRESSURE),
                 ),
             )
         }
 
-        val sunrise = todayDaily?.sunriseEpochSeconds
-        val sunset = todayDaily?.sunsetEpochSeconds
-        if (sunrise != null && sunset != null) {
+        (current?.visibilityMeters ?: currentHourSlot?.visibilityMeters)?.let { visibility ->
             add(
-                WeatherMetricItem.Sun(
-                    sunriseTime = Instant.ofEpochSecond(sunrise).atZone(cityZone).format(timeFormatter),
-                    sunsetTime = Instant.ofEpochSecond(sunset).atZone(cityZone).format(timeFormatter),
+                WeatherMetricItem.Visibility(
+                    meters = visibility,
+                    next24HoursMeters = next24Hours(MetricKind.VISIBILITY),
                 ),
             )
         }
 
-        val euAqi = forecast.airQuality?.current?.europeanAqi
-            ?: forecast.airQuality?.hourly?.firstOrNull()?.europeanAqi
-        if (euAqi != null) {
-            add(WeatherMetricItem.AirQuality(europeanAqi = euAqi))
+        val pollen = currentAir?.pollen?.takeIf { it.hasAnyData() } ?: currentAirSlot?.pollen
+        if (pollen != null) {
+            MetricDetailBuilder.POLLEN_SERIES
+                .mapNotNull { (id, level) -> level(pollen)?.let { id to it } }
+                .maxByOrNull { (_, grains) -> grains }
+                ?.let { (id, grains) -> add(WeatherMetricItem.Pollen(id, grains)) }
         }
+
+        buildSun(upcomingDaily, todayDaily, nowEpochSeconds, cityZone)?.let(::add)
+
+        add(
+            WeatherMetricItem.Moon(
+                info = AstronomyCalculator.moonInfo(place.latitude, place.longitude, nowEpochSeconds),
+                isSouthernHemisphere = place.latitude < 0.0,
+            ),
+        )
+    }
+
+    private fun buildSun(
+        upcomingDaily: List<DailyWeather>,
+        todayDaily: DailyWeather?,
+        nowEpochSeconds: Long,
+        cityZone: ZoneId,
+    ): WeatherMetricItem.Sun? {
+        val sunDay = todayDaily?.let(AstronomyCalculator::sunDay) ?: return null
+        val today = sunDay as? SunDay.Regular
+            ?: return WeatherMetricItem.Sun(sunDay, null, null, null, null)
+
+        fun label(epochSeconds: Long): String =
+            Instant.ofEpochSecond(epochSeconds).atZone(cityZone).format(timeFormatter)
+
+        val nextEvent = upcomingDaily
+            .mapNotNull { AstronomyCalculator.sunDay(it) as? SunDay.Regular }
+            .flatMap { listOf(true to it.sunriseEpochSeconds, false to it.sunsetEpochSeconds) }
+            .firstOrNull { (_, epoch) -> epoch > nowEpochSeconds }
+            ?.let { (isSunrise, epoch) -> SunEvent(isSunrise, label(epoch)) }
+        val daylight = today.sunriseEpochSeconds..today.sunsetEpochSeconds
+
+        return WeatherMetricItem.Sun(
+            day = today,
+            sunriseTime = label(today.sunriseEpochSeconds),
+            sunsetTime = label(today.sunsetEpochSeconds),
+            nextEvent = nextEvent,
+            daylightProgress = if (nowEpochSeconds in daylight) {
+                (nowEpochSeconds - daylight.first).toFloat() / (daylight.last - daylight.first)
+            } else {
+                null
+            },
+        )
     }
 
     private fun parseLocalDateOrNull(iso: String): LocalDate? = try {

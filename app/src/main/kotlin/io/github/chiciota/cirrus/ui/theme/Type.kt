@@ -39,6 +39,14 @@ val CirrusTypography = Typography(
         lineHeight = 32.sp,
         letterSpacing = (-0.3).sp,
     ),
+    headlineSmall = TextStyle(
+        fontFamily = CirrusFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        letterSpacing = (-0.2).sp,
+        fontFeatureSettings = "tnum",
+    ),
     titleLarge = TextStyle(
         fontFamily = CirrusFontFamily,
         fontWeight = FontWeight.SemiBold,
@@ -72,6 +80,13 @@ val CirrusTypography = Typography(
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
+        fontFeatureSettings = "tnum",
+    ),
+    bodySmall = TextStyle(
+        fontFamily = CirrusFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
         fontFeatureSettings = "tnum",
     ),
     labelLarge = TextStyle(

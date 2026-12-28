@@ -20,6 +20,9 @@ okhttp = "5.4.0"
 coroutines = "1.11.0"
 kotlinxSerialization = "1.11.0"
 
+# Astronomy (sun & moon)
+suncalc = "3.11"
+
 # Testing
 junit = "4.13.2"
 
@@ -59,6 +62,8 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+
+commons-suncalc = { group = "org.shredzone.commons", name = "commons-suncalc", version.ref = "suncalc" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 

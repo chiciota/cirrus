@@ -7,8 +7,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,14 +27,21 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.chiciota.cirrus.data.local.AppLocaleManager
 import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
+import io.github.chiciota.cirrus.ui.components.AtmosphericBackdrop
+import io.github.chiciota.cirrus.ui.components.CirrusMotion
+import io.github.chiciota.cirrus.ui.components.LocalSharedTransitionScope
+import io.github.chiciota.cirrus.ui.details.MetricDetailScreen
+import io.github.chiciota.cirrus.ui.details.MetricDetailViewModel
 import io.github.chiciota.cirrus.ui.home.HomeScreen
 import io.github.chiciota.cirrus.ui.home.HomeViewModel
+import io.github.chiciota.cirrus.ui.home.PlaceWeatherPage
 import io.github.chiciota.cirrus.ui.navigation.CirrusDestination
 import io.github.chiciota.cirrus.ui.places.PlacesScreen
 import io.github.chiciota.cirrus.ui.places.PlacesViewModel
 import io.github.chiciota.cirrus.ui.settings.SettingsScreen
 import io.github.chiciota.cirrus.ui.settings.SettingsViewModel
 import io.github.chiciota.cirrus.ui.theme.CirrusTheme
+import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -82,113 +91,158 @@ private fun CirrusApp(activity: ComponentActivity) {
     var activeAtmosphere by remember { mutableStateOf<WeatherAtmosphere?>(null) }
     val backStack = rememberNavBackStack(CirrusDestination.Home)
 
+    // After a recreation on an inner screen, home has not reported its visible page yet.
+    val fallbackAtmosphere = homeState.pages
+        .firstNotNullOfOrNull { (it as? PlaceWeatherPage.Ready)?.content?.atmosphere }
+
     CirrusTheme(
         darkTheme = darkTheme,
-        atmosphere = activeAtmosphere,
+        atmosphere = activeAtmosphere ?: fallbackAtmosphere,
     ) {
-        NavDisplay(
-            backStack = backStack,
-            onBack = {
-                if (backStack.size > 1) {
-                    backStack.removeLastOrNull()
-                }
-            },
-            entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator(),
-            ),
-            entryProvider = entryProvider {
-                entry<CirrusDestination.Home> {
-                    HomeScreen(
-                        screenState = homeState,
-                        onRefreshPlace = { placeId ->
-                            homeViewModel.refreshPlace(placeId = placeId, force = true)
-                        },
-                        onOpenPlaces = {
-                            if (backStack.lastOrNull() != CirrusDestination.Places) {
-                                backStack.add(CirrusDestination.Places)
-                            }
-                        },
-                        onOpenSettings = {
-                            if (backStack.lastOrNull() != CirrusDestination.Settings) {
-                                backStack.add(CirrusDestination.Settings)
-                            }
-                        },
-                        onRequestCurrentLocation = { fallbackName ->
-                            homeViewModel.requestCurrentLocation(fallbackName)
-                        },
-                        onLocationPermissionDenied = {
-                            homeViewModel.reportLocationPermissionDenied()
-                        },
-                        onDismissLocationNotice = {
-                            homeViewModel.dismissLocationNotice()
-                        },
-                        onConsumeSelectedPlace = {
-                            homeViewModel.consumeSelectedPlace()
-                        },
-                        onVisibleAtmosphereChanged = { atmosphere ->
-                            activeAtmosphere = atmosphere
-                        },
-                    )
-                }
-
-                entry<CirrusDestination.Places> {
-                    val placesViewModel: PlacesViewModel = viewModel(
-                        factory = activity.defaultViewModelProviderFactory,
-                    )
-                    val placesState by placesViewModel.uiState.collectAsStateWithLifecycle()
-
-                    PlacesScreen(
-                        uiState = placesState,
+        AtmosphericBackdrop(palette = LocalAtmospherePalette.current) {
+            SharedTransitionLayout {
+                CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+                    NavDisplay(
+                        backStack = backStack,
+                        transitionSpec = { CirrusMotion.screenTransition() },
+                        popTransitionSpec = { CirrusMotion.screenTransition() },
+                        predictivePopTransitionSpec = { CirrusMotion.screenTransition() },
                         onBack = {
-                            if (backStack.size > 1) backStack.removeLastOrNull()
-                        },
-                        onQueryChanged = placesViewModel::onQueryChanged,
-                        onSelectSearchResult = { result ->
-                            placesViewModel.selectSearchResult(result) { placeId ->
-                                homeViewModel.selectPlace(placeId)
-                                if (backStack.size > 1) backStack.removeLastOrNull()
+                            if (backStack.size > 1) {
+                                backStack.removeLastOrNull()
                             }
                         },
-                        onSelectSavedPlace = { placeId ->
-                            homeViewModel.selectPlace(placeId)
-                            if (backStack.size > 1) backStack.removeLastOrNull()
-                        },
-                        onMoveUp = placesViewModel::movePlaceUp,
-                        onMoveDown = placesViewModel::movePlaceDown,
-                        onDeletePlace = placesViewModel::deletePlace,
-                        onRequestCurrentLocation = { fallbackName ->
-                            placesViewModel.resolveAndAddCurrentLocation(fallbackName) { placeId ->
-                                homeViewModel.selectPlace(placeId)
-                                if (backStack.size > 1) backStack.removeLastOrNull()
+                        entryDecorators = listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator(),
+                        ),
+                        entryProvider = entryProvider {
+                            entry<CirrusDestination.Home> {
+                                HomeScreen(
+                                    screenState = homeState,
+                                    onRefreshPlace = { placeId ->
+                                        homeViewModel.refreshPlace(placeId = placeId, force = true)
+                                    },
+                                    onOpenPlaces = {
+                                        if (backStack.lastOrNull() != CirrusDestination.Places) {
+                                            backStack.add(CirrusDestination.Places)
+                                        }
+                                    },
+                                    onOpenSettings = {
+                                        if (backStack.lastOrNull() != CirrusDestination.Settings) {
+                                            backStack.add(CirrusDestination.Settings)
+                                        }
+                                    },
+                                    onRequestCurrentLocation = { fallbackName ->
+                                        homeViewModel.requestCurrentLocation(fallbackName)
+                                    },
+                                    onLocationPermissionDenied = {
+                                        homeViewModel.reportLocationPermissionDenied()
+                                    },
+                                    onDismissLocationNotice = {
+                                        homeViewModel.dismissLocationNotice()
+                                    },
+                                    onConsumeSelectedPlace = {
+                                        homeViewModel.consumeSelectedPlace()
+                                    },
+                                    onVisibleAtmosphereChanged = { atmosphere ->
+                                        activeAtmosphere = atmosphere
+                                    },
+                                    onOpenMetric = { placeId, kind, startsWithDays ->
+                                        if (backStack.lastOrNull() == CirrusDestination.Home) {
+                                            backStack.add(
+                                                CirrusDestination.MetricDetail(placeId, kind, startsWithDays),
+                                            )
+                                        }
+                                    },
+                                )
+                            }
+
+                            entry<CirrusDestination.MetricDetail> { destination ->
+                                val detailViewModel: MetricDetailViewModel = viewModel(
+                                    factory = activity.defaultViewModelProviderFactory,
+                                )
+                                LaunchedEffect(destination) {
+                                    detailViewModel.show(destination.placeId, destination.kind)
+                                }
+                                val detailState by detailViewModel.uiState.collectAsStateWithLifecycle()
+
+                                MetricDetailScreen(
+                                    placeId = destination.placeId,
+                                    kind = destination.kind,
+                                    startsWithDays = destination.startsWithDays,
+                                    content = homeState.pages
+                                        .firstOrNull { it.place.id == destination.placeId }
+                                        .let { it as? PlaceWeatherPage.Ready }
+                                        ?.content,
+                                    state = detailState,
+                                    settings = homeState.settings,
+                                    onBack = {
+                                        if (backStack.size > 1) backStack.removeLastOrNull()
+                                    },
+                                )
+                            }
+
+                            entry<CirrusDestination.Places> {
+                                val placesViewModel: PlacesViewModel = viewModel(
+                                    factory = activity.defaultViewModelProviderFactory,
+                                )
+                                val placesState by placesViewModel.uiState.collectAsStateWithLifecycle()
+
+                                PlacesScreen(
+                                    uiState = placesState,
+                                    onBack = {
+                                        if (backStack.size > 1) backStack.removeLastOrNull()
+                                    },
+                                    onQueryChanged = placesViewModel::onQueryChanged,
+                                    onSelectSearchResult = { result ->
+                                        placesViewModel.selectSearchResult(result) { placeId ->
+                                            homeViewModel.selectPlace(placeId)
+                                            if (backStack.size > 1) backStack.removeLastOrNull()
+                                        }
+                                    },
+                                    onSelectSavedPlace = { placeId ->
+                                        homeViewModel.selectPlace(placeId)
+                                        if (backStack.size > 1) backStack.removeLastOrNull()
+                                    },
+                                    onMoveUp = placesViewModel::movePlaceUp,
+                                    onMoveDown = placesViewModel::movePlaceDown,
+                                    onDeletePlace = placesViewModel::deletePlace,
+                                    onRequestCurrentLocation = { fallbackName ->
+                                        placesViewModel.resolveAndAddCurrentLocation(fallbackName) { placeId ->
+                                            homeViewModel.selectPlace(placeId)
+                                            if (backStack.size > 1) backStack.removeLastOrNull()
+                                        }
+                                    },
+                                    onPermissionDenied = placesViewModel::reportPermissionDenied,
+                                )
+                            }
+
+                            entry<CirrusDestination.Settings> {
+                                val settingsViewModel: SettingsViewModel = viewModel(
+                                    factory = activity.defaultViewModelProviderFactory,
+                                )
+                                val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+
+                                SettingsScreen(
+                                    settings = settings,
+                                    onBack = {
+                                        if (backStack.size > 1) backStack.removeLastOrNull()
+                                    },
+                                    onSelectLanguage = { lang, onSaved ->
+                                        settingsViewModel.setLanguage(lang, onSaved)
+                                    },
+                                    onSelectTheme = settingsViewModel::setTheme,
+                                    onSelectTemperatureUnit = settingsViewModel::setTemperatureUnit,
+                                    onSelectWindSpeedUnit = settingsViewModel::setWindSpeedUnit,
+                                    onSelectPressureUnit = settingsViewModel::setPressureUnit,
+                                    onSelectWeatherModel = settingsViewModel::setWeatherModel,
+                                )
                             }
                         },
-                        onPermissionDenied = placesViewModel::reportPermissionDenied,
                     )
                 }
-
-                entry<CirrusDestination.Settings> {
-                    val settingsViewModel: SettingsViewModel = viewModel(
-                        factory = activity.defaultViewModelProviderFactory,
-                    )
-                    val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
-
-                    SettingsScreen(
-                        settings = settings,
-                        onBack = {
-                            if (backStack.size > 1) backStack.removeLastOrNull()
-                        },
-                        onSelectLanguage = { lang, onSaved ->
-                            settingsViewModel.setLanguage(lang, onSaved)
-                        },
-                        onSelectTheme = settingsViewModel::setTheme,
-                        onSelectTemperatureUnit = settingsViewModel::setTemperatureUnit,
-                        onSelectWindSpeedUnit = settingsViewModel::setWindSpeedUnit,
-                        onSelectPressureUnit = settingsViewModel::setPressureUnit,
-                        onSelectWeatherModel = settingsViewModel::setWeatherModel,
-                    )
-                }
-            },
-        )
+            }
+        }
     }
 }

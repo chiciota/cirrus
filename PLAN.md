@@ -144,9 +144,9 @@ Cerințele sunt citite din pachetele publicate, dar niciun set nu a fost încă 
 **Gata când:** aplicația merge complet cu permisiunea refuzată, cu locația telefonului oprită și fără `Geocoder`; căutarea locației se termină mereu în 8 secunde; testele `CountyLocator` trec pentru București, Voluntari, Otopeni, Mangalia, Sulina, Giurgiu, Orșova, Sofia și Chișinău; limba se schimbă fără repornire manuală.
 
 ### Faza 6: Detalii și grafice
-- [ ] Carduri: precipitații, vânt și rafale, UV, umiditate și punct de rouă, presiune, vizibilitate, calitatea aerului, polen, soare, lună.
-- [ ] La tap: grafic pe 24 de ore și pe zile, cu valoarea exactă la atingere.
-- [ ] Un card fără date dispare. Nu afișează „0” în locul lipsei.
+- [x] Carduri: precipitații, vânt și rafale, UV, umiditate și punct de rouă, presiune, vizibilitate, calitatea aerului, polen, soare, lună.
+- [x] La tap: grafic pe 24 de ore și pe zile, cu valoarea exactă la atingere.
+- [x] Un card fără date dispare. Nu afișează „0” în locul lipsei.
 
 **Gata când:** graficele pot fi citite și cu TalkBack și valorile coincid cu răspunsul API.
 

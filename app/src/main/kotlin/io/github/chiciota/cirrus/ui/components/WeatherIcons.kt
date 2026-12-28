@@ -98,35 +98,6 @@ fun WeatherConditionIcon(
 }
 
 @Composable
-fun RefreshIcon(
-    tint: Color,
-    modifier: Modifier = Modifier,
-    size: Dp = 22.dp,
-) {
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val stroke = Stroke(width = w * 0.095f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        val inset = w * 0.18f
-        drawArc(
-            color = tint,
-            startAngle = -55f,
-            sweepAngle = 290f,
-            useCenter = false,
-            topLeft = Offset(inset, inset),
-            size = Size(w - inset * 2f, h - inset * 2f),
-            style = stroke,
-        )
-        val arrow = Path().apply {
-            moveTo(w * 0.72f, h * 0.14f)
-            lineTo(w * 0.78f, h * 0.34f)
-            lineTo(w * 0.58f, h * 0.34f)
-        }
-        drawPath(arrow, color = tint, style = stroke)
-    }
-}
-
-@Composable
 fun OfflineCloudIcon(
     tint: Color,
     modifier: Modifier = Modifier,

@@ -96,10 +96,7 @@
     <string name="metric_precipitation">Precipitation</string>
     <string name="metric_precipitation_chance">Chance %1$d%%</string>
     <string name="metric_sun">Sun</string>
-    <string name="metric_sunrise">Rise %1$s</string>
-    <string name="metric_sunset">Set %1$s</string>
     <string name="metric_air_quality">Air quality</string>
-    <string name="metric_aqi_value">EU AQI %1$d</string>
     <string name="metric_aqi_good">Good</string>
     <string name="metric_aqi_fair">Fair</string>
     <string name="metric_aqi_moderate">Moderate</string>
@@ -169,4 +166,110 @@
     <string name="alert_code_orange">Orange</string>
     <string name="alert_code_red">Red</string>
     <string name="alert_meta_separator">%1$s · %2$s</string>
+
+    <!-- Phase 6: detail cards and charts -->
+    <string name="value_missing">--</string>
+    <string name="unit_degree_exact">%1$.1f°</string>
+    <string name="unit_kmh_exact">%1$.1f km/h</string>
+    <string name="unit_mph_exact">%1$.1f mph</string>
+    <string name="unit_hpa_exact">%1$.1f hPa</string>
+    <string name="unit_mmhg_exact">%1$.1f mmHg</string>
+    <string name="unit_decimal_exact">%1$.2f</string>
+    <string name="unit_integer">%1$d</string>
+    <string name="unit_grains_exact">%1$.1f grains/m³</string>
+    <string name="axis_degree">%1$s°</string>
+    <string name="axis_hours_minutes">%1$d:%2$02d</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+
+    <string name="metric_temperature">Temperature</string>
+    <string name="metric_pollen">Pollen</string>
+    <string name="metric_moon">Moon</string>
+    <string name="metric_wind_from">From %1$s</string>
+    <string name="metric_pollen_unit">grains/m³</string>
+    <string name="metric_pollen_dominant">%1$s, grains/m³</string>
+    <string name="metric_moon_illuminated">%1$d%% lit</string>
+    <string name="sun_sunrise">Sunrise</string>
+    <string name="sun_sunset">Sunset</string>
+    <string name="sun_polar_day">Polar day</string>
+    <string name="sun_polar_day_note">The sun stays up all day</string>
+    <string name="sun_polar_night">Polar night</string>
+    <string name="sun_polar_night_note">The sun stays down all day</string>
+    <string name="pressure_rising">Rising</string>
+    <string name="pressure_steady">Steady</string>
+    <string name="pressure_falling">Falling</string>
+
+    <string name="moon_new">New moon</string>
+    <string name="moon_waxing_crescent">Waxing crescent</string>
+    <string name="moon_first_quarter">First quarter</string>
+    <string name="moon_waxing_gibbous">Waxing gibbous</string>
+    <string name="moon_full">Full moon</string>
+    <string name="moon_waning_gibbous">Waning gibbous</string>
+    <string name="moon_last_quarter">Last quarter</string>
+    <string name="moon_waning_crescent">Waning crescent</string>
+
+    <string name="series_feels_like">Feels like</string>
+    <string name="series_amount">Amount</string>
+    <string name="series_chance">Chance</string>
+    <string name="series_gusts">Gusts</string>
+    <string name="series_european_aqi">European AQI</string>
+    <string name="series_dew_point">Dew point</string>
+    <string name="series_sun_height">Sun height above the horizon</string>
+    <string name="series_moon_height">Moon height above the horizon</string>
+    <string name="series_daylight">Daylight</string>
+    <string name="series_illuminated">Illuminated part</string>
+    <string name="pollen_alder">Alder</string>
+    <string name="pollen_birch">Birch</string>
+    <string name="pollen_grass">Grass</string>
+    <string name="pollen_mugwort">Mugwort</string>
+    <string name="pollen_olive">Olive</string>
+    <string name="pollen_ragweed">Ragweed</string>
+
+    <string name="action_open_chart">open chart</string>
+    <string name="chart_range_24h">24 hours</string>
+    <string name="chart_range_days">Days</string>
+    <string name="chart_no_data">No data</string>
+    <string name="chart_range_value">%1$s to %2$s</string>
+    <string name="chart_cd">%1$s chart. Swipe up or down to hear each value.</string>
+    <string name="chart_pollen_none">No pollen expected: %1$s</string>
+    <string name="chart_pollen_all_clear">No pollen is expected in this period.</string>
+    <string name="chart_empty">There is no chart data for this city right now.</string>
+    <string name="fact_highest">Highest</string>
+    <string name="fact_lowest">Lowest</string>
+    <string name="fact_total">Total</string>
+    <string name="fact_strongest_gust">Strongest gust</string>
+    <string name="fact_daylight">Daylight today</string>
+    <string name="fact_moonrise">Next moonrise</string>
+    <string name="fact_moonset">Next moonset</string>
+    <string name="fact_next_full_moon">Full moon</string>
+    <string name="fact_next_new_moon">New moon</string>
+
+    <string name="about_temperature">Feels like combines temperature with wind and humidity.</string>
+    <string name="about_precipitation">Rain and melted snow, in millimetres. One millimetre is one litre of water per square metre.</string>
+    <string name="about_wind">Average wind at 10 m above the ground. Gusts are short peaks and are usually much stronger.</string>
+    <string name="about_uv">From 3 upwards, sun protection is recommended around midday.</string>
+    <string name="about_air_quality">European index: 0–20 good, 20–40 fair, 40–60 moderate, 60–80 poor, 80–100 very poor, above 100 extremely poor.</string>
+    <string name="about_humidity">The closer the dew point is to the air temperature, the damper the air feels and the more likely fog becomes.</string>
+    <string name="about_pressure">Pressure at sea level. A quick drop often comes before wind and rain.</string>
+    <string name="about_visibility">How far you can see. Below 1 km it counts as fog.</string>
+    <string name="about_pollen">Pollen grains per cubic metre of air. The forecast covers Europe only.</string>
+    <string name="about_sun">The curve shows how high the sun stands. Below 0° it is under the horizon.</string>
+    <string name="about_moon">Calculated on your phone, so it also works offline.</string>
+
+    <string name="home_footer_source">Weather data by Open-Meteo.com</string>
+    <string name="home_footer_updated">Updated at %1$s</string>
+    <string name="home_temperature_chart_cd">%1$s, open temperature chart</string>
+    <string name="hourly_item_cd">%1$s: %2$s, %3$s</string>
+    <string name="daily_item_cd">%1$s: %2$s, from %3$s to %4$s</string>
+    <string name="precipitation_chance_cd">%1$d%% chance of precipitation</string>
+
+    <string-array name="compass_points">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SW</item>
+        <item>W</item>
+        <item>NW</item>
+    </string-array>
 </resources>

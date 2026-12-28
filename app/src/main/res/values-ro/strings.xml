@@ -96,10 +96,7 @@
     <string name="metric_precipitation">Precipitații</string>
     <string name="metric_precipitation_chance">Șanse %1$d%%</string>
     <string name="metric_sun">Soare</string>
-    <string name="metric_sunrise">Răsărit %1$s</string>
-    <string name="metric_sunset">Apus %1$s</string>
     <string name="metric_air_quality">Calitatea aerului</string>
-    <string name="metric_aqi_value">EU AQI %1$d</string>
     <string name="metric_aqi_good">Bună</string>
     <string name="metric_aqi_fair">Acceptabilă</string>
     <string name="metric_aqi_moderate">Moderată</string>
@@ -169,4 +166,110 @@
     <string name="alert_code_orange">Cod portocaliu</string>
     <string name="alert_code_red">Cod roșu</string>
     <string name="alert_meta_separator">%1$s · %2$s</string>
+
+    <!-- Phase 6: detail cards and charts -->
+    <string name="value_missing">--</string>
+    <string name="unit_degree_exact">%1$.1f°</string>
+    <string name="unit_kmh_exact">%1$.1f km/h</string>
+    <string name="unit_mph_exact">%1$.1f mph</string>
+    <string name="unit_hpa_exact">%1$.1f hPa</string>
+    <string name="unit_mmhg_exact">%1$.1f mmHg</string>
+    <string name="unit_decimal_exact">%1$.2f</string>
+    <string name="unit_integer">%1$d</string>
+    <string name="unit_grains_exact">%1$.1f granule/m³</string>
+    <string name="axis_degree">%1$s°</string>
+    <string name="axis_hours_minutes">%1$d:%2$02d</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+
+    <string name="metric_temperature">Temperatură</string>
+    <string name="metric_pollen">Polen</string>
+    <string name="metric_moon">Lună</string>
+    <string name="metric_wind_from">Din %1$s</string>
+    <string name="metric_pollen_unit">granule/m³</string>
+    <string name="metric_pollen_dominant">%1$s, granule/m³</string>
+    <string name="metric_moon_illuminated">%1$d%% luminată</string>
+    <string name="sun_sunrise">Răsărit</string>
+    <string name="sun_sunset">Apus</string>
+    <string name="sun_polar_day">Zi polară</string>
+    <string name="sun_polar_day_note">Soarele nu apune azi</string>
+    <string name="sun_polar_night">Noapte polară</string>
+    <string name="sun_polar_night_note">Soarele nu răsare azi</string>
+    <string name="pressure_rising">În creștere</string>
+    <string name="pressure_steady">Stabilă</string>
+    <string name="pressure_falling">În scădere</string>
+
+    <string name="moon_new">Lună nouă</string>
+    <string name="moon_waxing_crescent">Semilună în creștere</string>
+    <string name="moon_first_quarter">Primul pătrar</string>
+    <string name="moon_waxing_gibbous">Lună în creștere</string>
+    <string name="moon_full">Lună plină</string>
+    <string name="moon_waning_gibbous">Lună în descreștere</string>
+    <string name="moon_last_quarter">Ultimul pătrar</string>
+    <string name="moon_waning_crescent">Semilună în descreștere</string>
+
+    <string name="series_feels_like">Resimțită</string>
+    <string name="series_amount">Cantitate</string>
+    <string name="series_chance">Probabilitate</string>
+    <string name="series_gusts">Rafale</string>
+    <string name="series_european_aqi">Indice european AQI</string>
+    <string name="series_dew_point">Punct de rouă</string>
+    <string name="series_sun_height">Înălțimea Soarelui față de orizont</string>
+    <string name="series_moon_height">Înălțimea Lunii față de orizont</string>
+    <string name="series_daylight">Lumină de zi</string>
+    <string name="series_illuminated">Partea luminată</string>
+    <string name="pollen_alder">Arin</string>
+    <string name="pollen_birch">Mesteacăn</string>
+    <string name="pollen_grass">Graminee</string>
+    <string name="pollen_mugwort">Pelin</string>
+    <string name="pollen_olive">Măslin</string>
+    <string name="pollen_ragweed">Ambrozie</string>
+
+    <string name="action_open_chart">deschide graficul</string>
+    <string name="chart_range_24h">24 de ore</string>
+    <string name="chart_range_days">Zile</string>
+    <string name="chart_no_data">Fără date</string>
+    <string name="chart_range_value">%1$s – %2$s</string>
+    <string name="chart_cd">Grafic %1$s. Glisează în sus sau în jos ca să auzi fiecare valoare.</string>
+    <string name="chart_pollen_none">Fără polen: %1$s</string>
+    <string name="chart_pollen_all_clear">Nu se așteaptă polen în această perioadă.</string>
+    <string name="chart_empty">Acum nu există date de grafic pentru acest oraș.</string>
+    <string name="fact_highest">Maximă</string>
+    <string name="fact_lowest">Minimă</string>
+    <string name="fact_total">Total</string>
+    <string name="fact_strongest_gust">Rafala maximă</string>
+    <string name="fact_daylight">Lumină azi</string>
+    <string name="fact_moonrise">Următorul răsărit</string>
+    <string name="fact_moonset">Următorul apus</string>
+    <string name="fact_next_full_moon">Lună plină</string>
+    <string name="fact_next_new_moon">Lună nouă</string>
+
+    <string name="about_temperature">Temperatura resimțită ține cont și de vânt și de umiditate.</string>
+    <string name="about_precipitation">Ploaie și zăpadă topită, în milimetri. Un milimetru înseamnă un litru de apă pe metru pătrat.</string>
+    <string name="about_wind">Vântul mediu la 10 m deasupra solului. Rafalele sunt vârfuri scurte, de obicei mult mai puternice.</string>
+    <string name="about_uv">De la 3 în sus se recomandă protecție solară în jurul prânzului.</string>
+    <string name="about_air_quality">Indice european: 0–20 bună, 20–40 acceptabilă, 40–60 moderată, 60–80 slabă, 80–100 foarte slabă, peste 100 extrem de slabă.</string>
+    <string name="about_humidity">Cu cât punctul de rouă e mai aproape de temperatura aerului, cu atât aerul e mai umed și ceața mai probabilă.</string>
+    <string name="about_pressure">Presiunea la nivelul mării. O scădere rapidă apare des înainte de vânt și ploaie.</string>
+    <string name="about_visibility">Cât de departe se vede. Sub 1 km se consideră ceață.</string>
+    <string name="about_pollen">Granule de polen pe metru cub de aer. Prognoza acoperă doar Europa.</string>
+    <string name="about_sun">Curba arată cât de sus e Soarele. Sub 0° este sub orizont.</string>
+    <string name="about_moon">Calculat pe telefon, deci merge și fără internet.</string>
+
+    <string name="home_footer_source">Date meteo de la Open-Meteo.com</string>
+    <string name="home_footer_updated">Actualizat la %1$s</string>
+    <string name="home_temperature_chart_cd">%1$s, deschide graficul de temperatură</string>
+    <string name="hourly_item_cd">%1$s: %2$s, %3$s</string>
+    <string name="daily_item_cd">%1$s: %2$s, între %3$s și %4$s</string>
+    <string name="precipitation_chance_cd">%1$d%% șanse de precipitații</string>
+
+    <string-array name="compass_points">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SV</item>
+        <item>V</item>
+        <item>NV</item>
+    </string-array>
 </resources>

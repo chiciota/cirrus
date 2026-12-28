@@ -1,10 +1,16 @@
 package io.github.chiciota.cirrus.ui.home
 
 import io.github.chiciota.cirrus.domain.model.AppSettings
+import io.github.chiciota.cirrus.domain.model.MetricKind
+import io.github.chiciota.cirrus.domain.model.MoonInfo
+import io.github.chiciota.cirrus.domain.model.PressureTendency
 import io.github.chiciota.cirrus.domain.model.SavedPlace
+import io.github.chiciota.cirrus.domain.model.SeriesId
+import io.github.chiciota.cirrus.domain.model.SunDay
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
 import io.github.chiciota.cirrus.domain.model.WeatherSummary
 import io.github.chiciota.cirrus.ui.places.LocationErrorKind
+import java.time.ZoneId
 
 sealed interface PlaceWeatherPage {
     val place: SavedPlace
@@ -44,6 +50,7 @@ sealed interface HomeUiState {
 
     data class Content(
         val place: SavedPlace,
+        val zone: ZoneId,
         val atmosphere: WeatherAtmosphere,
         val currentTemperatureC: Double?,
         val apparentTemperatureC: Double?,
@@ -90,40 +97,92 @@ data class DailyForecastItem(
     val weekMaxC: Double,
 )
 
+/**
+ * One detail card. An item exists only when its headline value is known, so a card without data is
+ * absent instead of showing a made-up zero.
+ */
 sealed interface WeatherMetricItem {
-    data class Wind(
-        val speedKmh: Double,
-        val gustsKmh: Double?,
-    ) : WeatherMetricItem
-
-    data class Humidity(
-        val percent: Int,
-        val dewPointC: Double?,
-    ) : WeatherMetricItem
-
-    data class Uv(
-        val index: Double,
-    ) : WeatherMetricItem
-
-    data class Pressure(
-        val hpa: Double,
-    ) : WeatherMetricItem
-
-    data class Visibility(
-        val meters: Double,
-    ) : WeatherMetricItem
+    val kind: MetricKind
 
     data class Precipitation(
         val todayTotalMm: Double,
         val maxProbabilityPercent: Int?,
-    ) : WeatherMetricItem
+        val next24HoursMm: List<Double?> = emptyList(),
+    ) : WeatherMetricItem {
+        override val kind = MetricKind.PRECIPITATION
+    }
 
-    data class Sun(
-        val sunriseTime: String,
-        val sunsetTime: String,
-    ) : WeatherMetricItem
+    data class Wind(
+        val speedKmh: Double,
+        val gustsKmh: Double?,
+        val directionDegrees: Int? = null,
+    ) : WeatherMetricItem {
+        override val kind = MetricKind.WIND
+    }
+
+    data class Uv(
+        val index: Double,
+    ) : WeatherMetricItem {
+        override val kind = MetricKind.UV
+    }
 
     data class AirQuality(
         val europeanAqi: Int,
-    ) : WeatherMetricItem
+    ) : WeatherMetricItem {
+        override val kind = MetricKind.AIR_QUALITY
+    }
+
+    data class Humidity(
+        val percent: Int,
+        val dewPointC: Double?,
+    ) : WeatherMetricItem {
+        override val kind = MetricKind.HUMIDITY
+    }
+
+    data class Pressure(
+        val hpa: Double,
+        val tendency: PressureTendency? = null,
+        val next24HoursHpa: List<Double?> = emptyList(),
+    ) : WeatherMetricItem {
+        override val kind = MetricKind.PRESSURE
+    }
+
+    data class Visibility(
+        val meters: Double,
+        val next24HoursMeters: List<Double?> = emptyList(),
+    ) : WeatherMetricItem {
+        override val kind = MetricKind.VISIBILITY
+    }
+
+    /** [grainsPerCubicMeter] belongs to [dominant], the most abundant pollen type right now. */
+    data class Pollen(
+        val dominant: SeriesId,
+        val grainsPerCubicMeter: Double,
+    ) : WeatherMetricItem {
+        override val kind = MetricKind.POLLEN
+    }
+
+    data class Sun(
+        val day: SunDay,
+        val sunriseTime: String?,
+        val sunsetTime: String?,
+        val nextEvent: SunEvent?,
+        /** Share of today's daylight already elapsed, or `null` while the sun is down. */
+        val daylightProgress: Float?,
+    ) : WeatherMetricItem {
+        override val kind = MetricKind.SUN
+    }
+
+    data class Moon(
+        val info: MoonInfo,
+        /** The lit side is mirrored south of the equator. */
+        val isSouthernHemisphere: Boolean,
+    ) : WeatherMetricItem {
+        override val kind = MetricKind.MOON
+    }
 }
+
+data class SunEvent(
+    val isSunrise: Boolean,
+    val time: String,
+)

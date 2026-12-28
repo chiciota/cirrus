@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -43,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.domain.UnitConversions
 import io.github.chiciota.cirrus.domain.model.GeocodingPlace
-import io.github.chiciota.cirrus.ui.components.AtmosphericBackdrop
 import io.github.chiciota.cirrus.ui.components.BackArrowIcon
 import io.github.chiciota.cirrus.ui.components.ChevronDownIcon
 import io.github.chiciota.cirrus.ui.components.ChevronUpIcon
@@ -81,7 +81,7 @@ fun PlacesScreen(
         }
     }
 
-    AtmosphericBackdrop(palette = palette, modifier = modifier) {
+    Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

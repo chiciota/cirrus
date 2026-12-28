@@ -1,0 +1,115 @@
+package io.github.chiciota.cirrus.ui.components
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
+
+/**
+ * The app's whole motion vocabulary: a card that opens into its detail panel, charts that draw
+ * themselves once, a soft press, and short fades. There is no weather animation.
+ *
+ * Compose scales every duration by the system animator setting, so all of this turns into instant
+ * changes when the user removes animations in Android settings.
+ */
+object CirrusMotion {
+    val EaseOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
+
+    const val CHART_REVEAL_MS = 700
+    const val FADE_IN_MS = 220
+    const val FADE_OUT_MS = 110
+
+    /** Outgoing content leaves first, so two screens of text never overlap over the shared sky. */
+    fun screenTransition(): ContentTransform =
+        fadeIn(tween(FADE_IN_MS, delayMillis = FADE_OUT_MS / 2, easing = EaseOut)) togetherWith
+            fadeOut(tween(FADE_OUT_MS, easing = EaseOut))
+
+    fun <T> contentSwap(): AnimatedContentTransitionScope<T>.() -> ContentTransform = {
+        fadeIn(tween(FADE_IN_MS, easing = EaseOut)) togetherWith fadeOut(tween(FADE_OUT_MS))
+    }
+}
+
+val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
+
+/** Lets a surface on one screen morph into the surface with the same [key] on the next one. */
+@Composable
+fun Modifier.sharedPanel(key: Any, shape: RoundedCornerShape): Modifier {
+    val scope = LocalSharedTransitionScope.current ?: return this
+    val visibilityScope = LocalNavAnimatedContentScope.current
+    return with(scope) {
+        this@sharedPanel.sharedBounds(
+            sharedContentState = rememberSharedContentState(key),
+            animatedVisibilityScope = visibilityScope,
+            enter = fadeIn(tween(CirrusMotion.FADE_IN_MS, easing = CirrusMotion.EaseOut)),
+            exit = fadeOut(tween(CirrusMotion.FADE_OUT_MS)),
+            boundsTransform = { _, _ ->
+                spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                    visibilityThreshold = Rect.VisibilityThreshold,
+                )
+            },
+            clipInOverlayDuringTransition = OverlayClip(shape),
+        )
+    }
+}
+
+@Composable
+fun Modifier.pressScale(interactionSource: InteractionSource): Modifier {
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale = animateFloatAsState(
+        targetValue = if (pressed) PRESSED_SCALE else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "pressScale",
+    )
+    return graphicsLayer {
+        scaleX = scale.value
+        scaleY = scale.value
+    }
+}
+
+/**
+ * Progress from 0 to 1 that plays once and stays at 1 after navigation or rotation. Read it only
+ * while drawing, so the animation never recomposes or re-measures anything.
+ */
+@Composable
+fun rememberRevealOnce(durationMillis: Int = CirrusMotion.CHART_REVEAL_MS): () -> Float {
+    var revealed by rememberSaveable { mutableStateOf(false) }
+    val progress = remember { Animatable(if (revealed) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!revealed) {
+            revealed = true
+            progress.animateTo(1f, tween(durationMillis, easing = CirrusMotion.EaseOut))
+        }
+    }
+    return remember(progress) { { progress.value } }
+}
+
+private const val PRESSED_SCALE = 0.97f

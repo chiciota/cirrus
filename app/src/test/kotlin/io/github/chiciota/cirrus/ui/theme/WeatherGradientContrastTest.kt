@@ -25,6 +25,11 @@ class WeatherGradientContrastTest {
                         darkTheme = darkTheme,
                     )
                     val label = "${if (darkTheme) "DARK" else "LIGHT"} $group/$timeOfDay"
+                    assertContrast(
+                        fg = palette.onAccent,
+                        bg = palette.accent,
+                        context = "$label text on accent",
+                    )
                     val stops = listOf(
                         "top" to palette.top,
                         "middle" to palette.middle,
@@ -64,6 +69,14 @@ class WeatherGradientContrastTest {
                             bg = compositedCard,
                             context = "$label card accent over $stopName",
                         )
+                        for ((mark, color) in chartMarks(palette)) {
+                            assertContrast(
+                                fg = color,
+                                bg = compositedCard,
+                                context = "$label $mark over $stopName",
+                                minimum = MIN_GRAPHIC_CONTRAST_RATIO,
+                            )
+                        }
                     }
                 }
             }
@@ -152,11 +165,21 @@ class WeatherGradientContrastTest {
         return codePoints
     }
 
-    private fun assertContrast(fg: Color, bg: Color, context: String) {
+    private fun chartMarks(palette: AtmospherePalette): List<Pair<String, Color>> = listOf(
+        "primary chart mark" to palette.chartPrimary,
+        "secondary chart mark" to palette.chartSecondary,
+    )
+
+    private fun assertContrast(
+        fg: Color,
+        bg: Color,
+        context: String,
+        minimum: Double = MIN_CONTRAST_RATIO,
+    ) {
         val ratio = wcagContrastRatio(fg, bg)
         assertTrue(
-            "Contrast ratio %.2f:1 is below 4.5:1 for %s".format(ratio, context),
-            ratio >= MIN_CONTRAST_RATIO,
+            "Contrast ratio %.2f:1 is below %.1f:1 for %s".format(ratio, minimum, context),
+            ratio >= minimum,
         )
     }
 
@@ -199,5 +222,8 @@ class WeatherGradientContrastTest {
 
     private companion object {
         const val MIN_CONTRAST_RATIO = 4.5
+
+        /** WCAG 1.4.11: lines, bars and other graphics that carry information. */
+        const val MIN_GRAPHIC_CONTRAST_RATIO = 3.0
     }
 }

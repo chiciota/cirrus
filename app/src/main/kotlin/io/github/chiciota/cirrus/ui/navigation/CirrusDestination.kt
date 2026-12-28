@@ -1,6 +1,7 @@
 package io.github.chiciota.cirrus.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
+import io.github.chiciota.cirrus.domain.model.MetricKind
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -13,4 +14,11 @@ sealed interface CirrusDestination : NavKey {
 
     @Serializable
     data object Settings : CirrusDestination
+
+    @Serializable
+    data class MetricDetail(
+        val placeId: Long,
+        val kind: MetricKind,
+        val startsWithDays: Boolean = false,
+    ) : CirrusDestination
 }
