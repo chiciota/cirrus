@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -28,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
@@ -60,8 +60,16 @@ val MetricCardShape = RoundedCornerShape(22.dp)
 /** Key shared by a card and its detail panel, so one can morph into the other. */
 fun metricPanelKey(placeId: Long, kind: MetricKind): String = "metric-$placeId-$kind"
 
+/** Two cards next to each other, or one below the other when the text needs the whole width. */
 @Composable
-fun MetricCardsSection(
+fun metricColumnCount(): Int {
+    val density = LocalDensity.current
+    val width = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+    return if (density.fontScale >= 1.8f || width < 300.dp) 1 else 2
+}
+
+@Composable
+fun MetricCardRow(
     placeId: Long,
     metrics: List<WeatherMetricItem>,
     formatter: WeatherFormatter,
@@ -69,37 +77,26 @@ fun MetricCardsSection(
     onOpenMetric: (MetricKind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val fontScale = LocalDensity.current.fontScale
     val reveal = rememberRevealOnce()
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionTitle(text = stringResource(R.string.home_section_details), palette = palette)
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val columns = if (fontScale >= 1.8f || maxWidth < 260.dp) 1 else 2
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                metrics.chunked(columns).forEach { rowItems ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        rowItems.forEach { metric ->
-                            MetricCard(
-                                placeId = placeId,
-                                metric = metric,
-                                formatter = formatter,
-                                palette = palette,
-                                reveal = reveal,
-                                onClick = { onOpenMetric(metric.kind) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                            )
-                        }
-                    }
-                }
-            }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        metrics.forEach { metric ->
+            MetricCard(
+                placeId = placeId,
+                metric = metric,
+                formatter = formatter,
+                palette = palette,
+                reveal = reveal,
+                onClick = { onOpenMetric(metric.kind) },
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+            )
         }
     }
 }

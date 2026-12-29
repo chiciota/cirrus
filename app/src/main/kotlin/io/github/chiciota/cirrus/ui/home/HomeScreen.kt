@@ -83,6 +83,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.domain.model.AppSettings
@@ -246,6 +247,7 @@ private fun WeatherContentState(
     val formatter = rememberWeatherFormatter(settings)
     val alertFormatter = rememberAlertFormatter(content.zone, content.alerts.evaluatedAtEpochSeconds)
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val metricColumns = metricColumnCount()
 
     PullToRefreshBox(
         isRefreshing = content.isRefreshing,
@@ -262,10 +264,9 @@ private fun WeatherContentState(
                 end = 20.dp,
                 bottom = 24.dp + navigationBar,
             ),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             // 1. City header (+ pager dots + offline badge + optional non-blocking location notice)
-            section(key = "city_header") {
+            section(key = "city_header", spaceAbove = 0.dp) {
                 CityHeaderSection(
                     cityName = content.place.name,
                     isCurrentLocation = content.place.isCurrentLocation,
@@ -348,16 +349,26 @@ private fun WeatherContentState(
                 }
             }
 
-            // 7. 2-column detail metric cards
+            // 7. Detail metric cards. One list item per row, so scrolling to them never has to build
+            // all the cards within a single frame.
             if (content.metrics.isNotEmpty()) {
-                section(key = "metric_cards") {
-                    MetricCardsSection(
-                        placeId = content.place.id,
-                        metrics = content.metrics,
-                        formatter = formatter,
-                        palette = palette,
-                        onOpenMetric = { kind -> onOpenMetric(kind, false) },
-                    )
+                section(key = "metric_title") {
+                    SectionTitle(text = stringResource(R.string.home_section_details), palette = palette)
+                }
+                val rows = content.metrics.chunked(metricColumns)
+                rows.forEachIndexed { index, row ->
+                    section(
+                        key = "metric_row_${row.first().kind}",
+                        spaceAbove = if (index == 0) 10.dp else 12.dp,
+                    ) {
+                        MetricCardRow(
+                            placeId = content.place.id,
+                            metrics = row,
+                            formatter = formatter,
+                            palette = palette,
+                            onOpenMetric = { kind -> onOpenMetric(kind, false) },
+                        )
+                    }
                 }
             }
 
@@ -369,15 +380,20 @@ private fun WeatherContentState(
 }
 
 /** A list section that glides to its new place when a warning appears or disappears above it. */
-private fun LazyListScope.section(key: String, content: @Composable () -> Unit) {
-    item(key = key) {
+private fun LazyListScope.section(
+    key: String,
+    spaceAbove: Dp = 24.dp,
+    content: @Composable () -> Unit,
+) {
+    item(key = key, contentType = key.substringBefore("_row_")) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .animateItem(
                     fadeInSpec = tween(CirrusMotion.FADE_IN_MS, easing = CirrusMotion.EaseOut),
                     fadeOutSpec = tween(CirrusMotion.FADE_OUT_MS),
-                ),
+                )
+                .padding(top = spaceAbove),
         ) {
             content()
         }
