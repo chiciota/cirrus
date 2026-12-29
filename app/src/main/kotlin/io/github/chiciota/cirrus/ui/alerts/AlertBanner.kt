@@ -1,6 +1,5 @@
 package io.github.chiciota.cirrus.ui.alerts
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -56,7 +55,6 @@ fun AlertBanner(
     Surface(
         shape = BannerShape,
         color = colors.container,
-        border = BorderStroke(1.dp, colors.border),
         modifier = modifier
             .fillMaxWidth()
             .pressScale(interactionSource)
@@ -137,7 +135,6 @@ fun AlertsUnavailableNote(
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
         modifier = modifier,
     ) {
         Row(

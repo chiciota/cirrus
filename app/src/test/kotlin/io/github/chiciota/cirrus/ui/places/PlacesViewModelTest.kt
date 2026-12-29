@@ -139,6 +139,7 @@ class PlacesViewModelTest {
                 countyLocator = countyLocator,
                 clock = Clock.systemUTC(),
             ),
+            clock = Clock.systemUTC(),
         )
     }
 }

@@ -11,7 +11,9 @@ import io.github.chiciota.cirrus.domain.WeatherAtmosphereClassifier
 import io.github.chiciota.cirrus.domain.model.DailyWeather
 import io.github.chiciota.cirrus.domain.model.HourlyWeather
 import io.github.chiciota.cirrus.domain.model.MetricKind
+import io.github.chiciota.cirrus.domain.model.MetricTimeline
 import io.github.chiciota.cirrus.domain.model.SavedPlace
+import io.github.chiciota.cirrus.domain.model.SeriesId
 import io.github.chiciota.cirrus.domain.model.SunDay
 import io.github.chiciota.cirrus.domain.model.WeatherForecast
 import io.github.chiciota.cirrus.domain.withoutOutdatedCurrent
@@ -20,12 +22,14 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
 
 object HomeUiMapper {
 
     private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
     private const val SECONDS_PER_HOUR = 3_600L
+    private const val SUN_SAMPLES = 48
 
     fun mapToContent(
         place: SavedPlace,
@@ -34,6 +38,7 @@ object HomeUiMapper {
         displayZoneId: ZoneId,
         isOffline: Boolean,
         alerts: PlaceAlerts = PlaceAlerts(),
+        nearbyBorders: List<FloatArray> = emptyList(),
     ): HomeUiState.Content {
         val nowEpochSeconds = nowEpochMillis / 1_000L
         val forecast = storedForecast.withoutOutdatedCurrent(nowEpochSeconds)
@@ -57,13 +62,16 @@ object HomeUiMapper {
             .take(24)
             .mapIndexed { index, hour ->
                 val zoned = Instant.ofEpochSecond(hour.epochSeconds).atZone(cityZone)
+                val isNow = index == 0 && hour.epochSeconds == currentHourStart
+                // "Now" has to say the same as the large temperature above it.
+                val measured = forecast.current.takeIf { isNow }
                 HourlyForecastItem(
                     epochSeconds = hour.epochSeconds,
                     hourOfDay = zoned.hour,
-                    isNow = index == 0 && hour.epochSeconds == currentHourStart,
-                    weatherCode = hour.weatherCode,
-                    isDay = hour.isDay ?: true,
-                    temperatureC = hour.temperatureC,
+                    isNow = isNow,
+                    weatherCode = measured?.weatherCode ?: hour.weatherCode,
+                    isDay = measured?.isDay ?: hour.isDay ?: true,
+                    temperatureC = measured?.temperatureC ?: hour.temperatureC,
                     precipitationProbabilityPercent = hour.precipitationProbabilityPercent,
                 )
             }
@@ -72,6 +80,7 @@ object HomeUiMapper {
             val parsed = parseLocalDateOrNull(day.dateIso)
             parsed == null || !parsed.isBefore(todayDate)
         }
+        val now = forecast.current?.temperatureC ?: currentHourSlot?.temperatureC
         val weekMin = upcomingDaily.mapNotNull { it.temperatureMinC }.minOrNull() ?: 0.0
         val weekMax = upcomingDaily.mapNotNull { it.temperatureMaxC }.maxOrNull() ?: 10.0
 
@@ -85,6 +94,7 @@ object HomeUiMapper {
                 precipitationProbabilityMaxPercent = day.precipitationProbabilityMaxPercent,
                 weekMinC = weekMin,
                 weekMaxC = weekMax,
+                currentTempC = now.takeIf { day.dateIso == todayIso },
             )
         }
 
@@ -93,7 +103,6 @@ object HomeUiMapper {
             place = place,
             forecast = forecast,
             currentHourSlot = currentHourSlot,
-            upcomingDaily = upcomingDaily,
             todayDaily = todayDaily,
             nowEpochSeconds = nowEpochSeconds,
             cityZone = cityZone,
@@ -121,6 +130,7 @@ object HomeUiMapper {
             alerts = alerts,
             isOffline = isOffline,
             updatedTimeLabel = updatedLabel,
+            nearbyBorders = nearbyBorders,
         )
     }
 
@@ -146,23 +156,30 @@ object HomeUiMapper {
         place: SavedPlace,
         forecast: WeatherForecast,
         currentHourSlot: HourlyWeather?,
-        upcomingDaily: List<DailyWeather>,
         todayDaily: DailyWeather?,
         nowEpochSeconds: Long,
         cityZone: ZoneId,
     ): List<WeatherMetricItem> = buildList {
         val current = forecast.current
-        fun next24Hours(kind: MetricKind): List<Double?> = MetricDetailBuilder
+        fun hourly(kind: MetricKind): MetricTimeline? = MetricDetailBuilder
             .build(kind, forecast, place.latitude, place.longitude, nowEpochSeconds, cityZone)
-            ?.hourly?.panels?.first()?.series?.first()?.values
-            .orEmpty()
+            ?.hourly
 
-        todayDaily?.precipitationSumMm?.let { total ->
+        /** With [now], the value written on the card, a line and its range start where the card does. */
+        fun next24Hours(kind: MetricKind, now: Double? = null): List<Double?> =
+            hourly(kind)?.panels?.first()?.series?.first()?.values.orEmpty()
+                .mapIndexed { index, value -> if (index == 0) now ?: value else value }
+
+        hourly(MetricKind.PRECIPITATION)?.let { timeline ->
+            val series = timeline.panels.flatMap { it.series }.associate { it.id to it.values }
+            val amounts = series[SeriesId.PRECIPITATION_AMOUNT] ?: return@let
             add(
                 WeatherMetricItem.Precipitation(
-                    todayTotalMm = total,
-                    maxProbabilityPercent = todayDaily.precipitationProbabilityMaxPercent,
-                    next24HoursMm = next24Hours(MetricKind.PRECIPITATION),
+                    totalMm = amounts.filterNotNull().sum(),
+                    maxProbabilityPercent = series[SeriesId.PRECIPITATION_PROBABILITY]
+                        ?.filterNotNull()?.maxOrNull()?.roundToInt(),
+                    hourlyMm = amounts,
+                    firstHourOfDay = Instant.ofEpochSecond(nowEpochSeconds).atZone(cityZone).hour,
                 ),
             )
         }
@@ -179,12 +196,14 @@ object HomeUiMapper {
         }
 
         (current?.uvIndex ?: currentHourSlot?.uvIndex ?: todayDaily?.uvIndexMax)?.let { uv ->
-            add(WeatherMetricItem.Uv(index = uv))
+            add(WeatherMetricItem.Uv(uv, next24Hours(MetricKind.UV).filterNotNull().maxOrNull()))
         }
 
-        val currentAir = forecast.airQuality?.current
         val currentAirSlot = forecast.airQuality?.hourly
             ?.lastOrNull { it.epochSeconds in (nowEpochSeconds - SECONDS_PER_HOUR + 1)..nowEpochSeconds }
+        // Once a new hour has started, its forecast is closer to now than the last measured value.
+        val currentAir = forecast.airQuality?.current
+            ?.takeIf { it.epochSeconds >= (currentAirSlot?.epochSeconds ?: it.epochSeconds) }
         (currentAir?.europeanAqi ?: currentAirSlot?.europeanAqi)?.let { aqi ->
             add(WeatherMetricItem.AirQuality(europeanAqi = aqi))
         }
@@ -203,7 +222,7 @@ object HomeUiMapper {
                 WeatherMetricItem.Pressure(
                     hpa = pressure,
                     tendency = MetricDetailBuilder.pressureTendency(forecast, nowEpochSeconds),
-                    next24HoursHpa = next24Hours(MetricKind.PRESSURE),
+                    next24HoursHpa = next24Hours(MetricKind.PRESSURE, pressure),
                 ),
             )
         }
@@ -212,7 +231,7 @@ object HomeUiMapper {
             add(
                 WeatherMetricItem.Visibility(
                     meters = visibility,
-                    next24HoursMeters = next24Hours(MetricKind.VISIBILITY),
+                    next24HoursMeters = next24Hours(MetricKind.VISIBILITY, visibility),
                 ),
             )
         }
@@ -222,10 +241,15 @@ object HomeUiMapper {
             MetricDetailBuilder.POLLEN_SERIES
                 .mapNotNull { (id, level) -> level(pollen)?.let { id to it } }
                 .maxByOrNull { (_, grains) -> grains }
-                ?.let { (id, grains) -> add(WeatherMetricItem.Pollen(id, grains)) }
+                ?.let { (id, grains) ->
+                    val isExpectedLater = hourly(MetricKind.POLLEN)?.panels.orEmpty()
+                        .flatMap { it.series }
+                        .any { series -> series.values.any { it != null && it.roundToInt() > 0 } }
+                    add(WeatherMetricItem.Pollen(id, grains, isExpectedLater))
+                }
         }
 
-        buildSun(upcomingDaily, todayDaily, nowEpochSeconds, cityZone)?.let(::add)
+        buildSun(place, todayDaily, nowEpochSeconds, cityZone)?.let(::add)
 
         add(
             WeatherMetricItem.Moon(
@@ -236,35 +260,33 @@ object HomeUiMapper {
     }
 
     private fun buildSun(
-        upcomingDaily: List<DailyWeather>,
+        place: SavedPlace,
         todayDaily: DailyWeather?,
         nowEpochSeconds: Long,
         cityZone: ZoneId,
     ): WeatherMetricItem.Sun? {
         val sunDay = todayDaily?.let(AstronomyCalculator::sunDay) ?: return null
         val today = sunDay as? SunDay.Regular
-            ?: return WeatherMetricItem.Sun(sunDay, null, null, null, null)
 
         fun label(epochSeconds: Long): String =
             Instant.ofEpochSecond(epochSeconds).atZone(cityZone).format(timeFormatter)
 
-        val nextEvent = upcomingDaily
-            .mapNotNull { AstronomyCalculator.sunDay(it) as? SunDay.Regular }
-            .flatMap { listOf(true to it.sunriseEpochSeconds, false to it.sunsetEpochSeconds) }
-            .firstOrNull { (_, epoch) -> epoch > nowEpochSeconds }
-            ?.let { (isSunrise, epoch) -> SunEvent(isSunrise, label(epoch)) }
-        val daylight = today.sunriseEpochSeconds..today.sunsetEpochSeconds
-
+        val midnight = Instant.ofEpochSecond(nowEpochSeconds).atZone(cityZone)
+            .toLocalDate().atStartOfDay(cityZone)
+        val start = midnight.toEpochSecond()
+        val length = midnight.plusDays(1).toEpochSecond() - start
         return WeatherMetricItem.Sun(
-            day = today,
-            sunriseTime = label(today.sunriseEpochSeconds),
-            sunsetTime = label(today.sunsetEpochSeconds),
-            nextEvent = nextEvent,
-            daylightProgress = if (nowEpochSeconds in daylight) {
-                (nowEpochSeconds - daylight.first).toFloat() / (daylight.last - daylight.first)
-            } else {
-                null
+            day = sunDay,
+            sunriseTime = today?.let { label(it.sunriseEpochSeconds) },
+            sunsetTime = today?.let { label(it.sunsetEpochSeconds) },
+            altitudesDegrees = List(SUN_SAMPLES + 1) { index ->
+                AstronomyCalculator.sunAltitudeDegrees(
+                    place.latitude,
+                    place.longitude,
+                    start + length * index / SUN_SAMPLES,
+                )
             },
+            dayProgress = (nowEpochSeconds - start).toFloat() / length,
         )
     }
 

@@ -9,41 +9,34 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -53,7 +46,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -66,21 +58,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -88,42 +74,30 @@ import androidx.compose.ui.unit.dp
 import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.domain.model.AppSettings
 import io.github.chiciota.cirrus.domain.model.MetricKind
-import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
-import io.github.chiciota.cirrus.domain.model.WeatherSummary
 import io.github.chiciota.cirrus.ui.alerts.AlertBanner
 import io.github.chiciota.cirrus.ui.alerts.AlertsUnavailableNote
 import io.github.chiciota.cirrus.ui.alerts.rememberAlertFormatter
-import io.github.chiciota.cirrus.ui.components.ChevronRightIcon
+import io.github.chiciota.cirrus.ui.components.ChevronDownIcon
 import io.github.chiciota.cirrus.ui.components.CirrusMotion
+import io.github.chiciota.cirrus.ui.components.InlineAction
 import io.github.chiciota.cirrus.ui.components.LocationButton
 import io.github.chiciota.cirrus.ui.components.LocationPinIcon
 import io.github.chiciota.cirrus.ui.components.OfflineCloudIcon
-import io.github.chiciota.cirrus.ui.components.PlacesListIcon
-import io.github.chiciota.cirrus.ui.components.RadarIcon
+import io.github.chiciota.cirrus.ui.components.PressDepth
 import io.github.chiciota.cirrus.ui.components.SettingsGearIcon
 import io.github.chiciota.cirrus.ui.components.SoftButton
 import io.github.chiciota.cirrus.ui.components.SoftIconButton
-import io.github.chiciota.cirrus.ui.components.SoftTextButton
-import io.github.chiciota.cirrus.ui.components.SummaryFormatter
-import io.github.chiciota.cirrus.ui.components.TemperatureRangeBar
 import io.github.chiciota.cirrus.ui.components.WeatherConditionIcon
-import io.github.chiciota.cirrus.ui.components.WeatherFormatter
-import io.github.chiciota.cirrus.ui.components.WmoWeatherResources
 import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.glidingItem
-import io.github.chiciota.cirrus.ui.components.pressNudge
 import io.github.chiciota.cirrus.ui.components.pressScale
 import io.github.chiciota.cirrus.ui.components.rememberWeatherFormatter
 import io.github.chiciota.cirrus.ui.components.scrolledPixels
-import io.github.chiciota.cirrus.ui.components.sharedPanel
 import io.github.chiciota.cirrus.ui.places.LocationErrorKind
-import io.github.chiciota.cirrus.ui.radar.RadarPanelShape
-import io.github.chiciota.cirrus.ui.radar.radarPanelKey
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalIsDarkTheme
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -299,9 +273,9 @@ private fun WeatherContentState(
         state = listState,
         modifier = Modifier.fillMaxSize().fadingTopEdge { listState.scrolledPixels() },
         contentPadding = PaddingValues(
-            start = 20.dp,
-            top = 12.dp,
-            end = 20.dp,
+            start = ScreenMargin,
+            top = 4.dp,
+            end = ScreenMargin,
             bottom = 24.dp + navigationBar,
         ),
     ) {
@@ -310,7 +284,6 @@ private fun WeatherContentState(
             CityHeaderSection(
                 cityName = content.place.name,
                 isCurrentLocation = content.place.isCurrentLocation,
-                weatherCode = content.currentWeatherCode,
                 isOffline = content.isOffline,
                 updatedTimeLabel = content.updatedTimeLabel,
                 pageCount = pageCount,
@@ -326,7 +299,7 @@ private fun WeatherContentState(
 
         // 2. Official warnings: shown only when there is one, or when the source is silent
         if (content.alerts.items.isNotEmpty()) {
-            section(key = "alert_banner") {
+            section(key = "alert_banner", spaceAbove = 12.dp) {
                 AlertBanner(
                     placeId = content.place.id,
                     alerts = content.alerts,
@@ -337,30 +310,17 @@ private fun WeatherContentState(
             }
         }
         if (content.alerts.isUnavailable) {
-            section(key = "alerts_unavailable") {
+            section(key = "alerts_unavailable", spaceAbove = 12.dp) {
                 AlertsUnavailableNote(content.alerts, alertFormatter, palette)
             }
         }
 
-        // 3. Hero temperature block
-        section(key = "hero_temp") {
-            HeroTemperatureSection(
-                currentTempC = content.currentTemperatureC,
-                apparentTempC = content.apparentTemperatureC,
-                todayHighC = content.todayHighC,
-                todayLowC = content.todayLowC,
-                weatherCode = content.currentWeatherCode,
-                isDay = content.isDay,
-                formatter = formatter,
-                palette = palette,
-            )
-        }
-
-        // 4. Morning one-line summary
-        section(key = "one_line_summary") {
-            SummaryHighlightCard(
-                summary = content.summary,
+        // 3. Temperature, the day in one sentence, and what it feels like
+        section(key = "hero", spaceAbove = 8.dp) {
+            HeroSection(
+                content = content,
                 temperatureUnit = settings.temperatureUnit,
+                formatter = formatter,
                 palette = palette,
             )
         }
@@ -376,7 +336,7 @@ private fun WeatherContentState(
             }
         }
 
-        // 5. Next 24 hours
+        // 4. Next 24 hours
         if (content.hourly.isNotEmpty()) {
             section(key = "hourly_24h") {
                 HourlyForecastSection(
@@ -389,16 +349,17 @@ private fun WeatherContentState(
             }
         }
 
-        // 6. Radar: only a door to it. Nothing is downloaded before the user opens it.
+        // 5. Radar: only a door to it. Nothing is downloaded before the user opens it.
         section(key = "radar") {
             RadarEntryCard(
                 placeId = content.place.id,
+                nearbyBorders = content.nearbyBorders,
                 palette = palette,
                 onClick = onOpenRadar,
             )
         }
 
-        // 7. Daily forecast
+        // 6. Daily forecast
         if (content.daily.isNotEmpty()) {
             section(key = "daily_list") {
                 DailyForecastSection(
@@ -411,21 +372,22 @@ private fun WeatherContentState(
             }
         }
 
-        // 8. Detail metric cards. One list item per row, so scrolling to them never has to build
+        // 7. Detail metric cards. One list item per row, so scrolling to them never has to build
         // all the cards within a single frame.
         if (content.metrics.isNotEmpty()) {
             section(key = "metric_title") {
                 SectionTitle(text = stringResource(R.string.home_section_details), palette = palette)
             }
-            val rows = content.metrics.chunked(metricColumns)
+            val rows = arrangeMetrics(content.metrics, metricColumns)
             rows.forEachIndexed { index, row ->
                 section(
                     key = "metric_row_${row.first().kind}",
-                    spaceAbove = if (index == 0) 10.dp else 12.dp,
+                    spaceAbove = if (index == 0) 14.dp else 12.dp,
                 ) {
                     MetricCardRow(
                         placeId = content.place.id,
                         metrics = row,
+                        isWide = row.size < metricColumns,
                         formatter = formatter,
                         palette = palette,
                         onOpenMetric = { kind -> onOpenMetric(kind, false) },
@@ -443,7 +405,7 @@ private fun WeatherContentState(
 /** A list section that glides to its new place when a warning appears or disappears above it. */
 private fun LazyListScope.section(
     key: String,
-    spaceAbove: Dp = 24.dp,
+    spaceAbove: Dp = 32.dp,
     content: @Composable () -> Unit,
 ) {
     item(key = key, contentType = key.substringBefore("_row_")) {
@@ -458,27 +420,79 @@ private fun LazyListScope.section(
     }
 }
 
+/**
+ * The name of the city is the way to all the cities. [onRefresh] is offered to TalkBack users, who
+ * cannot pull to refresh.
+ */
 @Composable
-private fun TopActionButtons(
+private fun CityTopBar(
+    cityName: String,
     palette: AtmospherePalette,
     onOpenPlaces: () -> Unit,
     onOpenSettings: () -> Unit,
+    isCurrentLocation: Boolean = false,
+    onRefresh: (() -> Unit)? = null,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        SoftIconButton(onClick = onOpenPlaces) {
-            val cd = stringResource(R.string.home_places_cd)
-            PlacesListIcon(
-                tint = palette.onBackdropPrimary,
-                modifier = Modifier.semantics { contentDescription = cd },
+    val interactionSource = remember { MutableInteractionSource() }
+    val refreshLabel = stringResource(R.string.home_refresh_cd)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Row(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                // The ripple is wider than the text, and the text still starts at the margin.
+                .offset(x = -CityButtonPadding)
+                .pressScale(interactionSource, PressDepth.BUTTON)
+                .clip(RoundedCornerShape(16.dp))
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    onClickLabel = stringResource(R.string.home_places_cd),
+                    role = Role.Button,
+                    onClick = onOpenPlaces,
+                )
+                .heightIn(min = 48.dp)
+                .padding(horizontal = CityButtonPadding, vertical = 6.dp)
+                .semantics(mergeDescendants = true) {
+                    heading()
+                    if (onRefresh != null) {
+                        customActions = listOf(
+                            CustomAccessibilityAction(refreshLabel) {
+                                onRefresh()
+                                true
+                            },
+                        )
+                    }
+                },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (isCurrentLocation) LocationPinIcon(tint = palette.onBackdropPrimary, size = 20.dp)
+            Text(
+                text = cityName,
+                style = MaterialTheme.typography.titleLarge,
+                color = palette.onBackdropPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
+            ChevronDownIcon(tint = palette.onBackdropSecondary)
         }
-        SoftIconButton(onClick = onOpenSettings) {
-            val cd = stringResource(R.string.home_settings_cd)
-            SettingsGearIcon(
-                tint = palette.onBackdropPrimary,
-                modifier = Modifier.semantics { contentDescription = cd },
-            )
-        }
+        SettingsButton(palette, onOpenSettings)
+    }
+}
+
+@Composable
+private fun SettingsButton(palette: AtmospherePalette, onClick: () -> Unit) {
+    val label = stringResource(R.string.home_settings_cd)
+    SoftIconButton(onClick = onClick, modifier = Modifier.offset(x = 12.dp)) {
+        SettingsGearIcon(
+            tint = palette.onBackdropPrimary,
+            modifier = Modifier.semantics { contentDescription = label },
+        )
     }
 }
 
@@ -486,7 +500,6 @@ private fun TopActionButtons(
 private fun CityHeaderSection(
     cityName: String,
     isCurrentLocation: Boolean,
-    weatherCode: Int?,
     isOffline: Boolean,
     updatedTimeLabel: String,
     pageCount: Int,
@@ -498,55 +511,15 @@ private fun CityHeaderSection(
     onOpenSettings: () -> Unit,
     onDismissLocationNotice: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            val refreshLabel = stringResource(R.string.home_refresh_cd)
-            Column(
-                // TalkBack users cannot pull to refresh, so the header offers it as an action.
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics(mergeDescendants = true) {
-                        heading()
-                        customActions = listOf(
-                            CustomAccessibilityAction(refreshLabel) {
-                                onRefresh()
-                                true
-                            },
-                        )
-                    },
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (isCurrentLocation) {
-                        LocationPinIcon(tint = palette.accent, size = 18.dp)
-                    }
-                    Text(
-                        text = cityName,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = palette.onBackdropPrimary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Text(
-                    text = stringResource(WmoWeatherResources.descriptionRes(weatherCode)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.onBackdropSecondary,
-                )
-            }
-            TopActionButtons(
-                palette = palette,
-                onOpenPlaces = onOpenPlaces,
-                onOpenSettings = onOpenSettings,
-            )
-        }
+    Column {
+        CityTopBar(
+            cityName = cityName,
+            palette = palette,
+            onOpenPlaces = onOpenPlaces,
+            onOpenSettings = onOpenSettings,
+            isCurrentLocation = isCurrentLocation,
+            onRefresh = onRefresh,
+        )
 
         if (pageCount > 1) {
             Row(
@@ -557,10 +530,14 @@ private fun CityHeaderSection(
                     val selected = index == currentPageIndex
                     Box(
                         modifier = Modifier
-                            .size(if (selected) 8.dp else 6.dp)
+                            .size(width = if (selected) 14.dp else 5.dp, height = 5.dp)
                             .clip(CircleShape)
                             .background(
-                                if (selected) palette.accent else palette.onBackdropSecondary.copy(alpha = 0.4f),
+                                if (selected) {
+                                    palette.onBackdropPrimary
+                                } else {
+                                    palette.onBackdropSecondary.copy(alpha = 0.45f)
+                                },
                             ),
                     )
                 }
@@ -571,8 +548,8 @@ private fun CityHeaderSection(
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = palette.cardSurface,
-                border = BorderStroke(1.dp, palette.cardBorder),
                 modifier = Modifier
+                    .padding(top = 12.dp)
                     .clip(RoundedCornerShape(14.dp))
                     .clickable(onClick = onRefresh),
             ) {
@@ -610,13 +587,12 @@ private fun LocationNoticeCard(
         LocationErrorKind.UNAVAILABLE -> R.string.location_unavailable
     }
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
@@ -624,314 +600,9 @@ private fun LocationNoticeCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.onCardSecondary,
             )
-            SoftTextButton(
-                onClick = onSearchManual,
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.action_search_city),
-                    color = palette.accent,
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
+            InlineAction(stringResource(R.string.action_search_city), palette.onCardPrimary, onSearchManual)
         }
     }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun HeroTemperatureSection(
-    currentTempC: Double?,
-    apparentTempC: Double?,
-    todayHighC: Double?,
-    todayLowC: Double?,
-    weatherCode: Int?,
-    isDay: Boolean,
-    formatter: WeatherFormatter,
-    palette: AtmospherePalette,
-) {
-    val fontScale = LocalDensity.current.fontScale
-    val heroText = formatter.temperature(currentTempC)
-    val feelsLike = apparentTempC?.let { stringResource(R.string.home_feels_like, formatter.temperature(it)) }
-    val high = todayHighC?.let { stringResource(R.string.home_high_short, formatter.temperature(it)) }
-    val low = todayLowC?.let { stringResource(R.string.home_low_short, formatter.temperature(it)) }
-    val spoken = listOfNotNull(heroText, feelsLike, high, low).joinToString()
-
-    Column(
-        modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            WeatherConditionIcon(
-                weatherCode = weatherCode,
-                isDay = isDay,
-                tint = palette.onBackdropPrimary,
-                accentTint = palette.accent,
-                size = if (fontScale >= 1.6f) 44.dp else 56.dp,
-            )
-            Text(
-                text = heroText,
-                style = if (fontScale >= 1.6f) {
-                    MaterialTheme.typography.displaySmall
-                } else {
-                    MaterialTheme.typography.displayLarge
-                },
-                color = palette.onBackdropPrimary,
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
-
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            listOfNotNull(feelsLike, high, low).forEach { label ->
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.onBackdropSecondary,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SummaryHighlightCard(
-    summary: WeatherSummary,
-    temperatureUnit: TemperatureUnit,
-    palette: AtmospherePalette,
-) {
-    val context = LocalContext.current
-    val locale = LocalResources.current.configuration.locales[0] ?: Locale.ENGLISH
-    val summaryText = remember(summary, temperatureUnit, locale, context) {
-        SummaryFormatter.format(
-            context = context,
-            summary = summary,
-            temperatureUnit = temperatureUnit,
-            locale = locale,
-        )
-    }
-
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(palette.accent),
-            )
-            Text(
-                text = summaryText,
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.onCardPrimary,
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-/** Section heading that also opens the matching chart. */
-@Composable
-private fun ChartSectionHeader(
-    title: String,
-    palette: AtmospherePalette,
-    onOpenChart: () -> Unit,
-) {
-    val label = stringResource(R.string.home_temperature_chart_cd, title)
-    val interactionSource = remember { MutableInteractionSource() }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(
-                interactionSource = interactionSource,
-                indication = LocalIndication.current,
-                role = Role.Button,
-                onClick = onOpenChart,
-            )
-            .heightIn(min = 48.dp)
-            .clearAndSetSemantics {
-                contentDescription = label
-                role = Role.Button
-                onClick {
-                    onOpenChart()
-                    true
-                }
-            },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        SectionTitle(text = title, palette = palette)
-        ChevronRightIcon(
-            tint = palette.onBackdropSecondary,
-            modifier = Modifier.pressNudge(interactionSource),
-        )
-    }
-}
-
-@Composable
-internal fun SectionTitle(text: String, palette: AtmospherePalette) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = palette.onBackdropSecondary,
-        modifier = Modifier.semantics { heading() },
-    )
-}
-
-@Composable
-private fun HourlyForecastSection(
-    placeId: Long,
-    items: List<HourlyForecastItem>,
-    formatter: WeatherFormatter,
-    palette: AtmospherePalette,
-    onOpenChart: () -> Unit,
-) {
-    val showsChance = items.any { it.precipitationProbabilityPercent.isWorthShowing() }
-    val interactionSource = remember { MutableInteractionSource() }
-
-    Column {
-        ChartSectionHeader(stringResource(R.string.home_section_hourly), palette, onOpenChart)
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = palette.cardSurface,
-            border = BorderStroke(1.dp, palette.cardBorder),
-            modifier = Modifier
-                .fillMaxWidth()
-                .pressScale(interactionSource)
-                .sharedPanel(
-                    metricPanelKey(placeId, MetricKind.TEMPERATURE, startsWithDays = false),
-                    RoundedCornerShape(24.dp),
-                )
-                .openOnTap(interactionSource, onOpenChart),
-        ) {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 18.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                items(items = items, key = { it.epochSeconds }) { item ->
-                    HourlyColumnItem(
-                        item = item,
-                        showsChance = showsChance,
-                        formatter = formatter,
-                        palette = palette,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HourlyColumnItem(
-    item: HourlyForecastItem,
-    showsChance: Boolean,
-    formatter: WeatherFormatter,
-    palette: AtmospherePalette,
-) {
-    val timeLabel = if (item.isNow) {
-        stringResource(R.string.home_now)
-    } else {
-        formatter.hour(item.hourOfDay)
-    }
-    val tempLabel = formatter.temperature(item.temperatureC)
-    val chance = item.precipitationProbabilityPercent.takeIf { it.isWorthShowing() }
-    val spoken = listOfNotNull(
-        stringResource(
-            R.string.hourly_item_cd,
-            timeLabel,
-            stringResource(WmoWeatherResources.descriptionRes(item.weatherCode)),
-            tempLabel,
-        ),
-        chance?.let { stringResource(R.string.precipitation_chance_cd, it) },
-    ).joinToString()
-
-    Column(
-        modifier = Modifier
-            .widthIn(min = 56.dp)
-            .padding(horizontal = 6.dp)
-            .clearAndSetSemantics { contentDescription = spoken },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(
-            text = timeLabel,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (item.isNow) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (item.isNow) palette.accent else palette.onCardSecondary,
-            maxLines = 1,
-            softWrap = false,
-        )
-        WeatherConditionIcon(
-            weatherCode = item.weatherCode,
-            isDay = item.isDay,
-            tint = palette.onCardPrimary,
-            accentTint = palette.accent,
-            size = 26.dp,
-        )
-        Text(
-            text = tempLabel,
-            style = MaterialTheme.typography.titleMedium,
-            color = palette.onCardPrimary,
-            maxLines = 1,
-            softWrap = false,
-        )
-        // The line exists for every hour or for none, so columns stay aligned without a gap.
-        if (showsChance) {
-            Text(
-                text = chance?.let(formatter::percent).orEmpty(),
-                style = MaterialTheme.typography.labelSmall,
-                color = palette.accent,
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
-    }
-}
-
-/** Below this, a chance of rain is noise and would only clutter the list. */
-private const val MIN_SHOWN_CHANCE_PERCENT = 20
-
-private fun Int?.isWorthShowing(): Boolean = this != null && this >= MIN_SHOWN_CHANCE_PERCENT
-
-/**
- * Makes a whole surface react to a tap without adding a second, unlabelled button for TalkBack: the
- * section header above it is the accessible way to the same chart.
- */
-private fun Modifier.openOnTap(
-    interactionSource: MutableInteractionSource,
-    onTap: () -> Unit,
-): Modifier = pointerInput(onTap) {
-    detectTapGestures(
-        onPress = { position ->
-            val press = PressInteraction.Press(position)
-            interactionSource.emit(press)
-            val released = tryAwaitRelease()
-            interactionSource.emit(
-                if (released) PressInteraction.Release(press) else PressInteraction.Cancel(press),
-            )
-        },
-        onTap = { onTap() },
-    )
 }
 
 /** Weather comes first, so this waits below it and goes away for good when dismissed. */
@@ -946,7 +617,6 @@ private fun NewVersionCard(
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 6.dp)) {
@@ -959,276 +629,8 @@ private fun NewVersionCard(
                 listOf(
                     stringResource(R.string.update_open) to onOpen,
                     stringResource(R.string.update_dismiss) to onDismiss,
-                ).forEach { (label, onClick) ->
-                    SoftTextButton(
-                        onClick = onClick,
-                        contentPadding = PaddingValues(0.dp),
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text(label, style = MaterialTheme.typography.labelLarge, color = palette.accent)
-                    }
-                }
+                ).forEach { (label, onClick) -> InlineAction(label, palette.onCardPrimary, onClick) }
             }
-        }
-    }
-}
-
-@Composable
-private fun RadarEntryCard(
-    placeId: Long,
-    palette: AtmospherePalette,
-    onClick: () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val title = stringResource(R.string.radar_title)
-    val note = stringResource(R.string.radar_entry_note)
-    Surface(
-        onClick = onClick,
-        shape = RadarPanelShape,
-        color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
-        interactionSource = interactionSource,
-        modifier = Modifier
-            .fillMaxWidth()
-            .pressScale(interactionSource)
-            .sharedPanel(radarPanelKey(placeId), RadarPanelShape)
-            .semantics { role = Role.Button },
-    ) {
-        Row(
-            modifier = Modifier
-                .clearAndSetSemantics { contentDescription = "$title, $note" }
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            RadarIcon(tint = palette.accent)
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = palette.onCardPrimary,
-                )
-                Text(
-                    text = note,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.onCardSecondary,
-                )
-            }
-            ChevronRightIcon(
-                tint = palette.onCardSecondary,
-                modifier = Modifier.pressNudge(interactionSource),
-            )
-        }
-    }
-}
-
-@Composable
-private fun DailyForecastSection(
-    placeId: Long,
-    items: List<DailyForecastItem>,
-    formatter: WeatherFormatter,
-    palette: AtmospherePalette,
-    onOpenChart: () -> Unit,
-) {
-    val showsChance = items.any { it.precipitationProbabilityMaxPercent.isWorthShowing() }
-    val interactionSource = remember { MutableInteractionSource() }
-    val fontScale = LocalDensity.current.fontScale
-
-    Column {
-        ChartSectionHeader(stringResource(R.string.home_section_daily), palette, onOpenChart)
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = palette.cardSurface,
-            border = BorderStroke(1.dp, palette.cardBorder),
-            modifier = Modifier
-                .fillMaxWidth()
-                .pressScale(interactionSource)
-                .sharedPanel(
-                    metricPanelKey(placeId, MetricKind.TEMPERATURE, startsWithDays = true),
-                    RoundedCornerShape(24.dp),
-                )
-                .openOnTap(interactionSource, onOpenChart),
-        ) {
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val stacked = fontScale >= 1.45f || maxWidth < 310.dp
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    items.forEachIndexed { index, item ->
-                        DailyRowItem(
-                            item = item,
-                            showsChance = showsChance,
-                            formatter = formatter,
-                            palette = palette,
-                            stacked = stacked,
-                        )
-                        if (index < items.lastIndex) {
-                            HorizontalDivider(
-                                thickness = 1.dp,
-                                color = palette.cardBorder,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DailyRowItem(
-    item: DailyForecastItem,
-    showsChance: Boolean,
-    formatter: WeatherFormatter,
-    palette: AtmospherePalette,
-    stacked: Boolean,
-) {
-    val dayLabel = if (item.isToday) {
-        stringResource(R.string.home_today)
-    } else {
-        formatter.shortDay(item.dateIso)
-    }
-    val minLabel = formatter.temperature(item.minTempC)
-    val maxLabel = formatter.temperature(item.maxTempC)
-    val chance = item.precipitationProbabilityMaxPercent.takeIf { it.isWorthShowing() }
-    val spoken = listOfNotNull(
-        stringResource(
-            R.string.daily_item_cd,
-            dayLabel,
-            stringResource(WmoWeatherResources.descriptionRes(item.weatherCode)),
-            minLabel,
-            maxLabel,
-        ),
-        chance?.let { stringResource(R.string.precipitation_chance_cd, it) },
-    ).joinToString()
-
-    if (stacked) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clearAndSetSemantics { contentDescription = spoken }
-                .padding(vertical = 13.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = dayLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.onCardPrimary,
-                    modifier = Modifier.weight(1f),
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    if (chance != null) {
-                        Text(
-                            text = formatter.percent(chance),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = palette.accent,
-                        )
-                    }
-                    WeatherConditionIcon(
-                        weatherCode = item.weatherCode,
-                        isDay = true,
-                        tint = palette.onCardPrimary,
-                        accentTint = palette.accent,
-                        size = 24.dp,
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    text = minLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.onCardSecondary,
-                )
-                TemperatureRangeBar(
-                    dayMin = item.minTempC,
-                    dayMax = item.maxTempC,
-                    weekMin = item.weekMinC,
-                    weekMax = item.weekMaxC,
-                    trackColor = palette.cardBorder,
-                    fillColor = palette.accent,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(6.dp),
-                )
-                Text(
-                    text = maxLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = palette.onCardPrimary,
-                )
-            }
-        }
-    } else {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clearAndSetSemantics { contentDescription = spoken }
-                .padding(vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = dayLabel,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (item.isToday) FontWeight.SemiBold else FontWeight.Normal,
-                color = palette.onCardPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.width(64.dp),
-            )
-            WeatherConditionIcon(
-                weatherCode = item.weatherCode,
-                isDay = true,
-                tint = palette.onCardPrimary,
-                accentTint = palette.accent,
-                size = 22.dp,
-            )
-            if (showsChance) {
-                Text(
-                    text = chance?.let(formatter::percent).orEmpty(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = palette.accent,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.width(36.dp),
-                )
-            }
-            Text(
-                text = minLabel,
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.onCardSecondary,
-                textAlign = TextAlign.End,
-                modifier = Modifier.width(36.dp),
-            )
-            TemperatureRangeBar(
-                dayMin = item.minTempC,
-                dayMax = item.maxTempC,
-                weekMin = item.weekMinC,
-                weekMax = item.weekMaxC,
-                trackColor = palette.cardBorder,
-                fillColor = palette.accent,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(6.dp),
-            )
-            Text(
-                text = maxLabel,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = palette.onCardPrimary,
-                textAlign = TextAlign.End,
-                modifier = Modifier.width(36.dp),
-            )
         }
     }
 }
@@ -1284,66 +686,19 @@ private fun LoadingWeatherState(
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .padding(start = ScreenMargin, end = ScreenMargin, top = 4.dp, bottom = 12.dp)
             .semantics { contentDescription = loadingCd },
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = cityName,
-                style = MaterialTheme.typography.headlineMedium,
-                color = palette.onBackdropPrimary,
-                modifier = Modifier.weight(1f),
-            )
-            TopActionButtons(
-                palette = palette,
-                onOpenPlaces = onOpenPlaces,
-                onOpenSettings = onOpenSettings,
-            )
-        }
-        SkeletonBlock(
-            color = palette.cardSurface,
-            alpha = pulseAlpha,
-            modifier = Modifier
-                .width(160.dp)
-                .height(76.dp),
-        )
-        SkeletonBlock(
-            color = palette.cardSurface,
-            alpha = pulseAlpha,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-        )
-        SkeletonBlock(
-            color = palette.cardSurface,
-            alpha = pulseAlpha,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(124.dp),
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SkeletonBlock(
-                color = palette.cardSurface,
-                alpha = pulseAlpha,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(104.dp),
-            )
-            SkeletonBlock(
-                color = palette.cardSurface,
-                alpha = pulseAlpha,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(104.dp),
-            )
+        CityTopBar(cityName, palette, onOpenPlaces, onOpenSettings)
+        // The same shapes as the loaded screen, so the weather appears where the eye already is.
+        listOf(
+            Modifier.width(210.dp).height(112.dp),
+            Modifier.fillMaxWidth(0.8f).height(28.dp),
+            Modifier.fillMaxWidth().height(150.dp),
+            Modifier.fillMaxWidth().height(124.dp),
+        ).forEach { shape ->
+            SkeletonBlock(color = palette.cardSurface, alpha = pulseAlpha, modifier = shape)
         }
     }
 }
@@ -1375,25 +730,9 @@ private fun ErrorWeatherState(
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(start = ScreenMargin, end = ScreenMargin, top = 4.dp, bottom = 12.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = cityName,
-                style = MaterialTheme.typography.headlineMedium,
-                color = palette.onBackdropPrimary,
-                modifier = Modifier.weight(1f),
-            )
-            TopActionButtons(
-                palette = palette,
-                onOpenPlaces = onOpenPlaces,
-                onOpenSettings = onOpenSettings,
-            )
-        }
+        CityTopBar(cityName, palette, onOpenPlaces, onOpenSettings)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -1436,19 +775,13 @@ private fun EmptyCityState(
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(start = ScreenMargin, end = ScreenMargin, top = 4.dp, bottom = 12.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
         ) {
-            SoftIconButton(onClick = onOpenSettings) {
-                val cd = stringResource(R.string.home_settings_cd)
-                SettingsGearIcon(
-                    tint = palette.onBackdropPrimary,
-                    modifier = Modifier.semantics { contentDescription = cd },
-                )
-            }
+            SettingsButton(palette, onOpenSettings)
         }
 
         Column(
@@ -1461,9 +794,8 @@ private fun EmptyCityState(
             WeatherConditionIcon(
                 weatherCode = 2,
                 isDay = true,
-                tint = palette.onBackdropPrimary,
-                accentTint = palette.accent,
-                size = 56.dp,
+                inks = palette.weather,
+                size = 96.dp,
             )
             Text(
                 text = stringResource(R.string.home_empty_title),
@@ -1509,3 +841,5 @@ private fun EmptyCityState(
         }
     }
 }
+
+private val CityButtonPadding = 8.dp

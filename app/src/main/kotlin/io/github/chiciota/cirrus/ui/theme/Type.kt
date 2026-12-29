@@ -8,108 +8,59 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.github.chiciota.cirrus.R
 
-val CirrusFontFamily = FontFamily(
-    Font(resId = R.font.inter_light, weight = FontWeight.Light),
-    Font(resId = R.font.inter_regular, weight = FontWeight.Normal),
-    Font(resId = R.font.inter_medium, weight = FontWeight.Medium),
-    Font(resId = R.font.inter_semibold, weight = FontWeight.SemiBold),
+/*
+ * One typeface, Roboto Flex, in four cuts of different width: wide and thin for the temperature,
+ * slightly wide for titles, normal for text. Its digits all have the same width, so numbers that
+ * change do not move the text around them.
+ */
+
+/** Digits, minus and degree only. */
+val CirrusDisplayFamily = FontFamily(Font(resId = R.font.flex_display, weight = FontWeight.Light))
+
+private val HeadingFamily = FontFamily(
+    Font(resId = R.font.flex_heading, weight = FontWeight.Medium),
+)
+
+private val TextFamily = FontFamily(
+    Font(resId = R.font.flex_regular, weight = FontWeight.Normal),
+    Font(resId = R.font.flex_medium, weight = FontWeight.Medium),
+)
+
+private fun heading(size: Int, lineHeight: Int, tracking: Double = 0.0) = TextStyle(
+    fontFamily = HeadingFamily,
+    fontWeight = FontWeight.Medium,
+    fontSize = size.sp,
+    lineHeight = lineHeight.sp,
+    letterSpacing = tracking.sp,
+)
+
+private fun text(size: Int, lineHeight: Int, weight: FontWeight, tracking: Double = 0.0) = TextStyle(
+    fontFamily = TextFamily,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = lineHeight.sp,
+    letterSpacing = tracking.sp,
 )
 
 val CirrusTypography = Typography(
     displayLarge = TextStyle(
-        fontFamily = CirrusFontFamily,
+        fontFamily = CirrusDisplayFamily,
         fontWeight = FontWeight.Light,
-        fontSize = 72.sp,
-        lineHeight = 76.sp,
-        letterSpacing = (-2.0).sp,
-        fontFeatureSettings = "tnum",
+        fontSize = 124.sp,
+        // Digits have no descenders; the default line would leave a hole under them.
+        lineHeight = 104.sp,
+        letterSpacing = (-4).sp,
     ),
-    displaySmall = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 36.sp,
-        lineHeight = 44.sp,
-        letterSpacing = (-0.5).sp,
-        fontFeatureSettings = "tnum",
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 26.sp,
-        lineHeight = 32.sp,
-        letterSpacing = (-0.3).sp,
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 24.sp,
-        lineHeight = 30.sp,
-        letterSpacing = (-0.2).sp,
-        fontFeatureSettings = "tnum",
-    ),
-    titleLarge = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-        fontFeatureSettings = "tnum",
-    ),
-    titleMedium = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-        fontFeatureSettings = "tnum",
-    ),
-    titleSmall = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        fontFeatureSettings = "tnum",
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 23.sp,
-        fontFeatureSettings = "tnum",
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        fontFeatureSettings = "tnum",
-    ),
-    bodySmall = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
-        fontFeatureSettings = "tnum",
-    ),
-    labelLarge = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        fontFeatureSettings = "tnum",
-    ),
-    labelMedium = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.2.sp,
-        fontFeatureSettings = "tnum",
-    ),
-    labelSmall = TextStyle(
-        fontFamily = CirrusFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 15.sp,
-        letterSpacing = 0.3.sp,
-        fontFeatureSettings = "tnum",
-    ),
+    displaySmall = heading(34, 40, -0.3),
+    headlineMedium = heading(26, 32, -0.2),
+    headlineSmall = heading(23, 30, -0.1),
+    titleLarge = heading(20, 26),
+    titleMedium = text(16, 22, FontWeight.Medium),
+    titleSmall = heading(15, 20),
+    bodyLarge = text(16, 23, FontWeight.Normal),
+    bodyMedium = text(14, 20, FontWeight.Normal, 0.1),
+    bodySmall = text(13, 18, FontWeight.Normal, 0.1),
+    labelLarge = text(14, 20, FontWeight.Medium, 0.1),
+    labelMedium = text(12, 16, FontWeight.Medium, 0.2),
+    labelSmall = text(11, 15, FontWeight.Medium, 0.2),
 )

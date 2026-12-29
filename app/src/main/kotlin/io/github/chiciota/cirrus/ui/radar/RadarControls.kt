@@ -1,6 +1,5 @@
 package io.github.chiciota.cirrus.ui.radar
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +76,6 @@ internal fun RadarControls(
     Surface(
         shape = RadarPanelShape,
         color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(

@@ -8,9 +8,12 @@ import io.github.chiciota.cirrus.data.location.CurrentLocationResolver
 import io.github.chiciota.cirrus.data.location.LocationLookupResult
 import io.github.chiciota.cirrus.data.repository.PlaceRepository
 import io.github.chiciota.cirrus.data.repository.WeatherRepository
+import io.github.chiciota.cirrus.domain.WeatherAtmosphereClassifier
 import io.github.chiciota.cirrus.domain.model.AppSettings
 import io.github.chiciota.cirrus.domain.model.GeocodingPlace
 import io.github.chiciota.cirrus.domain.model.SavedPlace
+import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
+import java.time.Clock
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -34,6 +37,8 @@ data class SavedPlacePreview(
     val currentTemperatureC: Double?,
     val weatherCode: Int?,
     val isDay: Boolean,
+    /** The sky over the city right now; null before its first forecast. */
+    val atmosphere: WeatherAtmosphere? = null,
 )
 
 data class PlacesUiState(
@@ -54,6 +59,7 @@ class PlacesViewModel @Inject constructor(
     private val weatherRepository: WeatherRepository,
     private val settingsRepository: SettingsRepository,
     private val locationResolver: CurrentLocationResolver,
+    private val clock: Clock,
 ) : ViewModel() {
 
     private data class SearchState(
@@ -91,6 +97,9 @@ class PlacesViewModel @Inject constructor(
                 currentTemperatureC = forecast?.current?.temperatureC,
                 weatherCode = forecast?.current?.weatherCode,
                 isDay = forecast?.current?.isDay ?: true,
+                atmosphere = forecast?.let {
+                    WeatherAtmosphereClassifier.classify(it, clock.millis() / MILLIS_PER_SECOND)
+                },
             )
         }
         PlacesUiState(
@@ -275,6 +284,7 @@ class PlacesViewModel @Inject constructor(
     }
 
     private companion object {
+        const val MILLIS_PER_SECOND = 1_000L
         const val SEARCH_DEBOUNCE_MS = 350L
     }
 }

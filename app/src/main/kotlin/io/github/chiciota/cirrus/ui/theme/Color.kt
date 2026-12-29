@@ -1,72 +1,85 @@
 package io.github.chiciota.cirrus.ui.theme
 
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-// Light palette — airy atmospheric sky & crisp slate ink
-val SkyPrimaryLight = Color(0xFF1B5E8A)
-val SkyOnPrimaryLight = Color(0xFFFFFFFF)
-val SkyPrimaryContainerLight = Color(0xFFD1E8FA)
-val SkyOnPrimaryContainerLight = Color(0xFF001E30)
+/*
+ * Material's own parts, such as dialogs, the clock and the refresh circle. Like every control in
+ * the app they are ink on paper: colour is kept for the weather. Every role is set, because
+ * Material fills in violet for the missing ones.
+ */
 
-val SlateSecondaryLight = Color(0xFF4F616E)
-val SlateOnSecondaryLight = Color(0xFFFFFFFF)
-val SlateSecondaryContainerLight = Color(0xFFD2E5F5)
-val SlateOnSecondaryContainerLight = Color(0xFF0B1E29)
+private val Ink = Color(0xFF14202B)
+private val InkSoft = Color(0xFF35454F)
+private val Paper = Color(0xFFF5F8FA)
 
-val HorizonTertiaryLight = Color(0xFF63597C)
-val HorizonOnTertiaryLight = Color(0xFFFFFFFF)
-val HorizonTertiaryContainerLight = Color(0xFFE9DDFF)
-val HorizonOnTertiaryContainerLight = Color(0xFF1F1635)
+internal val CirrusLightColorScheme = lightColorScheme(
+    primary = Ink,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD3DEE6),
+    onPrimaryContainer = Ink,
+    secondary = InkSoft,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFD9E2E9),
+    onSecondaryContainer = Ink,
+    tertiary = InkSoft,
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFD3DEE6),
+    onTertiaryContainer = Ink,
+    background = Paper,
+    onBackground = Ink,
+    surface = Paper,
+    onSurface = Ink,
+    surfaceVariant = Color(0xFFDFE7EC),
+    onSurfaceVariant = InkSoft,
+    surfaceTint = Ink,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFF0F4F7),
+    surfaceContainer = Color(0xFFEAF0F4),
+    surfaceContainerHigh = Color(0xFFE4EBF0),
+    surfaceContainerHighest = Color(0xFFDDE6EC),
+    outline = Color(0xFF6B7983),
+    outlineVariant = Color(0xFFC2CDD5),
+    error = Color(0xFFBA1A1A),
+    onError = Color.White,
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+)
 
-val SurfaceLight = Color(0xFFF6F9FC)
-val OnSurfaceLight = Color(0xFF151C22)
-val SurfaceVariantLight = Color(0xFFDDE5EE)
-val OnSurfaceVariantLight = Color(0xFF414951)
-val OutlineLight = Color(0xFF717A83)
-val OutlineVariantLight = Color(0xFFC1C9D2)
+private val Night = Color(0xFF16202A)
+private val Light = Color(0xFFF3F6F8)
+private val LightSoft = Color(0xFFC9D3DB)
 
-// Dialogs, the refresh circle and the clock use these. Left out, Material falls back to violet.
-val SurfaceContainerLowestLight = Color(0xFFFFFFFF)
-val SurfaceContainerLowLight = Color(0xFFF0F5FA)
-val SurfaceContainerLight = Color(0xFFEAF1F8)
-val SurfaceContainerHighLight = Color(0xFFE4ECF4)
-val SurfaceContainerHighestLight = Color(0xFFDDE5EE)
-
-val ErrorLight = Color(0xFFBA1A1A)
-val OnErrorLight = Color(0xFFFFFFFF)
-val ErrorContainerLight = Color(0xFFFFDAD6)
-val OnErrorContainerLight = Color(0xFF410002)
-
-// Dark palette — calm night sky & clean readable contrast
-val SkyPrimaryDark = Color(0xFF93CCF8)
-val SkyOnPrimaryDark = Color(0xFF003450)
-val SkyPrimaryContainerDark = Color(0xFF004B72)
-val SkyOnPrimaryContainerDark = Color(0xFFD1E8FA)
-
-val SlateSecondaryDark = Color(0xFFB6C9D8)
-val SlateOnSecondaryDark = Color(0xFF21333E)
-val SlateSecondaryContainerDark = Color(0xFF374956)
-val SlateOnSecondaryContainerDark = Color(0xFFD2E5F5)
-
-val HorizonTertiaryDark = Color(0xFFCDC0E9)
-val HorizonOnTertiaryDark = Color(0xFF342B4B)
-val HorizonTertiaryContainerDark = Color(0xFF4B4263)
-val HorizonOnTertiaryContainerDark = Color(0xFFE9DDFF)
-
-val SurfaceDark = Color(0xFF0E141B)
-val OnSurfaceDark = Color(0xFFE2E8F0)
-val SurfaceVariantDark = Color(0xFF25303B)
-val OnSurfaceVariantDark = Color(0xFFBAC4CE)
-val OutlineDark = Color(0xFF8A949E)
-val OutlineVariantDark = Color(0xFF3E4853)
-
-val SurfaceContainerLowestDark = Color(0xFF090E14)
-val SurfaceContainerLowDark = Color(0xFF121A23)
-val SurfaceContainerDark = Color(0xFF16202B)
-val SurfaceContainerHighDark = Color(0xFF1C2733)
-val SurfaceContainerHighestDark = Color(0xFF25303B)
-
-val ErrorDark = Color(0xFFFFB4AB)
-val OnErrorDark = Color(0xFF690005)
-val ErrorContainerDark = Color(0xFF93000A)
-val OnErrorContainerDark = Color(0xFFFFDAD6)
+internal val CirrusDarkColorScheme = darkColorScheme(
+    primary = Light,
+    onPrimary = Night,
+    primaryContainer = Color(0xFF455462),
+    onPrimaryContainer = Light,
+    secondary = LightSoft,
+    onSecondary = Night,
+    secondaryContainer = Color(0xFF3C4A57),
+    onSecondaryContainer = Light,
+    tertiary = LightSoft,
+    onTertiary = Night,
+    tertiaryContainer = Color(0xFF455462),
+    onTertiaryContainer = Light,
+    background = Night,
+    onBackground = Light,
+    surface = Night,
+    onSurface = Light,
+    surfaceVariant = Color(0xFF34414D),
+    onSurfaceVariant = LightSoft,
+    surfaceTint = Light,
+    surfaceContainerLowest = Color(0xFF10181F),
+    surfaceContainerLow = Color(0xFF1B2630),
+    surfaceContainer = Color(0xFF212D38),
+    surfaceContainerHigh = Color(0xFF283541),
+    surfaceContainerHighest = Color(0xFF34414D),
+    outline = Color(0xFF8E9BA6),
+    outlineVariant = Color(0xFF45525F),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+)

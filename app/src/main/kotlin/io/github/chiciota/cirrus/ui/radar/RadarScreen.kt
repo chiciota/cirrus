@@ -4,13 +4,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,8 +53,8 @@ import io.github.chiciota.cirrus.domain.model.GeoBounds
 import io.github.chiciota.cirrus.domain.model.SavedPlace
 import io.github.chiciota.cirrus.ui.components.BackTopBar
 import io.github.chiciota.cirrus.ui.components.CirrusMotion
+import io.github.chiciota.cirrus.ui.components.InlineAction
 import io.github.chiciota.cirrus.ui.components.RecenterIcon
-import io.github.chiciota.cirrus.ui.components.SoftTextButton
 import io.github.chiciota.cirrus.ui.components.sharedPanel
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
@@ -236,7 +234,8 @@ private fun RadarMapPanel(
                 onClick = mapState::recenter,
                 shape = CircleShape,
                 color = palette.middle,
-                border = BorderStroke(1.dp, palette.cardBorder),
+                // The only control that lies on a map, whose colours it cannot know.
+                shadowElevation = 3.dp,
                 modifier = Modifier.size(48.dp).semantics { contentDescription = label },
             ) {
                 Box(contentAlignment = Alignment.Center) { RecenterIcon(tint = palette.accent) }
@@ -266,9 +265,9 @@ private fun RadarProblem(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         color = palette.middle,
-        border = BorderStroke(1.dp, palette.cardBorder),
+        shadowElevation = 3.dp,
         modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp)) {
@@ -279,17 +278,7 @@ private fun RadarProblem(
                 modifier = Modifier.padding(bottom = if (canRetry) 0.dp else 10.dp),
             )
             if (canRetry) {
-                SoftTextButton(
-                    onClick = onRetry,
-                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.action_retry),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = palette.accent,
-                    )
-                }
+                InlineAction(stringResource(R.string.action_retry), palette.onBackdropPrimary, onRetry)
             }
         }
     }

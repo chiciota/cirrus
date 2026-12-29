@@ -43,7 +43,7 @@ class SummaryFormatterTest {
     )
 
     @Test
-    fun allThirtyScenariosPassInEnglishAndRomanianWithinSixtyChars() {
+    fun allScenariosPassInEnglishAndRomanianWithinSixtyChars() {
         val scenarios = buildScenarioTable()
         assertTrue("Expected at least 25 scenarios, found ${scenarios.size}", scenarios.size >= 25)
 
@@ -101,8 +101,8 @@ class SummaryFormatterTest {
         assertTrue(en.isNotBlank() && en.length <= MAX_SUMMARY_LENGTH)
         assertTrue(ro.isNotBlank() && ro.length <= MAX_SUMMARY_LENGTH)
         // Current Bucharest fixture has weatherCode=45 (fog) at 20:45 -> fog active now.
-        assertTrue("Expected fog in EN summary: $en", en.contains("fog"))
-        assertTrue("Expected ceață in RO summary: $ro", ro.contains("ceață"))
+        assertTrue("Expected fog in EN summary: $en", en.startsWith("Fog now"))
+        assertTrue("Expected ceață in RO summary: $ro", ro.startsWith("Ceață acum"))
     }
 
     @Test
@@ -221,8 +221,8 @@ class SummaryFormatterTest {
                     overrides = mapOf(7 to rain(7), 8 to rain(8), 9 to rain(9), 10 to rain(10)),
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "4°C cooler than yesterday, rain stops at 11:00",
-                expectedRo = "Cu 4°C mai rece ca ieri, ploaia se oprește la 11:00",
+                expectedEn = "Rain stops at 11:00, 4°C cooler than yesterday",
+                expectedRo = "Ploaia se oprește la 11:00, cu 4°C mai rece ca ieri",
             ),
             // 12. Already raining via current hour slot (current == null), stops at 09:00
             Scenario(
@@ -234,8 +234,8 @@ class SummaryFormatterTest {
                     overrides = mapOf(7 to rain(7), 8 to rain(8)),
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "Like yesterday, rain stops at 09:00",
-                expectedRo = "Ca ieri, ploaia se oprește la 09:00",
+                expectedEn = "Rain stops at 09:00, same temperature as yesterday",
+                expectedRo = "Ploaia se oprește la 09:00, temperatură ca ieri",
             ),
             // 13. Continuous rain for entire 18h window
             Scenario(
@@ -248,8 +248,8 @@ class SummaryFormatterTest {
                     overrides = (7..26).associateWith { rain(it) },
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "4°C cooler than yesterday, rain continues",
-                expectedRo = "Cu 4°C mai rece ca ieri, plouă în continuare",
+                expectedEn = "Rain continues, 4°C cooler than yesterday",
+                expectedRo = "Plouă în continuare, cu 4°C mai rece ca ieri",
             ),
             // 14. Exact rain threshold pass (50% and 0.2mm)
             Scenario(
@@ -303,8 +303,8 @@ class SummaryFormatterTest {
                     ),
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "4°C warmer than yesterday, storms after 16:00",
-                expectedRo = "Cu 4°C mai cald ca ieri, furtună după 16:00",
+                expectedEn = "Storms after 16:00, 4°C warmer than yesterday",
+                expectedRo = "Furtună după 16:00, cu 4°C mai cald ca ieri",
             ),
             // 18. Thunderstorm active right now
             Scenario(
@@ -316,8 +316,8 @@ class SummaryFormatterTest {
                     current = current(morning, weatherCode = 96, precipMm = 5.0),
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "Like yesterday, storms now",
-                expectedRo = "Ca ieri, furtună acum",
+                expectedEn = "Storms now, same temperature as yesterday",
+                expectedRo = "Furtună acum, temperatură ca ieri",
             ),
             // 19. Freezing rain (polei) beats snow
             Scenario(
@@ -332,8 +332,8 @@ class SummaryFormatterTest {
                     ),
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "3°C cooler than yesterday, freezing rain after 15:00",
-                expectedRo = "Cu 3°C mai rece ca ieri, polei după 15:00",
+                expectedEn = "Freezing rain after 15:00, 3°C cooler than yesterday",
+                expectedRo = "Polei după 15:00, cu 3°C mai rece ca ieri",
             ),
             // 20. Freezing rain active now
             Scenario(
@@ -345,8 +345,8 @@ class SummaryFormatterTest {
                     current = current(morning, weatherCode = 56, precipMm = 0.5),
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "Like yesterday, freezing rain now",
-                expectedRo = "Ca ieri, polei acum",
+                expectedEn = "Freezing rain now, same temperature as yesterday",
+                expectedRo = "Polei acum, temperatură ca ieri",
             ),
             // 21. Snow beats rain
             Scenario(
@@ -375,8 +375,8 @@ class SummaryFormatterTest {
                     overrides = mapOf(7 to snow(7), 8 to snow(8), 9 to snow(9), 10 to snow(10), 11 to snow(11)),
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "4°C cooler than yesterday, snow stops at 12:00",
-                expectedRo = "Cu 4°C mai rece ca ieri, ninsoarea se oprește la 12:00",
+                expectedEn = "Snow stops at 12:00, 4°C cooler than yesterday",
+                expectedRo = "Ninsoarea se oprește la 12:00, cu 4°C mai rece ca ieri",
             ),
             // 23. Ongoing snow continues all window
             Scenario(
@@ -389,8 +389,8 @@ class SummaryFormatterTest {
                     overrides = (7..26).associateWith { snow(it) },
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "3°C cooler than yesterday, snow continues",
-                expectedRo = "Cu 3°C mai rece ca ieri, ninge în continuare",
+                expectedEn = "Snow continues, 3°C cooler than yesterday",
+                expectedRo = "Ninge în continuare, cu 3°C mai rece ca ieri",
             ),
             // 24. Strong wind (gusts >= 55 km/h) beats fog
             Scenario(
@@ -418,8 +418,8 @@ class SummaryFormatterTest {
                     current = current(morning, weatherCode = 3, precipMm = 0.0).copy(windSpeedKmh = 44.0),
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "4°C warmer than yesterday, strong wind",
-                expectedRo = "Cu 4°C mai cald ca ieri, vânt puternic",
+                expectedEn = "Strong wind, 4°C warmer than yesterday",
+                expectedRo = "Vânt puternic, cu 4°C mai cald ca ieri",
             ),
             // 26. Fog (visibility < 1000 m) beats frost
             Scenario(
@@ -448,8 +448,8 @@ class SummaryFormatterTest {
                     overrides = mapOf(13 to hour(13).copy(uvIndex = 7.0)),
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "3°C cooler than yesterday, frost now",
-                expectedRo = "Cu 3°C mai rece ca ieri, îngheț acum",
+                expectedEn = "Frost now, 3°C cooler than yesterday",
+                expectedRo = "Îngheț acum, cu 3°C mai rece ca ieri",
             ),
             // 28. High UV after 12:00
             Scenario(
@@ -487,8 +487,8 @@ class SummaryFormatterTest {
                     overrides = mapOf(19 to hour(19).copy(weatherCode = 67)),
                 ),
                 nowEpochSeconds = morning,
-                expectedEn = "12°C cooler than yesterday, freezing rain after 19:00",
-                expectedRo = "Cu 12°C mai rece ca ieri, polei după 19:00",
+                expectedEn = "Freezing rain after 19:00, 12°C cooler than yesterday",
+                expectedRo = "Polei după 19:00, cu 12°C mai rece ca ieri",
             ),
             // 31. Fahrenheit unit conversion (4C delta -> 7F delta)
             Scenario(
@@ -516,6 +516,33 @@ class SummaryFormatterTest {
                 nowEpochSeconds = morning,
                 expectedEn = "Like yesterday, no rain",
                 expectedRo = "Ca ieri, fără ploaie",
+            ),
+            // 33. What is dangerous right now comes before the temperature of tomorrow
+            Scenario(
+                name = "33. Evening: freezing rain now, tomorrow warmer",
+                forecast = forecast(
+                    yesterdayMax = 0.0,
+                    todayMax = 0.0,
+                    tomorrowMax = 3.0,
+                    current = current(lateEvening, weatherCode = 66, precipMm = 0.6),
+                ),
+                nowEpochSeconds = lateEvening,
+                expectedEn = "Freezing rain now, 3°C warmer tomorrow",
+                expectedRo = "Polei acum, mâine cu 3°C mai cald",
+            ),
+            // 34. The longest pair that starts with an event
+            Scenario(
+                name = "34. Evening: snow all night, tomorrow the same temperature",
+                forecast = forecast(
+                    yesterdayMax = -2.0,
+                    todayMax = -2.0,
+                    tomorrowMax = -2.0,
+                    current = current(lateEvening, weatherCode = 73, precipMm = 0.8),
+                    overrides = (21..29).associateWith { snow(it) },
+                ),
+                nowEpochSeconds = lateEvening,
+                expectedEn = "Snow stops at 06:00, same temperature tomorrow",
+                expectedRo = "Ninsoarea se oprește la 06:00, mâine aceeași temperatură",
             ),
         )
     }

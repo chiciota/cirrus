@@ -12,6 +12,7 @@ import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
 import io.github.chiciota.cirrus.domain.model.WeatherSummary
 import io.github.chiciota.cirrus.ui.places.LocationErrorKind
 import java.time.ZoneId
+import kotlin.math.roundToInt
 
 sealed interface PlaceWeatherPage {
     val place: SavedPlace
@@ -70,6 +71,8 @@ sealed interface HomeUiState {
         val alerts: PlaceAlerts = PlaceAlerts(),
         val isOffline: Boolean = false,
         val updatedTimeLabel: String,
+        /** County borders around the place, in kilometres from it. Empty outside Romania. */
+        val nearbyBorders: List<FloatArray> = emptyList(),
     ) : HomeUiState
 }
 
@@ -103,6 +106,8 @@ data class DailyForecastItem(
     val precipitationProbabilityMaxPercent: Int?,
     val weekMinC: Double,
     val weekMaxC: Double,
+    /** Marks "now" on today's bar; null for every other day. */
+    val currentTempC: Double? = null,
 )
 
 /**
@@ -112,12 +117,18 @@ data class DailyForecastItem(
 sealed interface WeatherMetricItem {
     val kind: MetricKind
 
+    /** Nothing worth a card right now: a zero that stays a zero. */
+    val isQuiet: Boolean get() = false
+
+    /** Amount, chance and bars all describe the same 24 hours, starting at [firstHourOfDay]. */
     data class Precipitation(
-        val todayTotalMm: Double,
+        val totalMm: Double,
         val maxProbabilityPercent: Int?,
-        val next24HoursMm: List<Double?> = emptyList(),
+        val hourlyMm: List<Double?>,
+        val firstHourOfDay: Int,
     ) : WeatherMetricItem {
         override val kind = MetricKind.PRECIPITATION
+        val isExpected: Boolean get() = totalMm > 0.0
     }
 
     data class Wind(
@@ -130,8 +141,10 @@ sealed interface WeatherMetricItem {
 
     data class Uv(
         val index: Double,
+        val peakNext24Hours: Double? = null,
     ) : WeatherMetricItem {
         override val kind = MetricKind.UV
+        override val isQuiet get() = index.roundToInt() == 0 && (peakNext24Hours ?: 0.0) < NOTABLE_UV_INDEX
     }
 
     data class AirQuality(
@@ -166,17 +179,20 @@ sealed interface WeatherMetricItem {
     data class Pollen(
         val dominant: SeriesId,
         val grainsPerCubicMeter: Double,
+        val isExpectedLater: Boolean = false,
     ) : WeatherMetricItem {
         override val kind = MetricKind.POLLEN
+        override val isQuiet get() = grainsPerCubicMeter.roundToInt() == 0 && !isExpectedLater
     }
 
     data class Sun(
         val day: SunDay,
         val sunriseTime: String?,
         val sunsetTime: String?,
-        val nextEvent: SunEvent?,
-        /** Share of today's daylight already elapsed, or `null` while the sun is down. */
-        val daylightProgress: Float?,
+        /** Height of the sun above the horizon in degrees, evenly spread from midnight to midnight. */
+        val altitudesDegrees: List<Double>,
+        /** Share of the day already elapsed. */
+        val dayProgress: Float,
     ) : WeatherMetricItem {
         override val kind = MetricKind.SUN
     }
@@ -190,7 +206,22 @@ sealed interface WeatherMetricItem {
     }
 }
 
-data class SunEvent(
-    val isSunrise: Boolean,
-    val time: String,
-)
+/** From here on sun protection is recommended. */
+const val NOTABLE_UV_INDEX = 3.0
+
+/**
+ * Rows of the detail cards. A card alone in its row is a wide one: rain when some is coming, and
+ * the sun when that leaves the others in pairs. Quiet values share the last rows.
+ */
+fun arrangeMetrics(metrics: List<WeatherMetricItem>, columns: Int): List<List<WeatherMetricItem>> {
+    val (quiet, shown) = metrics.partition { it.isQuiet }
+    if (columns < 2) return (shown + quiet).map(::listOf)
+
+    val rain = shown.firstOrNull { it is WeatherMetricItem.Precipitation && it.isExpected }
+    val isOdd = (shown.size - (if (rain != null) 1 else 0)) % 2 == 1
+    val sun = if (isOdd) shown.firstOrNull { it is WeatherMetricItem.Sun } else null
+
+    val narrow = shown.filter { it != rain && it != sun }.chunked(columns)
+    return listOfNotNull(rain?.let(::listOf)) + narrow + listOfNotNull(sun?.let(::listOf)) +
+        quiet.chunked(columns)
+}

@@ -1,19 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Partly cloudy", drawn with the same proportions as WeatherIcons. -->
+<!-- "Partly cloudy", drawn with the same proportions as WeatherIcons. Each round part of the cloud is
+     a path of its own: in a single path their overlaps would cancel each other out. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
     android:viewportWidth="100"
     android:viewportHeight="100">
     <path
-        android:pathData="M34,21a13,13 0,1 0,0.01 0M54,34h6M34,14v-6M14,34h-6M48.1,19.9l4.3,-4.3M19.9,19.9l-4.3,-4.3M19.9,48.1l-4.3,4.3"
-        android:strokeWidth="8.5"
-        android:strokeColor="@color/widget_accent"
+        android:pathData="M60.0,36.0L67.5,36.0M53.0,53.0L58.3,58.3M36.0,60.0L36.0,67.5M19.0,53.0L13.7,58.3M12.0,36.0L4.5,36.0M19.0,19.0L13.7,13.7M36.0,12.0L36.0,4.5M53.0,19.0L58.3,13.7"
+        android:strokeWidth="5.2"
+        android:strokeColor="@color/widget_sun_edge"
         android:strokeLineCap="round" />
     <path
-        android:pathData="M26,78H74C88,78 90,54 72,52C68,32 38,32 34,54C16,54 14,78 26,78z"
-        android:strokeWidth="8.5"
-        android:strokeColor="@color/widget_primary"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:fillColor="@color/widget_sun"
+        android:pathData="M20.1,36.0a15.9,15.9 0,1 0,31.8 0a15.9,15.9 0,1 0,-31.8 0z"
+        android:strokeWidth="2.8"
+        android:strokeColor="@color/widget_sun_edge" />
+    <path
+        android:fillColor="@color/widget_cloud_edge"
+        android:pathData="M23.1,64.6a13.9,13.9 0,1 0,27.7 0a13.9,13.9 0,1 0,-27.7 0z"
+        android:strokeWidth="5.6"
+        android:strokeColor="@color/widget_cloud_edge" />
+    <path
+        android:fillColor="@color/widget_cloud_edge"
+        android:pathData="M33.6,54.5a19.7,19.7 0,1 0,39.5 0a19.7,19.7 0,1 0,-39.5 0z"
+        android:strokeWidth="5.6"
+        android:strokeColor="@color/widget_cloud_edge" />
+    <path
+        android:fillColor="@color/widget_cloud_edge"
+        android:pathData="M60.5,64.6a14.3,14.3 0,1 0,28.6 0a14.3,14.3 0,1 0,-28.6 0z"
+        android:strokeWidth="5.6"
+        android:strokeColor="@color/widget_cloud_edge" />
+    <path
+        android:fillColor="@color/widget_cloud_edge"
+        android:pathData="M32.5,58.3H79.6a11.1,11.1 0,0 1,0 22.3H32.5a11.1,11.1 0,0 1,0 -22.3z"
+        android:strokeWidth="5.6"
+        android:strokeColor="@color/widget_cloud_edge" />
+    <path
+        android:fillColor="@color/widget_cloud"
+        android:pathData="M23.1,64.6a13.9,13.9 0,1 0,27.7 0a13.9,13.9 0,1 0,-27.7 0z" />
+    <path
+        android:fillColor="@color/widget_cloud"
+        android:pathData="M33.6,54.5a19.7,19.7 0,1 0,39.5 0a19.7,19.7 0,1 0,-39.5 0z" />
+    <path
+        android:fillColor="@color/widget_cloud"
+        android:pathData="M60.5,64.6a14.3,14.3 0,1 0,28.6 0a14.3,14.3 0,1 0,-28.6 0z" />
+    <path
+        android:fillColor="@color/widget_cloud"
+        android:pathData="M32.5,58.3H79.6a11.1,11.1 0,0 1,0 22.3H32.5a11.1,11.1 0,0 1,0 -22.3z" />
 </vector>

@@ -16,6 +16,7 @@ import io.github.chiciota.cirrus.domain.model.WeatherModel
 import io.github.chiciota.cirrus.ui.places.LocationErrorKind
 import java.time.Clock
 import java.time.ZoneId
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -52,6 +53,8 @@ class HomeViewModel @Inject constructor(
     )
 
     private val overlay = MutableStateFlow(StatusOverlay())
+    /** Kept, so an update of the weather hands the screen the very same lines. */
+    private val nearbyBorders = ConcurrentHashMap<Pair<Double, Double>, List<FloatArray>>()
     private var locationJob: Job? = null
     private var locationCheckedAtMillis = 0L
 
@@ -84,6 +87,9 @@ class HomeViewModel @Inject constructor(
                             countyNames = countyLocator.countyNames,
                             nowEpochMillis = nowEpochMillis,
                         ),
+                        nearbyBorders = nearbyBorders.getOrPut(place.latitude to place.longitude) {
+                            countyLocator.bordersAround(place.latitude, place.longitude, MAP_REACH_KM)
+                        },
                     ),
                     isRefreshing = isRefreshing,
                 )
@@ -327,6 +333,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private companion object {
+        const val MAP_REACH_KM = 220.0
         const val LOCATION_RECHECK_MILLIS = 30L * 60L * 1_000L
     }
 }

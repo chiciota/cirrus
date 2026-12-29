@@ -5,25 +5,34 @@ import android.content.res.Configuration
 import android.os.Build
 import android.util.TypedValue
 import androidx.annotation.DrawableRes
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.glance.color.ColorProvider
 import androidx.glance.unit.ColorProvider
 import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.domain.model.ThemePreference
+import io.github.chiciota.cirrus.domain.model.TimeOfDayBucket
+import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
+import io.github.chiciota.cirrus.domain.model.WeatherVisualGroup
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.WeatherGradients
+import io.github.chiciota.cirrus.widget.WidgetIconRenderer.Layer
 
 /** The app palette, following either the phone theme or the one fixed in the app settings. */
 class WidgetColors private constructor(
     val primary: ColorProvider,
     val secondary: ColorProvider,
-    val accent: ColorProvider,
+    val iconLayers: Map<Layer, ColorProvider>,
     @param:DrawableRes val background: Int,
 ) {
     companion object {
         fun resolve(theme: ThemePreference, context: Context): WidgetColors {
-            val light = WeatherGradients.defaultAtmosphere(darkTheme = false)
+            // One sky for all hours: under light clouds neither a sun nor a moon looks out of place.
+            val light = WeatherGradients.paletteFor(
+                WeatherAtmosphere(WeatherVisualGroup.CLOUDY, TimeOfDayBucket.DAY),
+                darkTheme = false,
+            )
             val dark = WeatherGradients.defaultAtmosphere(darkTheme = true)
             return when {
                 theme == ThemePreference.LIGHT -> fixed(light, R.drawable.widget_background_light)
@@ -39,7 +48,9 @@ class WidgetColors private constructor(
                 else -> WidgetColors(
                     primary = ColorProvider(day = light.onBackdropPrimary, night = dark.onBackdropPrimary),
                     secondary = ColorProvider(day = light.onBackdropSecondary, night = dark.onBackdropSecondary),
-                    accent = ColorProvider(day = light.accent, night = dark.accent),
+                    iconLayers = Layer.entries.associateWith {
+                        ColorProvider(day = light.markOf(it), night = dark.markOf(it))
+                    },
                     background = R.drawable.widget_background,
                 )
             }
@@ -48,9 +59,18 @@ class WidgetColors private constructor(
         private fun fixed(palette: AtmospherePalette, @DrawableRes background: Int) = WidgetColors(
             primary = ColorProvider(palette.onBackdropPrimary),
             secondary = ColorProvider(palette.onBackdropSecondary),
-            accent = ColorProvider(palette.accent),
+            iconLayers = Layer.entries.associateWith { ColorProvider(palette.markOf(it)) },
             background = background,
         )
+
+        private fun AtmospherePalette.markOf(layer: Layer): Color = when (layer) {
+            Layer.LIGHT -> weather.sun
+            Layer.CLOUD -> weather.cloud
+            Layer.FALL -> weather.rain
+            // The dark theme has no edges of its own, but the rays and the fog are part of this layer.
+            Layer.LIGHT_EDGE -> weather.sunEdge.takeIf { it != Color.Transparent } ?: weather.sun
+            Layer.CLOUD_EDGE -> weather.cloudEdge.takeIf { it != Color.Transparent } ?: weather.cloudShade
+        }
 
         private fun isNight(context: Context): Boolean =
             context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==

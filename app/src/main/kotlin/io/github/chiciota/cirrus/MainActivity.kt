@@ -32,7 +32,9 @@ import io.github.chiciota.cirrus.background.LaunchTarget
 import io.github.chiciota.cirrus.data.local.AppLocaleManager
 import io.github.chiciota.cirrus.data.repository.UpdateRepository
 import io.github.chiciota.cirrus.domain.model.ThemePreference
+import io.github.chiciota.cirrus.domain.model.TimeOfDayBucket
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
+import io.github.chiciota.cirrus.domain.model.WeatherVisualGroup
 import io.github.chiciota.cirrus.ui.about.AboutScreen
 import io.github.chiciota.cirrus.ui.about.LicensesScreen
 import io.github.chiciota.cirrus.ui.alerts.AlertsScreen
@@ -55,6 +57,9 @@ import io.github.chiciota.cirrus.ui.theme.CirrusTheme
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
 import io.github.chiciota.cirrus.ui.update.UpdateViewModel
 import java.time.ZoneId
+
+/** Shown until the first weather is known. Its greys are a small step away from every other sky. */
+private val QuietSky = WeatherAtmosphere(WeatherVisualGroup.CLOUDY, TimeOfDayBucket.NIGHT)
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -151,6 +156,7 @@ private fun CirrusApp(
     // After a recreation on an inner screen, home has not reported its visible page yet.
     val fallbackAtmosphere = homeState.pages
         .firstNotNullOfOrNull { (it as? PlaceWeatherPage.Ready)?.content?.atmosphere }
+        ?: QuietSky
 
     CirrusTheme(
         darkTheme = darkTheme,

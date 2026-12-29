@@ -258,25 +258,19 @@ private fun Temperature(celsius: Double?, size: TextUnit, scope: WidgetScope) {
 @Composable
 private fun WeatherIcon(weatherCode: Int?, isDay: Boolean, size: Dp, scope: WidgetScope) {
     val sizePx = (size.value * scope.context.resources.displayMetrics.density).roundToInt()
-    val main = remember(weatherCode, isDay, sizePx) {
-        WidgetIconRenderer.render(weatherCode, isDay, WidgetIconRenderer.Layer.MAIN, sizePx)
+    val layers = remember(weatherCode, isDay, sizePx) {
+        WidgetIconRenderer.render(weatherCode, isDay, sizePx)
     }
-    val accent = remember(weatherCode, isDay, sizePx) {
-        WidgetIconRenderer.render(weatherCode, isDay, WidgetIconRenderer.Layer.ACCENT, sizePx)
-    }
+    val description = scope.string(WmoWeatherResources.descriptionRes(weatherCode))
     Box {
-        Image(
-            provider = ImageProvider(main),
-            contentDescription = scope.string(WmoWeatherResources.descriptionRes(weatherCode)),
-            modifier = GlanceModifier.size(size),
-            colorFilter = ColorFilter.tint(scope.colors.primary),
-        )
-        Image(
-            provider = ImageProvider(accent),
-            contentDescription = null,
-            modifier = GlanceModifier.size(size),
-            colorFilter = ColorFilter.tint(scope.colors.accent),
-        )
+        layers.entries.forEachIndexed { index, (layer, mask) ->
+            Image(
+                provider = ImageProvider(mask),
+                contentDescription = description.takeIf { index == 0 },
+                modifier = GlanceModifier.size(size),
+                colorFilter = ColorFilter.tint(scope.colors.iconLayers.getValue(layer)),
+            )
+        }
     }
 }
 

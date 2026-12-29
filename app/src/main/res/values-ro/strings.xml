@@ -10,9 +10,11 @@
     <string name="unit_ms_value">%1$.1f m/s</string>
     <string name="unit_mph_value">%1$d mph</string>
     <string name="unit_percent_value">%1$d%%</string>
+    <string name="unit_percent_below">&lt;%1$d%%</string>
     <string name="unit_hpa_value">%1$d hPa</string>
     <string name="unit_mmhg_value">%1$d mmHg</string>
     <string name="unit_km_value">%1$.1f km</string>
+    <string name="unit_km_whole">%1$d km</string>
     <string name="unit_m_value">%1$d m</string>
     <string name="unit_mm_value">%1$.1f mm</string>
     <string name="summary_joiner">%1$s, %2$s</string>
@@ -25,6 +27,8 @@
     <string name="summary_warmer_tomorrow">Mâine cu %1$d%2$s mai cald</string>
     <string name="summary_colder_tomorrow">Mâine cu %1$d%2$s mai rece</string>
     <string name="summary_similar_tomorrow">Mâine ca azi</string>
+    <string name="summary_same_yesterday">temperatură ca ieri</string>
+    <string name="summary_same_tomorrow">mâine aceeași temperatură</string>
 
     <!-- One-line summary: weather events -->
     <string name="summary_event_thunderstorm_after">furtună după %1$s</string>
@@ -66,8 +70,8 @@
     <string name="weather_unknown">Vreme</string>
 
     <!-- Home screen layout & sections -->
-    <string name="home_feels_like">Se simte %1$s</string>
     <string name="home_high_short">Max %1$s</string>
+    <string name="home_condition_feels">%1$s, se simte %2$s</string>
     <string name="home_low_short">Min %1$s</string>
     <string name="home_section_hourly">Următoarele 24 de ore</string>
     <string name="home_section_daily">Prognoză pe zile</string>
@@ -91,10 +95,14 @@
     <string name="metric_uv_high">Ridicat</string>
     <string name="metric_uv_very_high">Foarte ridicat</string>
     <string name="metric_uv_extreme">Extrem</string>
+    <string name="metric_uv_peak">Până la %1$d în următoarele 24 de ore</string>
     <string name="metric_pressure">Presiune</string>
     <string name="metric_visibility">Vizibilitate</string>
     <string name="metric_precipitation">Precipitații</string>
-    <string name="metric_precipitation_chance">Șanse %1$d%%</string>
+    <string name="metric_precipitation_chance">Șanse %1$s</string>
+    <string name="metric_none">Fără</string>
+    <string name="metric_next_24h">în următoarele 24 de ore</string>
+    <string name="metric_range_24h">24 h: %1$s</string>
     <string name="metric_sun">Soare</string>
     <string name="metric_air_quality">Calitatea aerului</string>
     <string name="metric_aqi_good">Bună</string>
@@ -127,6 +135,8 @@
     <string name="places_no_results">Niciun oraș găsit.</string>
     <string name="places_saved_section">Orașe salvate</string>
     <string name="places_empty_saved">Nu ai orașe salvate încă.</string>
+    <string name="places_edit">Modifică</string>
+    <string name="places_edit_done">Gata</string>
     <string name="places_move_up_cd">Mută orașul mai sus</string>
     <string name="places_move_down_cd">Mută orașul mai jos</string>
     <string name="places_delete_cd">Șterge orașul</string>
@@ -156,13 +166,13 @@
     <string name="settings_unit_pressure_mmhg">mmHg</string>
     <string name="settings_section_model">Model meteo</string>
     <string name="settings_model_auto">Auto</string>
-    <string name="settings_model_auto_desc">Cea mai bună combinație regională pe 10 zile, cu UV și vizibilitate incluse.</string>
+    <string name="settings_model_auto_desc">Alege cel mai bun model pentru fiecare regiune. 10 zile.</string>
     <string name="settings_model_ecmwf">ECMWF</string>
-    <string name="settings_model_ecmwf_desc">Modelul european global pe 10 zile. UV-ul este completat din Auto.</string>
+    <string name="settings_model_ecmwf_desc">Modelul european pentru toată lumea. 10 zile, cu UV din Auto.</string>
     <string name="settings_model_icon">ICON</string>
-    <string name="settings_model_icon_desc">Model german de rezoluție mare (~7 zile). UV-ul și vizibilitatea vin din Auto.</string>
+    <string name="settings_model_icon_desc">Modelul german, mai detaliat. Circa 7 zile, cu UV și vizibilitate din Auto.</string>
     <string name="settings_section_alerts">Avertizări oficiale</string>
-    <string name="settings_alerts_romania_note">Avertizările oficiale sunt doar pentru România. Sunt emise de serviciul meteorologic național și vin prin MeteoAlarm.</string>
+    <string name="settings_alerts_romania_note">De la meteorologii ANM, doar pentru România.</string>
 
     <!-- Phase 7: official warnings -->
     <string name="alert_code_yellow">Cod galben</string>
@@ -225,11 +235,11 @@
     <string name="metric_pollen">Polen</string>
     <string name="metric_moon">Lună</string>
     <string name="metric_wind_from">Din %1$s</string>
-    <string name="metric_pollen_unit">granule/m³</string>
     <string name="metric_pollen_dominant">%1$s, granule/m³</string>
     <string name="metric_moon_illuminated">%1$d%% luminată</string>
     <string name="sun_sunrise">Răsărit</string>
     <string name="sun_sunset">Apus</string>
+    <string name="sun_daylight">%1$s de lumină</string>
     <string name="sun_polar_day">Zi polară</string>
     <string name="sun_polar_day_note">Soarele nu apune azi</string>
     <string name="sun_polar_night">Noapte polară</string>
@@ -300,7 +310,7 @@
     <string name="home_temperature_chart_cd">%1$s, deschide graficul de temperatură</string>
     <string name="hourly_item_cd">%1$s: %2$s, %3$s</string>
     <string name="daily_item_cd">%1$s: %2$s, între %3$s și %4$s</string>
-    <string name="precipitation_chance_cd">%1$d%% șanse de precipitații</string>
+    <string name="precipitation_chance_cd">Șanse de precipitații %1$s</string>
 
     <string-array name="compass_points">
         <item>N</item>
@@ -366,38 +376,36 @@
     <string name="notify_forecast_from">Prognoză actualizată %1$s</string>
 
     <!-- Widget and notification settings -->
-    <string name="settings_section_place">Locul pentru widget și notificări</string>
-    <string name="settings_place_last_known">Ultima locație cunoscută</string>
-    <string name="settings_place_last_known_desc">Se actualizează când deschizi aplicația. Cirrus nu îți verifică niciodată locația în fundal.</string>
-    <string name="settings_place_now">Acum: %1$s</string>
+    <string name="settings_section_place">Orașul pentru widget și notificări</string>
+    <string name="settings_place_last_known">Locația mea</string>
+    <string name="settings_place_last_known_desc">Acum %1$s. Se actualizează când deschizi Cirrus, niciodată în fundal.</string>
     <string name="settings_place_empty">Adaugă întâi un oraș.</string>
     <string name="settings_add_widget">Adaugă un widget</string>
     <string name="settings_section_notifications">Notificări</string>
     <string name="settings_morning">Rezumatul de dimineață</string>
-    <string name="settings_morning_desc">Temperaturile și rezumatul pe o linie. Poate întârzia câteva minute.</string>
+    <string name="settings_morning_desc">Ziua pe scurt, într-un rând, în jurul orei alese.</string>
     <string name="settings_morning_time">Ora</string>
     <string name="settings_time_confirm">Setează</string>
     <string name="settings_time_cancel">Renunță</string>
     <string name="settings_rain">Ploaie și ninsoare</string>
     <string name="settings_rain_desc">Când ploaia sau ninsoarea e probabilă în următoarele 12 ore.</string>
-    <string name="settings_rain_limit">Începând de la</string>
-    <string name="settings_rain_limit_value">%1$s/h</string>
+    <string name="settings_rain_limit">Cel puțin (mm/h)</string>
     <string name="settings_frost">Îngheț</string>
     <string name="settings_frost_desc">Când temperatura scade atât în următoarele 12 ore.</string>
     <string name="settings_frost_limit">Cel mult</string>
     <string name="settings_wind">Vânt puternic</string>
     <string name="settings_wind_desc">Când rafalele ating pragul în următoarele 12 ore.</string>
-    <string name="settings_wind_limit">Rafale începând de la</string>
-    <string name="settings_quiet_note">Fiecare eveniment e anunțat o singură dată. Fără notificări între 22:00 și 07:00, cu excepția codului portocaliu și roșu.</string>
+    <string name="settings_wind_limit">Rafale de la (%1$s)</string>
+    <string name="settings_quiet_note">Afli de fiecare eveniment o singură dată. Nimic între 22:00 și 07:00, în afară de cod portocaliu și roșu.</string>
     <string name="settings_notifications_blocked">Notificările sunt oprite pentru Cirrus pe acest telefon.</string>
     <string name="settings_open_notifications">Permite notificările</string>
     <string name="settings_section_battery">Dacă actualizările întârzie</string>
-    <string name="settings_battery_note">Unele telefoane, mai ales Xiaomi, Oppo și Samsung, opresc aplicațiile în fundal. În setările aplicației, alege baterie fără restricții și permite pornirea automată, dacă apare.</string>
+    <string name="settings_battery_note">Unele telefoane, mai ales Xiaomi, Oppo și Samsung, opresc aplicațiile care nu sunt pe ecran. În setările aplicației, alege baterie fără restricții și permite pornirea automată, dacă apare.</string>
     <string name="settings_open_app_details">Deschide setările aplicației</string>
 
     <!-- Radar -->
     <string name="radar_title">Radar de ploaie</string>
-    <string name="radar_entry_note">Unde a plouat în ultimele 2 ore</string>
+    <string name="radar_entry_note">Vezi unde a plouat în ultimele 2 ore</string>
     <string name="radar_map_cd">Hartă cu radarul de ploaie în jurul locului %1$s</string>
     <string name="radar_recenter_cd">Înapoi la %1$s</string>
     <string name="radar_play_cd">Redă ultimele 2 ore</string>
@@ -428,7 +436,7 @@
     <string name="update_dismiss">Nu acum</string>
     <string name="settings_section_about">Despre</string>
     <string name="settings_update_check">Anunță-mă de versiuni noi</string>
-    <string name="settings_update_check_desc">Întreabă GitHub cel mult o dată pe zi, când deschizi aplicația. Nu descarcă și nu instalează nimic.</string>
+    <string name="settings_update_check_desc">Verifică pe GitHub cel mult o dată pe zi. Nu descarcă nimic singură.</string>
     <string name="settings_update_available">Versiunea %1$s e disponibilă pe GitHub</string>
     <string name="settings_about_desc">Surse de date, confidențialitate și licențe</string>
 
@@ -463,7 +471,7 @@
     <string name="about_source_map">OpenStreetMap</string>
     <string name="about_source_map_text">Harta de sub radar, © contribuitorii OpenStreetMap (ODbL), prin OpenFreeMap și OpenMapTiles.</string>
     <string name="about_source_geoboundaries">geoBoundaries</string>
-    <string name="about_source_geoboundaries_text">Granițele județelor, simplificate, folosite ca să potrivească avertizările cu locul tău. CC BY 4.0.</string>
+    <string name="about_source_geoboundaries_text">Granițele județelor, simplificate. Potrivesc avertizările cu locul tău și desenează harta mică de la radar. CC BY 4.0.</string>
     <string name="about_section_code">Cod și licențe</string>
     <string name="about_code">Codul sursă</string>
     <string name="about_code_text">Pe GitHub, sub licența GNU General Public License 3.0.</string>

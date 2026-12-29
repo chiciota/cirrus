@@ -10,9 +10,11 @@
     <string name="unit_ms_value">%1$.1f m/s</string>
     <string name="unit_mph_value">%1$d mph</string>
     <string name="unit_percent_value">%1$d%%</string>
+    <string name="unit_percent_below">&lt;%1$d%%</string>
     <string name="unit_hpa_value">%1$d hPa</string>
     <string name="unit_mmhg_value">%1$d mmHg</string>
     <string name="unit_km_value">%1$.1f km</string>
+    <string name="unit_km_whole">%1$d km</string>
     <string name="unit_m_value">%1$d m</string>
     <string name="unit_mm_value">%1$.1f mm</string>
     <string name="summary_joiner">%1$s, %2$s</string>
@@ -25,6 +27,8 @@
     <string name="summary_warmer_tomorrow">%1$d%2$s warmer tomorrow</string>
     <string name="summary_colder_tomorrow">%1$d%2$s cooler tomorrow</string>
     <string name="summary_similar_tomorrow">Tomorrow like today</string>
+    <string name="summary_same_yesterday">same temperature as yesterday</string>
+    <string name="summary_same_tomorrow">same temperature tomorrow</string>
 
     <!-- One-line summary: weather events -->
     <string name="summary_event_thunderstorm_after">storms after %1$s</string>
@@ -66,9 +70,9 @@
     <string name="weather_unknown">Weather</string>
 
     <!-- Home screen layout & sections -->
-    <string name="home_feels_like">Feels like %1$s</string>
-    <string name="home_high_short">H %1$s</string>
-    <string name="home_low_short">L %1$s</string>
+    <string name="home_high_short">High %1$s</string>
+    <string name="home_condition_feels">%1$s, feels like %2$s</string>
+    <string name="home_low_short">Low %1$s</string>
     <string name="home_section_hourly">Next 24 hours</string>
     <string name="home_section_daily">Daily forecast</string>
     <string name="home_section_details">Details</string>
@@ -91,10 +95,14 @@
     <string name="metric_uv_high">High</string>
     <string name="metric_uv_very_high">Very high</string>
     <string name="metric_uv_extreme">Extreme</string>
+    <string name="metric_uv_peak">Up to %1$d in the next 24 hours</string>
     <string name="metric_pressure">Pressure</string>
     <string name="metric_visibility">Visibility</string>
     <string name="metric_precipitation">Precipitation</string>
-    <string name="metric_precipitation_chance">Chance %1$d%%</string>
+    <string name="metric_precipitation_chance">%1$s chance</string>
+    <string name="metric_none">None</string>
+    <string name="metric_next_24h">in the next 24 hours</string>
+    <string name="metric_range_24h">24 h: %1$s</string>
     <string name="metric_sun">Sun</string>
     <string name="metric_air_quality">Air quality</string>
     <string name="metric_aqi_good">Good</string>
@@ -127,6 +135,8 @@
     <string name="places_no_results">No cities found.</string>
     <string name="places_saved_section">Saved cities</string>
     <string name="places_empty_saved">No saved cities yet.</string>
+    <string name="places_edit">Edit</string>
+    <string name="places_edit_done">Done</string>
     <string name="places_move_up_cd">Move city up</string>
     <string name="places_move_down_cd">Move city down</string>
     <string name="places_delete_cd">Remove city</string>
@@ -156,13 +166,13 @@
     <string name="settings_unit_pressure_mmhg">mmHg</string>
     <string name="settings_section_model">Weather model</string>
     <string name="settings_model_auto">Auto</string>
-    <string name="settings_model_auto_desc">Best regional blend for 10 days, including UV and visibility.</string>
+    <string name="settings_model_auto_desc">Picks the best model for each region. 10 days.</string>
     <string name="settings_model_ecmwf">ECMWF</string>
-    <string name="settings_model_ecmwf_desc">European global forecast for 10 days. UV is supplemented from Auto.</string>
+    <string name="settings_model_ecmwf_desc">The European model for the whole world. 10 days, with UV from Auto.</string>
     <string name="settings_model_icon">ICON</string>
-    <string name="settings_model_icon_desc">High-resolution German model (~7 days). UV and visibility come from Auto.</string>
+    <string name="settings_model_icon_desc">The detailed German model. About 7 days, with UV and visibility from Auto.</string>
     <string name="settings_section_alerts">Official warnings</string>
-    <string name="settings_alerts_romania_note">Official warnings cover Romania only. They are issued by the national weather service and arrive through MeteoAlarm.</string>
+    <string name="settings_alerts_romania_note">From the national weather service, for Romania only.</string>
 
     <!-- Phase 7: official warnings -->
     <string name="alert_code_yellow">Code yellow</string>
@@ -224,11 +234,11 @@
     <string name="metric_pollen">Pollen</string>
     <string name="metric_moon">Moon</string>
     <string name="metric_wind_from">From %1$s</string>
-    <string name="metric_pollen_unit">grains/m³</string>
     <string name="metric_pollen_dominant">%1$s, grains/m³</string>
     <string name="metric_moon_illuminated">%1$d%% lit</string>
     <string name="sun_sunrise">Sunrise</string>
     <string name="sun_sunset">Sunset</string>
+    <string name="sun_daylight">%1$s of daylight</string>
     <string name="sun_polar_day">Polar day</string>
     <string name="sun_polar_day_note">The sun stays up all day</string>
     <string name="sun_polar_night">Polar night</string>
@@ -299,7 +309,7 @@
     <string name="home_temperature_chart_cd">%1$s, open temperature chart</string>
     <string name="hourly_item_cd">%1$s: %2$s, %3$s</string>
     <string name="daily_item_cd">%1$s: %2$s, from %3$s to %4$s</string>
-    <string name="precipitation_chance_cd">%1$d%% chance of precipitation</string>
+    <string name="precipitation_chance_cd">%1$s chance of precipitation</string>
 
     <string-array name="compass_points">
         <item>N</item>
@@ -365,38 +375,36 @@
     <string name="notify_forecast_from">Forecast updated %1$s</string>
 
     <!-- Widget and notification settings -->
-    <string name="settings_section_place">Place for widget and notifications</string>
-    <string name="settings_place_last_known">Last known location</string>
-    <string name="settings_place_last_known_desc">Updates when you open the app. Cirrus never checks your location in the background.</string>
-    <string name="settings_place_now">Now: %1$s</string>
+    <string name="settings_section_place">City for widget and notifications</string>
+    <string name="settings_place_last_known">My location</string>
+    <string name="settings_place_last_known_desc">Now %1$s. Updates when you open Cirrus, never in the background.</string>
     <string name="settings_place_empty">Add a city first.</string>
     <string name="settings_add_widget">Add a widget</string>
     <string name="settings_section_notifications">Notifications</string>
     <string name="settings_morning">Morning summary</string>
-    <string name="settings_morning_desc">Temperatures and the one-line summary. It can arrive a few minutes late.</string>
+    <string name="settings_morning_desc">The day ahead in one line, around the time you choose.</string>
     <string name="settings_morning_time">Time</string>
     <string name="settings_time_confirm">Set</string>
     <string name="settings_time_cancel">Cancel</string>
     <string name="settings_rain">Rain and snow</string>
     <string name="settings_rain_desc">When rain or snow is likely in the next 12 hours.</string>
-    <string name="settings_rain_limit">Starting at</string>
-    <string name="settings_rain_limit_value">%1$s/h</string>
+    <string name="settings_rain_limit">At least (mm/h)</string>
     <string name="settings_frost">Frost</string>
     <string name="settings_frost_desc">When the temperature drops this low in the next 12 hours.</string>
     <string name="settings_frost_limit">At or below</string>
     <string name="settings_wind">Strong wind</string>
     <string name="settings_wind_desc">When gusts are this strong in the next 12 hours.</string>
-    <string name="settings_wind_limit">Gusts starting at</string>
-    <string name="settings_quiet_note">Each event is announced once. No notifications between 22:00 and 07:00, except code orange and red.</string>
+    <string name="settings_wind_limit">Gusts from (%1$s)</string>
+    <string name="settings_quiet_note">You hear about each event once. Nothing between 22:00 and 07:00, except code orange and red.</string>
     <string name="settings_notifications_blocked">Notifications are turned off for Cirrus on this phone.</string>
     <string name="settings_open_notifications">Allow notifications</string>
     <string name="settings_section_battery">If updates arrive late</string>
-    <string name="settings_battery_note">Some phones, especially Xiaomi, Oppo and Samsung, stop apps in the background. In the app settings, set battery use to unrestricted and allow autostart if you see it.</string>
+    <string name="settings_battery_note">Some phones, especially Xiaomi, Oppo and Samsung, stop apps that are not on the screen. In the app settings, set battery use to unrestricted and allow autostart if you see it.</string>
     <string name="settings_open_app_details">Open app settings</string>
 
     <!-- Radar -->
     <string name="radar_title">Rain radar</string>
-    <string name="radar_entry_note">Where it rained in the last 2 hours</string>
+    <string name="radar_entry_note">See where it rained in the last 2 hours</string>
     <string name="radar_map_cd">Map with rain radar around %1$s</string>
     <string name="radar_recenter_cd">Back to %1$s</string>
     <string name="radar_play_cd">Play the last 2 hours</string>
@@ -427,7 +435,7 @@
     <string name="update_dismiss">Not now</string>
     <string name="settings_section_about">About</string>
     <string name="settings_update_check">Tell me about new versions</string>
-    <string name="settings_update_check_desc">Asks GitHub at most once a day, when you open the app. Nothing is downloaded or installed.</string>
+    <string name="settings_update_check_desc">Checks GitHub at most once a day. Nothing downloads by itself.</string>
     <string name="settings_update_available">Version %1$s is available on GitHub</string>
     <string name="settings_about_desc">Data sources, privacy and licenses</string>
 
@@ -462,7 +470,7 @@
     <string name="about_source_map">OpenStreetMap</string>
     <string name="about_source_map_text">The map under the radar, © OpenStreetMap contributors (ODbL), through OpenFreeMap and OpenMapTiles.</string>
     <string name="about_source_geoboundaries">geoBoundaries</string>
-    <string name="about_source_geoboundaries_text">County borders, simplified, used to match warnings to your place. CC BY 4.0.</string>
+    <string name="about_source_geoboundaries_text">County borders, simplified. They match warnings to your place and draw the small map above the radar. CC BY 4.0.</string>
     <string name="about_section_code">Code and licenses</string>
     <string name="about_code">Source code</string>
     <string name="about_code_text">On GitHub, under the GNU General Public License 3.0.</string>

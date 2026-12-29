@@ -1,8 +1,11 @@
 package io.github.chiciota.cirrus.domain
 
+import kotlin.math.abs
+import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CountyLocatorTest {
@@ -72,5 +75,27 @@ class CountyLocatorTest {
 
         // > 5 km offshore (~12 km east of Mangalia) -> must stay null even with country="RO"
         assertNull(locator.findCounty(43.8172, 28.7500, countryCode = "RO"))
+    }
+
+    @Test
+    fun bordersAroundBucharestAreCloseLinesWithoutJumps() {
+        val lines = locator.bordersAround(44.43, 26.10, reachKm = 120.0)
+
+        assertTrue(lines.isNotEmpty())
+        for (line in lines) {
+            assertEquals(0, line.size % 2)
+            assertTrue(line.all { abs(it) <= 120f })
+            for (i in 2 until line.size step 2) {
+                val step = hypot(line[i] - line[i - 2], line[i + 1] - line[i - 1])
+                assertTrue("Jump of $step km", step in 0.9f..60f)
+            }
+        }
+        // The city has its own border, a few kilometres away in every direction.
+        assertTrue(lines.any { line -> (line.indices step 2).all { hypot(line[it], line[it + 1]) < 20f } })
+    }
+
+    @Test
+    fun aPlaceFarFromRomaniaHasNoBorders() {
+        assertTrue(locator.bordersAround(35.68, 139.69, reachKm = 220.0).isEmpty())
     }
 }

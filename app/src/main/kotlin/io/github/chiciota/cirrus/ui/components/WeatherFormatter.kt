@@ -34,7 +34,7 @@ class WeatherFormatter(
     fun temperature(celsius: Double?): String {
         if (celsius == null) return resources.getString(R.string.value_missing)
         val converted = UnitConversions.convertTemperature(celsius, settings.temperatureUnit)
-        return resources.getString(R.string.temp_degree_value, converted.roundToInt())
+        return withMinusSign(resources.getString(R.string.temp_degree_value, converted.roundToInt()))
     }
 
     fun wind(kmh: Double): String {
@@ -54,7 +54,14 @@ class WeatherFormatter(
         }
     }
 
-    fun visibility(meters: Double): String = if (meters >= METERS_PER_KM) {
+    /** From 10 km on, a tenth of a kilometre would only pretend to be exact. */
+    fun visibility(meters: Double): String = if (meters >= WHOLE_KM_FROM_METERS) {
+        resources.getString(R.string.unit_km_whole, (meters / METERS_PER_KM).roundToInt())
+    } else {
+        exactVisibility(meters)
+    }
+
+    private fun exactVisibility(meters: Double): String = if (meters >= METERS_PER_KM) {
         resources.getString(R.string.unit_km_value, meters / METERS_PER_KM)
     } else {
         resources.getString(R.string.unit_m_value, meters.roundToInt())
@@ -62,7 +69,26 @@ class WeatherFormatter(
 
     fun percent(value: Int): String = resources.getString(R.string.unit_percent_value, value)
 
+    fun chance(percent: Int): String {
+        val rounded = roundedChance(percent)
+        return if (rounded == 0 && percent > 0) {
+            resources.getString(R.string.unit_percent_below, CHANCE_STEP)
+        } else {
+            percent(rounded)
+        }
+    }
+
     fun millimeters(value: Double): String = resources.getString(R.string.unit_mm_value, value)
+
+    /** Lowest and highest value of a run, such as "1008–1017 hPa". */
+    fun range(id: SeriesId, values: List<Double?>): String? {
+        val low = values.filterNotNull().minOrNull() ?: return null
+        val high = values.filterNotNull().max()
+        val highText = if (id == SeriesId.PRESSURE) pressure(high) else visibility(high)
+        val lowText = axis(id, toDisplay(id, low).roundToInt().toDouble(), step = 1.0)
+        val isFlat = lowText == axis(id, toDisplay(id, high).roundToInt().toDouble(), step = 1.0)
+        return if (isFlat) highText else "$lowText–$highText"
+    }
 
     // endregion
 
@@ -91,7 +117,7 @@ class WeatherFormatter(
             SeriesId.DEW_POINT,
             SeriesId.SUN_ALTITUDE,
             SeriesId.MOON_ALTITUDE,
-            -> resources.getString(R.string.unit_degree_exact, display)
+            -> withMinusSign(resources.getString(R.string.unit_degree_exact, display))
 
             SeriesId.PRECIPITATION_AMOUNT -> millimeters(display)
             SeriesId.PRECIPITATION_PROBABILITY,
@@ -118,7 +144,7 @@ class WeatherFormatter(
                 display,
             )
 
-            SeriesId.VISIBILITY -> visibility(value)
+            SeriesId.VISIBILITY -> exactVisibility(value)
             SeriesId.POLLEN_ALDER,
             SeriesId.POLLEN_BIRCH,
             SeriesId.POLLEN_GRASS,
@@ -144,7 +170,7 @@ class WeatherFormatter(
         SeriesId.DEW_POINT,
         SeriesId.SUN_ALTITUDE,
         SeriesId.MOON_ALTITUDE,
-        -> resources.getString(R.string.axis_degree, number(display, step))
+        -> withMinusSign(resources.getString(R.string.axis_degree, number(display, step)))
 
         SeriesId.PRECIPITATION_PROBABILITY,
         SeriesId.HUMIDITY,
@@ -325,12 +351,24 @@ class WeatherFormatter(
     private companion object {
         const val METERS_PER_KM = 1_000.0
         const val MINUTES_PER_HOUR = 60.0
+        const val WHOLE_KM_FROM_METERS = 9_950.0
     }
 }
 
 /** Values that would print as "-0.0" become a plain zero. Everything else stays exact. */
 internal fun withoutNegativeZero(value: Double): Double =
     if (value < 0.0 && value > -HALF_OF_LAST_DIGIT) 0.0 else value
+
+/** For places where the unit is already written next to the numbers. */
+internal fun String.withoutUnit(): String = substringBeforeLast(' ')
+
+/** A chance in steps of five. The models are not better than that, and 35% is easier to read. */
+internal fun roundedChance(percent: Int): Int = (percent / CHANCE_STEP.toDouble()).roundToInt() * CHANCE_STEP
+
+private const val CHANCE_STEP = 5
+
+/** A hyphen is too short next to large digits. */
+private fun withMinusSign(text: String): String = text.replace('-', '−')
 
 private const val HALF_OF_LAST_DIGIT = 0.05
 

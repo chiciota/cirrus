@@ -10,6 +10,7 @@ import java.nio.ByteOrder
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -52,6 +53,15 @@ class WeatherGradientContrastTest {
                             bg = stopColor,
                             context = "$label backdrop accent on $stopName",
                         )
+
+                        for ((mark, color) in weatherMarks(palette.weather)) {
+                            assertContrast(
+                                fg = color,
+                                bg = stopColor,
+                                context = "$label $mark on $stopName",
+                                minimum = MIN_GRAPHIC_CONTRAST_RATIO,
+                            )
+                        }
 
                         val compositedCard = compositeOver(palette.cardSurface, stopColor)
                         assertContrast(
@@ -96,79 +106,114 @@ class WeatherGradientContrastTest {
     }
 
     @Test
-    fun bundledInterFontsSupportAllRomanianDiacriticsAndTabularNumerals() {
-        val requiredChars = "ăâîșțĂÂÎȘȚ°0123456789"
-        val fontFiles = listOf(
-            "inter_light.ttf",
-            "inter_regular.ttf",
-            "inter_medium.ttf",
-            "inter_semibold.ttf",
-        )
-
-        for (name in fontFiles) {
-            val bytes = resolveFontFile("src/main/res/font/$name").readBytes()
-            val supportedCodePoints = readTrueTypeBmpCodePoints(bytes)
-            for (ch in requiredChars) {
-                assertTrue(
-                    "Font $name is missing glyph for '$ch' (U+${ch.code.toString(16)})",
-                    ch.code in supportedCodePoints,
-                )
+    fun aHotterTemperatureNeverLooksLikeAColderOne() {
+        for (inks in listOf(false, true).map { WeatherGradients.defaultAtmosphere(it).weather }) {
+            assertEquals(inks.thermal.first(), ThermalScale.colorAt(-40.0, inks))
+            assertEquals(inks.thermal.last(), ThermalScale.colorAt(45.0, inks))
+            ThermalScale.CELSIUS.forEachIndexed { index, celsius ->
+                assertEquals(inks.thermal[index], ThermalScale.colorAt(celsius, inks))
             }
-            assertTrue(
-                "Font $name is missing OpenType tabular numerals ('tnum') feature",
-                bytes.toString(Charsets.ISO_8859_1).contains("tnum"),
-            )
+            val stops = ThermalScale.stopsBetween(-6.0, 11.0, inks).map { it.first }
+            assertEquals(stops.sorted(), stops)
+            assertEquals(listOf(0f, 1f), listOf(stops.first(), stops.last()))
         }
     }
 
-    private fun readTrueTypeBmpCodePoints(bytes: ByteArray): Set<Int> {
-        val buf = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
+    @Test
+    fun bundledFontsSupportRomanianDiacriticsAndKeepDigitsEquallyWide() {
+        val digits = "0123456789"
+        val text = "ăâîșțĂÂÎȘȚ°−–·,.:%/$digits"
+        val fonts = mapOf(
+            "flex_display.ttf" to "$digits°−",
+            "flex_heading.ttf" to text,
+            "flex_regular.ttf" to text,
+            "flex_medium.ttf" to text,
+        )
+        for ((name, requiredChars) in fonts) {
+            val bytes = resolveFontFile("src/main/res/font/$name").readBytes()
+            val glyphs = readTrueTypeBmpGlyphs(bytes)
+            for (ch in requiredChars) {
+                assertTrue(
+                    "Font $name is missing glyph for '$ch' (U+${ch.code.toString(16)})",
+                    ch.code in glyphs,
+                )
+            }
+            val widths = readTrueTypeAdvanceWidths(bytes)
+                .let { all -> digits.map { all[glyphs.getValue(it.code).coerceAtMost(all.lastIndex)] } }
+            assertEquals("Digits of $name have different widths", 1, widths.distinct().size)
+        }
+    }
+
+    private fun tableOffset(buf: ByteBuffer, name: String): Int {
         val numTables = buf.getShort(4).toInt() and 0xFFFF
-        var cmapOffset = -1
-        for (i in 0 until numTables) {
-            val rec = 12 + i * 16
-            val tag = String(bytes, rec, 4, Charsets.US_ASCII)
-            if (tag == "cmap") {
-                cmapOffset = buf.getInt(rec + 8)
-                break
-            }
+        val record = (0 until numTables).map { 12 + it * 16 }.firstOrNull { record ->
+            String(buf.array(), record, 4, Charsets.US_ASCII) == name
         }
-        require(cmapOffset >= 0) { "TTF file has no cmap table" }
+        return buf.getInt(requireNotNull(record) { "TTF file has no $name table" } + 8)
+    }
 
-        val numSubtables = buf.getShort(cmapOffset + 2).toInt() and 0xFFFF
-        var format4Offset = -1
-        for (i in 0 until numSubtables) {
-            val rec = cmapOffset + 4 + i * 8
-            val platformId = buf.getShort(rec).toInt() and 0xFFFF
-            val encodingId = buf.getShort(rec + 2).toInt() and 0xFFFF
-            val subOffset = cmapOffset + buf.getInt(rec + 4)
-            val format = buf.getShort(subOffset).toInt() and 0xFFFF
-            if (format == 4 && (platformId == 3 && encodingId == 1 || platformId == 0)) {
-                format4Offset = subOffset
-                break
-            }
-        }
-        require(format4Offset >= 0) { "TTF file has no Unicode BMP cmap format 4 subtable" }
+    /** Horizontal advance of every glyph. The last one also holds for all glyphs after it. */
+    private fun readTrueTypeAdvanceWidths(bytes: ByteArray): List<Int> {
+        val buf = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
+        val count = buf.getShort(tableOffset(buf, "hhea") + 34).toInt() and 0xFFFF
+        val metrics = tableOffset(buf, "hmtx")
+        return List(count) { buf.getShort(metrics + it * 4).toInt() and 0xFFFF }
+    }
 
-        val segCount = (buf.getShort(format4Offset + 6).toInt() and 0xFFFF) / 2
-        val endCodesBase = format4Offset + 14
-        val startCodesBase = endCodesBase + segCount * 2 + 2
-        val codePoints = HashSet<Int>(1024)
-        for (s in 0 until segCount) {
-            val start = buf.getShort(startCodesBase + s * 2).toInt() and 0xFFFF
-            val end = buf.getShort(endCodesBase + s * 2).toInt() and 0xFFFF
-            if (start == 0xFFFF && end == 0xFFFF) continue
-            for (cp in start..end) {
-                codePoints.add(cp)
+    /** Unicode code point to glyph index. */
+    private fun readTrueTypeBmpGlyphs(bytes: ByteArray): Map<Int, Int> {
+        val buf = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
+        fun unsigned(offset: Int) = buf.getShort(offset).toInt() and 0xFFFF
+
+        val cmap = tableOffset(buf, "cmap")
+        val table = (0 until unsigned(cmap + 2)).map { cmap + 4 + it * 8 }.firstNotNullOfOrNull { record ->
+            val platform = unsigned(record)
+            val isUnicode = platform == 0 || (platform == 3 && unsigned(record + 2) == 1)
+            (cmap + buf.getInt(record + 4)).takeIf { isUnicode && unsigned(it) == 4 }
+        }
+        requireNotNull(table) { "TTF file has no Unicode BMP cmap format 4 subtable" }
+
+        val segments = unsigned(table + 6) / 2
+        val ends = table + 14
+        val starts = ends + segments * 2 + 2
+        val deltas = starts + segments * 2
+        val rangeOffsets = deltas + segments * 2
+        val glyphs = HashMap<Int, Int>(1024)
+        for (segment in 0 until segments) {
+            val start = unsigned(starts + segment * 2)
+            val delta = unsigned(deltas + segment * 2)
+            val rangeOffset = unsigned(rangeOffsets + segment * 2)
+            for (code in start..unsigned(ends + segment * 2)) {
+                if (code == 0xFFFF) continue
+                val glyph = if (rangeOffset == 0) {
+                    (code + delta) and 0xFFFF
+                } else {
+                    unsigned(rangeOffsets + segment * 2 + rangeOffset + (code - start) * 2)
+                        .let { if (it == 0) 0 else (it + delta) and 0xFFFF }
+                }
+                if (glyph != 0) glyphs[code] = glyph
             }
         }
-        return codePoints
+        return glyphs
     }
 
     private fun chartMarks(palette: AtmospherePalette): List<Pair<String, Color>> = listOf(
         "primary chart mark" to palette.chartPrimary,
         "secondary chart mark" to palette.chartSecondary,
-    )
+    ) + palette.weather.airQuality.mapIndexed { index, color -> "air quality level $index" to color }
+
+    /** The parts of an icon that tell one kind of weather from another, by fill or by edge. */
+    private fun weatherMarks(inks: WeatherInks): List<Pair<String, Color>> = listOf(
+        "sun" to inks.sunEdge.or(inks.sun),
+        "moon" to inks.moonEdge.or(inks.moon),
+        "cloud" to inks.cloudEdge.or(inks.cloud),
+        "rain" to inks.rain,
+        "ice" to inks.ice,
+        "snow" to inks.snow,
+        "bolt" to inks.bolt,
+    ) + inks.thermal.mapIndexed { index, color -> "temperature $index" to color }
+
+    private fun Color.or(fill: Color): Color = if (this == Color.Transparent) fill else this
 
     private fun assertContrast(
         fg: Color,

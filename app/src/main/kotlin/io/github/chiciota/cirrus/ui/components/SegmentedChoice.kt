@@ -42,9 +42,12 @@ private const val TRACK_ALPHA = 0.12f
  * Two or more equal choices with a pill that glides to the selected one. The labels exist twice:
  * the pill carries its own copy, so text changes colour exactly at the pill's edge and stays
  * readable at every moment of the move.
+ *
+ * All segments are equally wide. Give it `width(IntrinsicSize.Max)` to be only as wide as its
+ * longest label needs.
  */
 @Composable
-fun RangeToggle(
+fun SegmentedChoice(
     options: List<String>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
@@ -59,7 +62,7 @@ fun RangeToggle(
         ),
         label = "rangePill",
     )
-    Box(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -124,10 +127,10 @@ private fun ToggleLabel(text: String, color: Color, modifier: Modifier = Modifie
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             color = color,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
         )
     }
 }

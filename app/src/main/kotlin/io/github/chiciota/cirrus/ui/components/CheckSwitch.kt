@@ -51,8 +51,8 @@ fun CheckSwitch(
             checkedThumbColor = palette.onAccent,
             checkedTrackColor = palette.accent,
             uncheckedThumbColor = palette.onCardSecondary,
-            uncheckedTrackColor = Color.Transparent,
-            uncheckedBorderColor = palette.onCardSecondary,
+            uncheckedTrackColor = palette.onCardSecondary.copy(alpha = 0.2f),
+            uncheckedBorderColor = Color.Transparent,
         ),
         modifier = modifier,
     )

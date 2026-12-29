@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -59,20 +58,22 @@ import io.github.chiciota.cirrus.domain.model.TimelineSlot
 import io.github.chiciota.cirrus.ui.components.BackTopBar
 import io.github.chiciota.cirrus.ui.components.CirrusMotion
 import io.github.chiciota.cirrus.ui.components.MoonDisc
-import io.github.chiciota.cirrus.ui.components.RangeToggle
+import io.github.chiciota.cirrus.ui.components.SegmentedChoice
 import io.github.chiciota.cirrus.ui.components.WeatherFormatter
 import io.github.chiciota.cirrus.ui.components.WindDial
+import io.github.chiciota.cirrus.ui.components.airQualityBands
 import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.rememberRevealOnce
 import io.github.chiciota.cirrus.ui.components.rememberWeatherFormatter
 import io.github.chiciota.cirrus.ui.components.sharedPanel
+import io.github.chiciota.cirrus.ui.components.uvBands
 import io.github.chiciota.cirrus.ui.home.HomeUiState
-import io.github.chiciota.cirrus.ui.home.MetricHeader
 import io.github.chiciota.cirrus.ui.home.WeatherMetricItem
 import io.github.chiciota.cirrus.ui.home.metricPanelKey
 import io.github.chiciota.cirrus.ui.home.valueWithQuietUnit
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
+import io.github.chiciota.cirrus.ui.theme.ThermalScale
 import kotlin.math.roundToInt
 
 private val PanelShape = RoundedCornerShape(28.dp)
@@ -116,16 +117,15 @@ fun MetricDetailScreen(
             Surface(
                 shape = PanelShape,
                 color = palette.cardSurface,
-                border = BorderStroke(1.dp, palette.cardBorder),
                 modifier = Modifier
                     .fillMaxWidth()
                     .sharedPanel(metricPanelKey(placeId, kind, startsWithDays), PanelShape),
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    MetricHeader(
-                        kind = kind,
-                        title = formatter.metricTitle(kind),
-                        palette = palette,
+                    Text(
+                        text = formatter.metricTitle(kind),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = palette.onCardPrimary,
                         modifier = Modifier.semantics { heading() },
                     )
                     Spacer(modifier = Modifier.height(16.dp))
@@ -188,7 +188,7 @@ private fun ChartArea(
     palette: AtmospherePalette,
 ) {
     if (hourly != null && daily != null) {
-        RangeToggle(
+        SegmentedChoice(
             options = listOf(
                 stringResource(R.string.chart_range_24h),
                 stringResource(R.string.chart_range_days),
@@ -196,6 +196,7 @@ private fun ChartArea(
             selectedIndex = if (showsDays) 1 else 0,
             onSelect = { onShowDays(it == 1) },
             palette = palette,
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(16.dp))
     }
@@ -263,6 +264,17 @@ private fun TimelineSection(
     val charts = remember(panels, formatter) {
         panels.map { ChartPanelMapper.map(it, formatter::toDisplay) }
     }
+    val inks = palette.weather
+    val valueInk = remember(kind, inks, formatter) {
+        when (kind) {
+            MetricKind.TEMPERATURE -> ValueInk.Gradient(
+                ThermalScale.CELSIUS.map { formatter.toDisplay(SeriesId.TEMPERATURE, it) }.zip(inks.thermal),
+            )
+            MetricKind.AIR_QUALITY -> ValueInk.Levels(airQualityBands(inks))
+            MetricKind.UV -> ValueInk.Levels(uvBands(inks))
+            else -> null
+        }
+    }
     val axisLabels = rememberAxisLabels(charts, formatter, palette)
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -292,6 +304,7 @@ private fun TimelineSection(
                     selectedIndex = index,
                     onSelect = onSelect,
                     reveal = reveal,
+                    valueInk = valueInk,
                     description = stringResource(
                         R.string.chart_cd,
                         panel.series.joinToString { formatter.seriesName(it.id) },
@@ -438,8 +451,7 @@ private fun ReadoutPicture(
         MoonDisc(
             phaseAngleDegrees = phaseAngle,
             isSouthernHemisphere = isSouthernHemisphere,
-            litColor = palette.moonLit,
-            shadowColor = palette.moonShadow,
+            inks = palette.weather,
             size = 64.dp,
         )
     }
@@ -480,7 +492,7 @@ private fun PanelTitle(
     palette: AtmospherePalette,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        HorizontalDivider(color = palette.cardBorder)
+        HorizontalDivider(color = palette.hairline)
         LabelValueRow(
             label = formatter.seriesName(series.id),
             value = formatter.exactOrMissing(series.id, series.values[index], series.lows?.get(index)),
@@ -511,7 +523,7 @@ private fun LabelValueRow(
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             color = palette.onCardPrimary,
             textAlign = TextAlign.End,
         )
@@ -523,12 +535,11 @@ private fun FactsCard(facts: List<Pair<String, String>>, palette: AtmospherePale
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
             facts.forEachIndexed { index, (label, value) ->
-                if (index > 0) HorizontalDivider(color = palette.cardBorder)
+                if (index > 0) HorizontalDivider(color = palette.hairline)
                 LabelValueRow(label, value, palette, Modifier.padding(vertical = 13.dp))
             }
         }

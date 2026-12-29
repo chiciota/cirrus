@@ -1,12 +1,10 @@
 package io.github.chiciota.cirrus.ui.alerts
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -32,7 +30,7 @@ import io.github.chiciota.cirrus.domain.model.PlaceAlert
 import io.github.chiciota.cirrus.domain.model.WeatherAlert
 import io.github.chiciota.cirrus.domain.model.isIn
 import io.github.chiciota.cirrus.ui.components.BackTopBar
-import io.github.chiciota.cirrus.ui.components.SoftTextButton
+import io.github.chiciota.cirrus.ui.components.InlineAction
 import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.sharedPanel
 import io.github.chiciota.cirrus.ui.home.HomeUiState
@@ -118,7 +116,6 @@ private fun AlertCard(
     Surface(
         shape = PanelShape,
         color = palette.cardSurface,
-        border = BorderStroke(1.dp, colors.border),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column {
@@ -128,9 +125,9 @@ private fun AlertCard(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 AlertFacts(alert, countyName, formatter, palette)
-                HorizontalDivider(color = palette.cardBorder)
+                HorizontalDivider(color = palette.hairline)
                 AlertBody(alert, formatter, palette)
-                HorizontalDivider(color = palette.cardBorder)
+                HorizontalDivider(color = palette.hairline)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     val source = alert.senderName
                         ?.let { stringResource(R.string.alert_source_named, it) }
@@ -273,15 +270,11 @@ private fun SourceNote(language: String, palette: AtmospherePalette) {
             color = palette.onBackdropSecondary,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
-        SoftTextButton(
+        InlineAction(
+            text = stringResource(R.string.alerts_open_source),
+            color = palette.onBackdropPrimary,
             onClick = { runCatching { uriHandler.openUri(meteoalarmPage(language)) } },
-            contentPadding = PaddingValues(horizontal = 4.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.alerts_open_source),
-                style = MaterialTheme.typography.labelLarge,
-                color = palette.accent,
-            )
-        }
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
     }
 }

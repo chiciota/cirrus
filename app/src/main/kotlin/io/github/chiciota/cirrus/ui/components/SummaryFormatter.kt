@@ -38,22 +38,37 @@ object SummaryFormatter {
         temperatureUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
         locale: Locale = Locale.ENGLISH,
     ): String {
-        val comparisonText = formatComparison(strings, summary.comparison, temperatureUnit)
         val eventText = formatEvent(strings, summary.event)
+        val isFirst = summary.event.isUrgent
+        val comparisonText = formatComparison(strings, summary.comparison, temperatureUnit, isSecond = isFirst)
+            ?: return eventText.replaceFirstChar { it.titlecase(locale) }
 
-        return if (comparisonText == null) {
-            eventText.replaceFirstChar { ch ->
-                if (ch.isLowerCase()) ch.titlecase(locale) else ch.toString()
-            }
-        } else {
-            strings.getString(R.string.summary_joiner, comparisonText, eventText)
-        }
+        val (first, second) = if (isFirst) eventText to comparisonText else comparisonText to eventText
+        return strings.getString(
+            R.string.summary_joiner,
+            first.replaceFirstChar { it.titlecase(locale) },
+            if (isFirst) second.replaceFirstChar { it.lowercase(locale) } else second,
+        )
     }
+
+    /** Dangerous or already happening, so it has to be read before yesterday's temperature. */
+    private val SummaryEvent.isUrgent: Boolean
+        get() = when (this) {
+            is SummaryEvent.Thunderstorm, is SummaryEvent.FreezingRain -> true
+            is SummaryEvent.Snow -> timing !is PrecipitationTiming.StartsAfter
+            is SummaryEvent.Rain -> timing !is PrecipitationTiming.StartsAfter
+            is SummaryEvent.StrongWind -> hourOfDay == null
+            is SummaryEvent.Fog -> hourOfDay == null
+            is SummaryEvent.Frost -> hourOfDay == null
+            is SummaryEvent.HighUv -> hourOfDay == null
+            SummaryEvent.None -> false
+        }
 
     private fun formatComparison(
         strings: StringResolver,
         comparison: TemperatureComparison,
         unit: TemperatureUnit,
+        isSecond: Boolean,
     ): String? {
         val unitSymbol = when (unit) {
             TemperatureUnit.CELSIUS -> strings.getString(R.string.unit_celsius)
@@ -80,9 +95,12 @@ object SummaryFormatter {
             }
 
             is TemperatureComparison.Similar -> {
+                // "Storms now, like yesterday" would claim that yesterday had storms too.
                 val resId = when (comparison.reference) {
-                    ComparisonReference.TODAY_VS_YESTERDAY -> R.string.summary_similar_yesterday
-                    ComparisonReference.TOMORROW_VS_TODAY -> R.string.summary_similar_tomorrow
+                    ComparisonReference.TODAY_VS_YESTERDAY ->
+                        if (isSecond) R.string.summary_same_yesterday else R.string.summary_similar_yesterday
+                    ComparisonReference.TOMORROW_VS_TODAY ->
+                        if (isSecond) R.string.summary_same_tomorrow else R.string.summary_similar_tomorrow
                 }
                 strings.getString(resId)
             }

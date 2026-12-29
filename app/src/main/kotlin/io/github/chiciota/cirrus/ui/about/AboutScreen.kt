@@ -1,6 +1,5 @@
 package io.github.chiciota.cirrus.ui.about
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -18,10 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -41,6 +37,7 @@ import io.github.chiciota.cirrus.ui.components.ChevronRightIcon
 import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.pressNudge
 import io.github.chiciota.cirrus.ui.components.scrolledPixels
+import io.github.chiciota.cirrus.ui.settings.RowDivider
 import io.github.chiciota.cirrus.ui.settings.SettingsGroup
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
@@ -88,7 +85,7 @@ fun AboutScreen(
             state = listState,
             modifier = Modifier.fillMaxSize().fadingTopEdge { listState.scrolledPixels() },
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp + navigationBar),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
             item(key = "intro") { Intro(palette) }
             item(key = "safety") { SafetyNote(palette) }
@@ -106,7 +103,7 @@ fun AboutScreen(
                         palette = palette,
                         onClick = { open(SOURCE_CODE_PAGE) },
                     )
-                    HorizontalDivider(color = palette.cardBorder)
+                    RowDivider(palette)
                     EntryRow(
                         title = stringResource(R.string.about_licenses),
                         text = stringResource(R.string.about_licenses_text),
@@ -139,34 +136,27 @@ private fun Intro(palette: AtmospherePalette) {
     }
 }
 
+/** Not one more card: the only part of this screen that everybody should read. */
 @Composable
 private fun SafetyNote(palette: AtmospherePalette) {
-    Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.accent),
-        modifier = Modifier.fillMaxWidth(),
+    Row(
+        modifier = Modifier
+            .padding(horizontal = 4.dp)
+            .semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            AlertTriangleIcon(tint = palette.accent)
-            Column(
-                modifier = Modifier.semantics(mergeDescendants = true) {},
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.about_safety),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.onCardPrimary,
-                )
-                Text(
-                    text = stringResource(R.string.about_safety_text),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.onCardSecondary,
-                )
-            }
+        AlertTriangleIcon(tint = palette.onBackdropPrimary, size = 24.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.about_safety),
+                style = MaterialTheme.typography.titleMedium,
+                color = palette.onBackdropPrimary,
+            )
+            Text(
+                text = stringResource(R.string.about_safety_text),
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.onBackdropSecondary,
+            )
         }
     }
 }
@@ -180,7 +170,7 @@ private fun EntryGroup(
 ) {
     SettingsGroup(title = title, palette = palette) {
         entries.forEachIndexed { index, entry ->
-            if (index > 0) HorizontalDivider(color = palette.cardBorder)
+            if (index > 0) RowDivider(palette)
             EntryRow(
                 title = stringResource(entry.title),
                 text = stringResource(entry.text),
@@ -194,7 +184,7 @@ private fun EntryGroup(
 @Composable
 internal fun EntryRow(
     title: String,
-    text: String,
+    text: String?,
     palette: AtmospherePalette,
     onClick: (() -> Unit)?,
 ) {
@@ -213,13 +203,15 @@ internal fun EntryRow(
         modifier = interaction
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = palette.onCardPrimary)
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = palette.onCardSecondary)
+            if (text != null) {
+                Text(text, style = MaterialTheme.typography.bodyMedium, color = palette.onCardSecondary)
+            }
         }
         if (onClick != null) {
             ChevronRightIcon(

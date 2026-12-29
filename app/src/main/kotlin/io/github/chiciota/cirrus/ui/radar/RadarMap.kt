@@ -36,7 +36,9 @@ import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.BackgroundLayer
 import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.RasterLayer
@@ -268,10 +270,22 @@ internal class RadarMapHost(
             .forEach { it.setProperties(PropertyFactory.textField(name)) }
     }
 
-    /** The dark style is meant as a quiet background; names and borders nearly vanish on it. */
+    /**
+     * The dark style is nearly black, a hole in the blue night of the rest of the app, and its names
+     * and borders barely show. Land, water and roads get the colors of the night sky instead.
+     */
     private fun Style.brightenForNight() {
         layers.forEach { layer ->
             when {
+                layer is BackgroundLayer -> layer.setProperties(PropertyFactory.backgroundColor(NIGHT_LAND))
+                layer is FillLayer && layer.sourceLayer == "water" ->
+                    layer.setProperties(PropertyFactory.fillColor(NIGHT_WATER))
+                layer is FillLayer && layer.sourceLayer in QUIET_AREAS ->
+                    layer.setProperties(PropertyFactory.fillColor(NIGHT_LAND))
+                layer is LineLayer && layer.sourceLayer == "waterway" ->
+                    layer.setProperties(PropertyFactory.lineColor(NIGHT_WATER))
+                layer is LineLayer && layer.sourceLayer == "transportation" ->
+                    layer.setProperties(PropertyFactory.lineColor(NIGHT_ROAD))
                 layer is SymbolLayer && layer.sourceLayer in NAMED_LAYERS -> layer.setProperties(
                     PropertyFactory.textColor(NIGHT_NAME),
                     PropertyFactory.textHaloColor(NIGHT_HALO),
@@ -295,9 +309,13 @@ internal class RadarMapHost(
         const val MAX_ZOOM = 10.0
         const val RECENTER_MS = 500
         val NAMED_LAYERS = setOf("place", "water_name")
-        const val NIGHT_NAME = "#C3CED8"
-        const val NIGHT_HALO = "#0C0F12"
-        const val NIGHT_BORDER = "#56616B"
+        val QUIET_AREAS = setOf("landcover", "landuse")
+        const val NIGHT_LAND = "#1C2735"
+        const val NIGHT_WATER = "#0F1722"
+        const val NIGHT_ROAD = "#2A3747"
+        const val NIGHT_NAME = "#C9D3DB"
+        const val NIGHT_HALO = "#141C27"
+        const val NIGHT_BORDER = "#66778A"
     }
 }
 

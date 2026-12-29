@@ -19,8 +19,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.compositeOver
@@ -42,6 +44,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.chiciota.cirrus.domain.model.ChartForm
+import io.github.chiciota.cirrus.ui.components.LevelBand
 import io.github.chiciota.cirrus.ui.components.WeatherFormatter
 import io.github.chiciota.cirrus.ui.components.knownRuns
 import io.github.chiciota.cirrus.ui.components.smoothPaths
@@ -70,6 +73,7 @@ fun TimelineChart(
     selectedDescription: String,
     modifier: Modifier = Modifier,
     height: Dp = 184.dp,
+    valueInk: ValueInk? = null,
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 48)
     val labelStyle = axisLabelStyle(palette)
@@ -144,6 +148,7 @@ fun TimelineChart(
                 } else {
                     emptyList()
                 }
+                val thermalBrush = (valueInk as? ValueInk.Gradient)?.let(geometry::brushOf)
                 val surface = palette.cardSurface.compositeOver(palette.middle)
                 val gridColor = palette.onCardSecondary.copy(alpha = 0.16f)
                 val baselineColor = palette.onCardSecondary.copy(alpha = 0.42f)
@@ -179,8 +184,15 @@ fun TimelineChart(
                             drawLines(linePaths, panel.series, geometry, palette)
                         }
 
-                        ChartForm.BARS -> drawBars(panel.series.first(), geometry, palette, selectedIndex, progress)
-                        ChartForm.RANGE -> drawRanges(panel.series.first(), geometry, palette, selectedIndex, progress)
+                        ChartForm.BARS -> drawBars(panel.series.first(), geometry, progress) { index, value ->
+                            val level = (valueInk as? ValueInk.Levels)?.colorOf(value)
+                            if (index == selectedIndex) palette.accent else level ?: palette.chartPrimary
+                        }
+
+                        ChartForm.RANGE -> drawRanges(panel.series.first(), geometry, progress) { index ->
+                            thermalBrush
+                                ?: SolidColor(if (index == selectedIndex) palette.accent else palette.chartPrimary)
+                        }
                     }
                     if (panel.form == ChartForm.LINE) {
                         drawSelectedDots(panel.series, geometry, palette, surface, selectedIndex, progress)
@@ -197,6 +209,16 @@ fun TimelineChart(
     )
 }
 
+/** Colours of a chart whose values mean something by themselves, in the units of that chart. */
+sealed interface ValueInk {
+    /** Every height of the chart has its own colour; the stops go from low to high values. */
+    data class Gradient(val stops: List<Pair<Double, Color>>) : ValueInk
+
+    data class Levels(val bands: List<LevelBand>) : ValueInk {
+        fun colorOf(value: Double): Color = (bands.firstOrNull { value < it.until } ?: bands.last()).color
+    }
+}
+
 private class Geometry(
     private val panel: ChartPanelUi,
     val plot: Rect,
@@ -208,6 +230,20 @@ private class Geometry(
     fun x(index: Int): Float = plot.left + slotWidth * (index + 0.5f)
 
     fun y(value: Double): Float = plot.bottom - plot.height * panel.scale.fraction(value)
+
+    /** Covers the whole plot, so the same value has the same colour in every bar. */
+    fun brushOf(ink: ValueInk.Gradient): Brush {
+        val pxPerUnit = plot.height / (panel.scale.max - panel.scale.min)
+        val low = ink.stops.first().first
+        val high = ink.stops.last().first
+        return Brush.verticalGradient(
+            colorStops = ink.stops.asReversed()
+                .map { (value, color) -> ((high - value) / (high - low)).toFloat() to color }
+                .toTypedArray(),
+            startY = (plot.top - (high - panel.scale.max) * pxPerUnit).toFloat(),
+            endY = (plot.bottom + (panel.scale.min - low) * pxPerUnit).toFloat(),
+        )
+    }
 
     fun closeToBaseline(line: Path, run: IntRange): Path = Path().apply {
         addPath(line)
@@ -322,9 +358,8 @@ private fun DrawScope.drawSelectedDots(
 private fun DrawScope.drawBars(
     series: ChartSeriesUi,
     geometry: Geometry,
-    palette: AtmospherePalette,
-    selectedIndex: Int,
     progress: Float,
+    colorOf: (index: Int, value: Double) -> Color,
 ) {
     val width = barWidth(geometry)
     val corner = CornerRadius(min(4.dp.toPx(), width / 2f))
@@ -343,16 +378,15 @@ private fun DrawScope.drawBars(
                 ),
             )
         }
-        drawPath(bar, barColor(index == selectedIndex, palette))
+        drawPath(bar, colorOf(index, value))
     }
 }
 
 private fun DrawScope.drawRanges(
     series: ChartSeriesUi,
     geometry: Geometry,
-    palette: AtmospherePalette,
-    selectedIndex: Int,
     progress: Float,
+    brushOf: (index: Int) -> Brush,
 ) {
     val width = min(barWidth(geometry), 12.dp.toPx())
     series.values.forEachIndexed { index, high ->
@@ -363,16 +397,13 @@ private fun DrawScope.drawRanges(
         val length = max(bottom - top, width) * staggered(progress, index, series.values.size)
         val middle = (top + bottom) / 2f
         drawRoundRect(
-            color = barColor(index == selectedIndex, palette),
+            brush = brushOf(index),
             topLeft = Offset(geometry.x(index) - width / 2f, middle - length / 2f),
             size = Size(width, length),
             cornerRadius = CornerRadius(width / 2f),
         )
     }
 }
-
-private fun barColor(isSelected: Boolean, palette: AtmospherePalette): Color =
-    if (isSelected) palette.accent else palette.chartPrimary
 
 private fun DrawScope.barWidth(geometry: Geometry): Float =
     min(geometry.slotWidth - 2.dp.toPx(), 20.dp.toPx()).coerceAtLeast(2f)

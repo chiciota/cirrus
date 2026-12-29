@@ -31,7 +31,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -62,10 +61,12 @@ import io.github.chiciota.cirrus.domain.model.FrostThreshold
 import io.github.chiciota.cirrus.domain.model.RainThreshold
 import io.github.chiciota.cirrus.domain.model.SavedPlace
 import io.github.chiciota.cirrus.domain.model.WindThreshold
+import io.github.chiciota.cirrus.ui.about.EntryRow
 import io.github.chiciota.cirrus.ui.components.CheckSwitch
 import io.github.chiciota.cirrus.ui.components.CirrusMotion
 import io.github.chiciota.cirrus.ui.components.SoftTextButton
 import io.github.chiciota.cirrus.ui.components.WeatherFormatter
+import io.github.chiciota.cirrus.ui.components.withoutUnit
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.widget.SummaryWidgetReceiver
 import java.time.LocalTime
@@ -90,15 +91,14 @@ internal fun BackgroundPlaceSection(
         } else {
             OptionRow(
                 title = stringResource(R.string.settings_place_last_known),
-                description = stringResource(R.string.settings_place_now, fallback.name) + "\n" +
-                    stringResource(R.string.settings_place_last_known_desc),
+                description = stringResource(R.string.settings_place_last_known_desc, fallback.name),
                 selected = places.none { it.id == background.fixedPlaceId },
                 palette = palette,
                 onClick = { onChange { it.copy(fixedPlaceId = null) } },
             )
             // The current location is already the first option.
             places.filterNot { it.isCurrentLocation }.forEach { place ->
-                HorizontalDivider(color = palette.cardBorder)
+                RowDivider(palette)
                 OptionRow(
                     title = place.name,
                     description = null,
@@ -109,8 +109,8 @@ internal fun BackgroundPlaceSection(
             }
         }
         if (remember(context) { canPinWidget(context) }) {
-            HorizontalDivider(color = palette.cardBorder)
-            SettingsAction(stringResource(R.string.settings_add_widget), palette) { pinWidget(context) }
+            RowDivider(palette)
+            EntryRow(stringResource(R.string.settings_add_widget), text = null, palette) { pinWidget(context) }
         }
     }
 }
@@ -159,10 +159,10 @@ internal fun NotificationsSection(
     SettingsGroup(title = stringResource(R.string.settings_section_notifications), palette = palette) {
         if (!areNotificationsAllowed && (background.hasAnyNotification || isPermissionRefused)) {
             SettingsNote(stringResource(R.string.settings_notifications_blocked), palette)
-            SettingsAction(stringResource(R.string.settings_open_notifications), palette) {
+            EntryRow(stringResource(R.string.settings_open_notifications), text = null, palette) {
                 openNotificationSettings(context)
             }
-            HorizontalDivider(color = palette.cardBorder)
+            RowDivider(palette)
         }
 
         SwitchRow(
@@ -177,7 +177,7 @@ internal fun NotificationsSection(
                 onChange { it.copy(morningMinuteOfDay = minute) }
             }
         }
-        HorizontalDivider(color = palette.cardBorder)
+        RowDivider(palette)
 
         SwitchRow(
             title = stringResource(R.string.settings_section_alerts),
@@ -186,7 +186,7 @@ internal fun NotificationsSection(
             palette = palette,
             onSwitch = { onSwitch(NotificationSwitch.OFFICIAL, it) },
         )
-        HorizontalDivider(color = palette.cardBorder)
+        RowDivider(palette)
 
         SwitchRow(
             title = stringResource(R.string.settings_rain),
@@ -198,15 +198,13 @@ internal fun NotificationsSection(
         FoldingRow(isOpen = background.isRainAlertOn) {
             ChoiceSettingBlock(
                 label = stringResource(R.string.settings_rain_limit),
-                options = RainThreshold.entries.map {
-                    it to stringResource(R.string.settings_rain_limit_value, formatter.millimeters(it.mmPerHour))
-                },
+                options = RainThreshold.entries.map { it to formatter.millimeters(it.mmPerHour).withoutUnit() },
                 selected = background.rainThreshold,
                 palette = palette,
                 onSelect = { limit -> onChange { it.copy(rainThreshold = limit) } },
             )
         }
-        HorizontalDivider(color = palette.cardBorder)
+        RowDivider(palette)
 
         SwitchRow(
             title = stringResource(R.string.settings_frost),
@@ -224,7 +222,7 @@ internal fun NotificationsSection(
                 onSelect = { limit -> onChange { it.copy(frostThreshold = limit) } },
             )
         }
-        HorizontalDivider(color = palette.cardBorder)
+        RowDivider(palette)
 
         SwitchRow(
             title = stringResource(R.string.settings_wind),
@@ -235,14 +233,17 @@ internal fun NotificationsSection(
         )
         FoldingRow(isOpen = background.isWindAlertOn) {
             ChoiceSettingBlock(
-                label = stringResource(R.string.settings_wind_limit),
-                options = WindThreshold.entries.map { it to formatter.wind(it.gustsKmh) },
+                label = stringResource(
+                    R.string.settings_wind_limit,
+                    formatter.wind(WindThreshold.entries.first().gustsKmh).substringAfterLast(' '),
+                ),
+                options = WindThreshold.entries.map { it to formatter.wind(it.gustsKmh).withoutUnit() },
                 selected = background.windThreshold,
                 palette = palette,
                 onSelect = { limit -> onChange { it.copy(windThreshold = limit) } },
             )
         }
-        HorizontalDivider(color = palette.cardBorder)
+        RowDivider(palette)
 
         SettingsNote(stringResource(R.string.settings_quiet_note), palette)
     }
@@ -254,7 +255,10 @@ internal fun BatterySection(palette: AtmospherePalette) {
     val context = LocalContext.current
     SettingsGroup(title = stringResource(R.string.settings_section_battery), palette = palette) {
         SettingsNote(stringResource(R.string.settings_battery_note), palette)
-        SettingsAction(stringResource(R.string.settings_open_app_details), palette) { openAppDetails(context) }
+        RowDivider(palette)
+        EntryRow(stringResource(R.string.settings_open_app_details), text = null, palette) {
+            openAppDetails(context)
+        }
     }
 }
 
@@ -285,7 +289,7 @@ internal fun SwitchRow(
                 role = Role.Switch,
                 onValueChange = onSwitch,
             )
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -313,7 +317,7 @@ private fun MorningTimeRow(
             .fillMaxWidth()
             .clickable(role = Role.Button) { isChoosing = true }
             .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -388,21 +392,7 @@ private fun SettingsNote(text: String, palette: AtmospherePalette) {
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = palette.onCardSecondary,
-        modifier = Modifier.padding(16.dp),
-    )
-}
-
-@Composable
-internal fun SettingsAction(text: String, palette: AtmospherePalette, onClick: () -> Unit) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        color = palette.accent,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+        modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
     )
 }
 

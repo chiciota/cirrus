@@ -23,28 +23,6 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-fun PlacesListIcon(
-    tint: Color,
-    modifier: Modifier = Modifier,
-    size: Dp = 22.dp,
-) {
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val strokeWidth = w * 0.095f
-        listOf(0.28f, 0.50f, 0.72f).forEach { y ->
-            drawLine(
-                color = tint,
-                start = Offset(w * 0.16f, h * y),
-                end = Offset(w * 0.84f, h * y),
-                strokeWidth = strokeWidth,
-                cap = StrokeCap.Round,
-            )
-        }
-    }
-}
-
-@Composable
 fun SettingsGearIcon(
     tint: Color,
     modifier: Modifier = Modifier,
@@ -158,6 +136,45 @@ fun ChevronDownIcon(
 }
 
 @Composable
+fun ChevronRightIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 20.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val stroke = Stroke(width = w * 0.10f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val path = Path().apply {
+            moveTo(w * 0.38f, h * 0.24f)
+            lineTo(w * 0.64f, h * 0.50f)
+            lineTo(w * 0.38f, h * 0.76f)
+        }
+        drawPath(path, color = tint, style = stroke)
+    }
+}
+
+@Composable
+fun SearchIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 20.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val side = this.size.minDimension
+        val width = side * 0.10f
+        drawCircle(tint, side * 0.28f, Offset(side * 0.42f, side * 0.42f), style = Stroke(width))
+        drawLine(
+            color = tint,
+            start = Offset(side * 0.63f, side * 0.63f),
+            end = Offset(side * 0.84f, side * 0.84f),
+            strokeWidth = width,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
 fun DeleteIcon(
     tint: Color,
     modifier: Modifier = Modifier,
@@ -173,27 +190,6 @@ fun DeleteIcon(
 }
 
 /** A radar sweep: two rings and the beam. */
-@Composable
-fun RadarIcon(
-    tint: Color,
-    modifier: Modifier = Modifier,
-    size: Dp = 24.dp,
-) {
-    Canvas(modifier = modifier.size(size)) {
-        val side = this.size.minDimension
-        val stroke = Stroke(width = side * 0.085f, cap = StrokeCap.Round)
-        drawCircle(color = tint, radius = side * 0.40f, style = stroke)
-        drawCircle(color = tint, radius = side * 0.19f, style = stroke, alpha = 0.6f)
-        drawLine(
-            color = tint,
-            start = center,
-            end = Offset(center.x + side * 0.27f, center.y - side * 0.27f),
-            strokeWidth = stroke.width,
-            cap = StrokeCap.Round,
-        )
-    }
-}
-
 @Composable
 fun RecenterIcon(
     tint: Color,

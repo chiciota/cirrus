@@ -1,22 +1,24 @@
 package io.github.chiciota.cirrus.ui.settings
 
 import android.app.Activity
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
@@ -32,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -49,7 +52,7 @@ import io.github.chiciota.cirrus.domain.model.WeatherModel
 import io.github.chiciota.cirrus.domain.model.WindSpeedUnit
 import io.github.chiciota.cirrus.ui.about.EntryRow
 import io.github.chiciota.cirrus.ui.components.BackTopBar
-import io.github.chiciota.cirrus.ui.components.ChoiceChip
+import io.github.chiciota.cirrus.ui.components.SegmentedChoice
 import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.scrolledPixels
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
@@ -97,7 +100,7 @@ fun SettingsScreen(
                     top = 4.dp,
                     bottom = 24.dp + navigationBar,
                 ),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
                 // Appearance & Language
                 item(key = "appearance") {
@@ -120,7 +123,7 @@ fun SettingsScreen(
                             },
                         )
 
-                        HorizontalDivider(color = palette.cardBorder)
+                        RowDivider(palette)
 
                         ChoiceSettingBlock(
                             label = stringResource(R.string.settings_theme),
@@ -174,7 +177,7 @@ fun SettingsScreen(
                             onSelect = onSelectTemperatureUnit,
                         )
 
-                        HorizontalDivider(color = palette.cardBorder)
+                        RowDivider(palette)
 
                         ChoiceSettingBlock(
                             label = stringResource(R.string.settings_unit_wind),
@@ -188,7 +191,7 @@ fun SettingsScreen(
                             onSelect = onSelectWindSpeedUnit,
                         )
 
-                        HorizontalDivider(color = palette.cardBorder)
+                        RowDivider(palette)
 
                         ChoiceSettingBlock(
                             label = stringResource(R.string.settings_unit_pressure),
@@ -216,7 +219,7 @@ fun SettingsScreen(
                             palette = palette,
                             onClick = { onSelectWeatherModel(WeatherModel.AUTO) },
                         )
-                        HorizontalDivider(color = palette.cardBorder)
+                        RowDivider(palette)
                         OptionRow(
                             title = stringResource(R.string.settings_model_ecmwf),
                             description = stringResource(R.string.settings_model_ecmwf_desc),
@@ -224,7 +227,7 @@ fun SettingsScreen(
                             palette = palette,
                             onClick = { onSelectWeatherModel(WeatherModel.ECMWF) },
                         )
-                        HorizontalDivider(color = palette.cardBorder)
+                        RowDivider(palette)
                         OptionRow(
                             title = stringResource(R.string.settings_model_icon),
                             description = stringResource(R.string.settings_model_icon_desc),
@@ -248,14 +251,15 @@ fun SettingsScreen(
                             onSwitch = onSetUpdateCheck,
                         )
                         if (newVersion != null) {
-                            HorizontalDivider(color = palette.cardBorder)
-                            SettingsAction(
-                                text = stringResource(R.string.settings_update_available, newVersion),
+                            RowDivider(palette)
+                            EntryRow(
+                                title = stringResource(R.string.settings_update_available, newVersion),
+                                text = null,
                                 palette = palette,
                                 onClick = onOpenReleasePage,
                             )
                         }
-                        HorizontalDivider(color = palette.cardBorder)
+                        RowDivider(palette)
                         EntryRow(
                             title = stringResource(R.string.about_title),
                             text = stringResource(R.string.settings_about_desc),
@@ -275,17 +279,16 @@ internal fun SettingsGroup(
     palette: AtmospherePalette,
     content: @Composable () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = palette.onBackdropSecondary,
-            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+            color = palette.onBackdropPrimary,
+            modifier = Modifier.padding(horizontal = 4.dp).semantics { heading() },
         )
         Surface(
             shape = RoundedCornerShape(22.dp),
             color = palette.cardSurface,
-            border = BorderStroke(1.dp, palette.cardBorder),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -295,6 +298,16 @@ internal fun SettingsGroup(
     }
 }
 
+/** Starts with the text of the rows, so it separates them without cutting the card in pieces. */
+@Composable
+internal fun RowDivider(palette: AtmospherePalette) {
+    HorizontalDivider(modifier = Modifier.padding(horizontal = 18.dp), color = palette.hairline)
+}
+
+/**
+ * A label with its choices next to it, or below it when both do not fit in one line. Very large
+ * text turns the choices into a list, because words would no longer fit into equal segments.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun <T> ChoiceSettingBlock(
@@ -304,33 +317,41 @@ internal fun <T> ChoiceSettingBlock(
     palette: AtmospherePalette,
     onSelect: (T) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
+    val title: @Composable (Modifier) -> Unit = { modifier ->
         Text(
             text = label,
             style = MaterialTheme.typography.titleMedium,
             color = palette.onCardPrimary,
+            modifier = modifier,
         )
-        FlowRow(
-            modifier = Modifier.selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+    }
+    if (LocalDensity.current.fontScale >= LIST_FONT_SCALE) {
+        Column(modifier = Modifier.fillMaxWidth().padding(top = 14.dp).selectableGroup()) {
+            title(Modifier.padding(horizontal = 18.dp))
             options.forEach { (value, text) ->
-                ChoiceChip(
-                    text = text,
-                    isSelected = value == selected,
-                    palette = palette,
-                    onSelect = { onSelect(value) },
-                )
+                OptionRow(text, description = null, value == selected, palette) { onSelect(value) }
             }
+        }
+    } else {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            title(Modifier.padding(top = 6.dp, bottom = 6.dp, end = 16.dp))
+            SegmentedChoice(
+                options = options.map { it.second },
+                selectedIndex = options.indexOfFirst { it.first == selected }.coerceAtLeast(0),
+                onSelect = { onSelect(options[it].first) },
+                palette = palette,
+                modifier = Modifier.width(IntrinsicSize.Max),
+            )
         }
     }
 }
+
+private const val LIST_FONT_SCALE = 1.5f
 
 @Composable
 internal fun OptionRow(
@@ -344,23 +365,22 @@ internal fun OptionRow(
         modifier = Modifier
             .fillMaxWidth()
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         RadioButton(
             selected = selected,
             onClick = null,
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(24.dp),
             colors = RadioButtonDefaults.colors(
                 selectedColor = palette.accent,
                 unselectedColor = palette.onCardSecondary,
             ),
         )
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(top = 10.dp, end = 6.dp),
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(

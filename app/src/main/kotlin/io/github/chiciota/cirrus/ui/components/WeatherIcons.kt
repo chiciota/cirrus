@@ -4,17 +4,21 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.chiciota.cirrus.ui.theme.WeatherInks
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -23,88 +27,213 @@ import kotlin.math.sin
 fun WeatherConditionIcon(
     weatherCode: Int?,
     isDay: Boolean,
-    tint: Color,
-    accentTint: Color,
+    inks: WeatherInks,
     modifier: Modifier = Modifier,
     size: Dp = 28.dp,
 ) {
     Canvas(modifier = modifier.size(size)) {
-        drawWeatherCondition(weatherCode, isDay, tint, accentTint)
+        drawWeatherCondition(weatherCode, isDay, inks)
     }
 }
 
 /** Fills the whole drawing area. Also used to draw the icons of the home screen widget. */
-fun DrawScope.drawWeatherCondition(
-    weatherCode: Int?,
-    isDay: Boolean,
-    tint: Color,
-    accentTint: Color,
-) {
-    val stroke = Stroke(
-        width = size.minDimension * 0.085f,
-        cap = StrokeCap.Round,
-        join = StrokeJoin.Round,
-    )
+fun DrawScope.drawWeatherCondition(weatherCode: Int?, isDay: Boolean, inks: WeatherInks) {
+    val pen = WeatherPen(this, inks)
     when (weatherCode) {
-        0, 1 -> if (isDay) {
-            drawSun(color = accentTint, stroke = stroke, scale = 1f, centerOffset = Offset.Zero)
-        } else {
-            drawCrescentMoon(color = accentTint, stroke = stroke)
-        }
+        0, 1 -> pen.light(isDay, x = 0.5f, y = 0.5f, scale = 1f)
 
         2 -> {
-            if (isDay) {
-                drawSun(
-                    color = accentTint,
-                    stroke = stroke,
-                    scale = 0.62f,
-                    centerOffset = Offset(-size.width * 0.16f, -size.height * 0.16f),
-                )
-            } else {
-                drawCrescentMoon(
-                    color = accentTint,
-                    stroke = stroke,
-                    scale = 0.58f,
-                    centerOffset = Offset(-size.width * 0.16f, -size.height * 0.16f),
-                )
-            }
-            drawCloud(color = tint, stroke = stroke, yShift = size.height * 0.10f)
+            pen.light(isDay, x = 0.36f, y = 0.36f, scale = 0.74f)
+            pen.cloud(x = 0.55f, y = 0.60f, scale = 0.84f)
         }
-
-        3 -> drawCloud(color = tint, stroke = stroke, yShift = 0f)
 
         45, 48 -> {
-            drawCloud(color = tint, stroke = stroke, yShift = -size.height * 0.08f)
-            drawFogLines(color = accentTint, strokeWidth = stroke.width)
+            pen.cloud(x = 0.5f, y = 0.36f, scale = 0.86f)
+            pen.fogBanks()
         }
 
-        51, 53, 55, 61, 63, 65, 80, 81, 82 -> {
-            drawCloud(color = tint, stroke = stroke, yShift = -size.height * 0.10f)
-            drawRainDrops(color = accentTint, strokeWidth = stroke.width)
+        51, 53, 55 -> {
+            pen.cloud()
+            pen.drizzle()
         }
 
+        61, 63 -> {
+            pen.cloud()
+            pen.rain(0.32f, 0.50f, 0.68f)
+        }
+
+        65 -> {
+            pen.cloudBehind()
+            pen.cloud()
+            pen.rain(0.27f, 0.43f, 0.59f, 0.75f)
+        }
+
+        80, 81, 82 -> {
+            pen.light(isDay, x = 0.33f, y = 0.27f, scale = 0.62f)
+            pen.cloud(x = 0.55f, y = 0.44f, scale = 0.80f)
+            if (weatherCode == 82) pen.rain(0.33f, 0.47f, 0.61f, 0.75f) else pen.rain(0.38f, 0.55f, 0.72f)
+        }
+
+        // The one that sends people to hospital: rain and an ice crystal, in the colour of ice.
         56, 57, 66, 67 -> {
-            drawCloud(color = tint, stroke = stroke, yShift = -size.height * 0.10f)
-            drawRainDrops(color = accentTint, strokeWidth = stroke.width, count = 2)
-            drawSnowDot(
-                color = tint,
-                center = Offset(size.width * 0.68f, size.height * 0.80f),
-                radius = size.minDimension * 0.06f,
-            )
+            pen.cloud()
+            pen.rain(0.30f, 0.46f)
+            pen.crystal(x = 0.71f, y = 0.80f, radius = 0.135f, color = inks.ice)
         }
 
-        71, 73, 75, 77, 85, 86 -> {
-            drawCloud(color = tint, stroke = stroke, yShift = -size.height * 0.10f)
-            drawSnowFlakes(color = accentTint, radius = size.minDimension * 0.055f)
+        71, 73, 75, 77 -> {
+            pen.cloud()
+            pen.snow(0.29f, 0.50f, 0.71f)
+        }
+
+        85, 86 -> {
+            pen.light(isDay, x = 0.33f, y = 0.27f, scale = 0.62f)
+            pen.cloud(x = 0.55f, y = 0.44f, scale = 0.80f)
+            pen.snow(0.36f, 0.55f, 0.74f)
         }
 
         95, 96, 99 -> {
-            drawCloud(color = tint, stroke = stroke, yShift = -size.height * 0.12f)
-            drawLightning(color = accentTint, stroke = stroke)
+            pen.cloudBehind()
+            pen.cloud()
+            pen.bolt()
+            if (weatherCode == 95) pen.rain(0.28f, 0.76f) else pen.hail(0.28f, 0.76f)
         }
 
-        else -> drawCloud(color = tint, stroke = stroke, yShift = 0f)
+        else -> {
+            pen.cloudBehind(x = 0.63f, y = 0.42f)
+            pen.cloud(x = 0.46f, y = 0.56f, scale = 0.90f)
+        }
     }
+}
+
+/** Draws in shares of the icon's side. Light first, cloud over it, and whatever falls last. */
+private class WeatherPen(private val scope: DrawScope, private val inks: WeatherInks) {
+    private val side = scope.size.minDimension
+    private val edgeWidth = side * 0.05f
+
+    fun light(isDay: Boolean, x: Float, y: Float, scale: Float) =
+        if (isDay) sun(x, y, scale) else moon(x, y, scale)
+
+    private fun sun(x: Float, y: Float, scale: Float) {
+        val center = Offset(x * side, y * side)
+        val radius = side * 0.215f * scale
+        repeat(SUN_RAYS) { index ->
+            val angle = index * 2 * PI / SUN_RAYS
+            val direction = Offset(cos(angle).toFloat(), sin(angle).toFloat())
+            scope.drawLine(
+                color = if (inks.sunEdge == Color.Transparent) inks.sun else inks.sunEdge,
+                start = center + direction * (side * 0.325f * scale),
+                end = center + direction * (side * 0.425f * scale),
+                strokeWidth = side * 0.07f * scale,
+                cap = StrokeCap.Round,
+            )
+        }
+        scope.drawCircle(inks.sunEdge, radius + edgeWidth / 2f, center)
+        scope.drawCircle(inks.sun, radius - edgeWidth / 2f * inks.sunEdge.alpha, center)
+    }
+
+    private fun moon(x: Float, y: Float, scale: Float) {
+        val center = Offset(x * side, y * side)
+        val radius = side * 0.34f * scale
+        val disc = Path().apply { addOval(Rect(center, radius)) }
+        val bite = Path().apply {
+            addOval(Rect(center + Offset(radius * 0.52f, -radius * 0.34f), radius * 0.86f))
+        }
+        val crescent = Path().apply { op(disc, bite, PathOperation.Difference) }
+        scope.drawPath(crescent, inks.moonEdge, style = Stroke(edgeWidth, join = StrokeJoin.Round))
+        scope.drawPath(crescent, inks.moon)
+    }
+
+    fun cloudBehind(x: Float = 0.66f, y: Float = 0.29f) {
+        val shape = cloudShape(x, y, scale = 0.66f)
+        scope.drawPath(shape, inks.cloudBehind)
+    }
+
+    fun cloud(x: Float = 0.5f, y: Float = 0.40f, scale: Float = 0.92f) {
+        val shape = cloudShape(x, y, scale)
+        // The inner half of these strokes disappears under the fill, which joins the round parts.
+        scope.drawPath(shape, inks.cloudEdge, style = Stroke(edgeWidth * 2f, join = StrokeJoin.Round))
+        val height = side * 0.27f * scale
+        scope.drawPath(
+            path = shape,
+            brush = Brush.verticalGradient(
+                0f to inks.cloud,
+                0.45f to inks.cloud,
+                1f to inks.cloudShade,
+                startY = y * side - height,
+                endY = y * side + height,
+            ),
+        )
+    }
+
+    /** Three round tops on a flat base, centred on [x], [y]. */
+    private fun cloudShape(x: Float, y: Float, scale: Float) = Path().apply {
+        fun at(dx: Float, dy: Float) = Offset((x + dx * scale) * side, (y + dy * scale) * side)
+        addOval(Rect(at(-0.215f, 0.055f), side * 0.165f * scale))
+        addOval(Rect(at(-0.02f, -0.065f), side * 0.235f * scale))
+        addOval(Rect(at(0.235f, 0.055f), side * 0.170f * scale))
+        val base = Rect(at(-0.40f, -0.02f), at(0.425f, 0.245f))
+        addRoundRect(RoundRect(base, CornerRadius(base.height / 2f)))
+    }
+
+    fun rain(vararg xs: Float) = xs.forEachIndexed { index, x ->
+        val top = if (index % 2 == 0) 0.735f else 0.785f
+        streak(x + 0.02f, top, x - 0.035f, top + 0.15f, inks.rain, width = 0.072f)
+    }
+
+    fun drizzle() {
+        listOf(0.32f to 0.755f, 0.50f to 0.835f, 0.68f to 0.755f).forEach { (x, y) ->
+            streak(x + 0.008f, y, x - 0.012f, y + 0.055f, inks.rain, width = 0.072f)
+        }
+    }
+
+    fun snow(vararg xs: Float) = xs.forEachIndexed { index, x ->
+        crystal(x, if (index % 2 == 0) 0.77f else 0.87f, radius = 0.085f, color = inks.snow)
+    }
+
+    fun hail(vararg xs: Float) = xs.forEach { x ->
+        scope.drawCircle(inks.ice, side * 0.055f, Offset(x * side, 0.82f * side))
+    }
+
+    /** A six-pointed crystal: three strokes through one point. */
+    fun crystal(x: Float, y: Float, radius: Float, color: Color) {
+        val center = Offset(x * side, y * side)
+        repeat(3) { index ->
+            val angle = PI / 2 + index * PI / 3
+            val arm = Offset(cos(angle).toFloat(), sin(angle).toFloat()) * (radius * side)
+            scope.drawLine(color, center - arm, center + arm, side * 0.05f, StrokeCap.Round)
+        }
+    }
+
+    fun fogBanks() {
+        val bank = if (inks.cloudEdge == Color.Transparent) inks.cloudShade else inks.cloudEdge
+        streak(0.17f, 0.735f, 0.67f, 0.735f, bank, width = 0.075f)
+        streak(0.80f, 0.735f, 0.83f, 0.735f, bank, width = 0.075f)
+        streak(0.30f, 0.885f, 0.78f, 0.885f, bank, width = 0.075f)
+    }
+
+    fun bolt() {
+        val shape = Path().apply {
+            moveTo(side * 0.57f, side * 0.52f)
+            lineTo(side * 0.39f, side * 0.77f)
+            lineTo(side * 0.505f, side * 0.77f)
+            lineTo(side * 0.44f, side * 0.98f)
+            lineTo(side * 0.645f, side * 0.685f)
+            lineTo(side * 0.525f, side * 0.685f)
+            close()
+        }
+        scope.drawPath(shape, inks.bolt, style = Stroke(side * 0.03f, join = StrokeJoin.Round))
+        scope.drawPath(shape, inks.bolt)
+    }
+
+    private fun streak(x1: Float, y1: Float, x2: Float, y2: Float, color: Color, width: Float) =
+        scope.drawLine(
+            color = color,
+            start = Offset(x1 * side, y1 * side),
+            end = Offset(x2 * side, y2 * side),
+            strokeWidth = side * width,
+            cap = StrokeCap.Round,
+        )
 }
 
 @Composable
@@ -114,16 +243,21 @@ fun OfflineCloudIcon(
     size: Dp = 44.dp,
 ) {
     Canvas(modifier = modifier.size(size)) {
-        val stroke = Stroke(
-            width = this.size.minDimension * 0.07f,
-            cap = StrokeCap.Round,
-            join = StrokeJoin.Round,
-        )
-        drawCloud(color = tint.copy(alpha = 0.85f), stroke = stroke, yShift = 0f)
+        val side = this.size.minDimension
+        val stroke = Stroke(width = side * 0.07f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val cloud = Path().apply {
+            moveTo(side * 0.26f, side * 0.70f)
+            lineTo(side * 0.74f, side * 0.70f)
+            cubicTo(side * 0.88f, side * 0.70f, side * 0.90f, side * 0.46f, side * 0.72f, side * 0.44f)
+            cubicTo(side * 0.68f, side * 0.24f, side * 0.38f, side * 0.24f, side * 0.34f, side * 0.46f)
+            cubicTo(side * 0.16f, side * 0.46f, side * 0.14f, side * 0.70f, side * 0.26f, side * 0.70f)
+            close()
+        }
+        drawPath(cloud, tint.copy(alpha = 0.85f), style = stroke)
         drawLine(
             color = tint,
-            start = Offset(this.size.width * 0.22f, this.size.height * 0.22f),
-            end = Offset(this.size.width * 0.78f, this.size.height * 0.78f),
+            start = Offset(side * 0.22f, side * 0.22f),
+            end = Offset(side * 0.78f, side * 0.78f),
             strokeWidth = stroke.width,
             cap = StrokeCap.Round,
         )
@@ -162,192 +296,4 @@ fun AlertTriangleIcon(
     }
 }
 
-private fun DrawScope.drawSun(
-    color: Color,
-    stroke: Stroke,
-    scale: Float,
-    centerOffset: Offset,
-) {
-    val cx = size.width * 0.5f + centerOffset.x
-    val cy = size.height * 0.5f + centerOffset.y
-    val radius = size.minDimension * 0.21f * scale
-    drawCircle(color = color, radius = radius, center = Offset(cx, cy), style = stroke)
-
-    val rayInner = size.minDimension * 0.32f * scale
-    val rayOuter = size.minDimension * 0.42f * scale
-    for (i in 0 until 8) {
-        val angle = i * (PI / 4.0)
-        val sx = cx + (cos(angle) * rayInner).toFloat()
-        val sy = cy + (sin(angle) * rayInner).toFloat()
-        val ex = cx + (cos(angle) * rayOuter).toFloat()
-        val ey = cy + (sin(angle) * rayOuter).toFloat()
-        drawLine(
-            color = color,
-            start = Offset(sx, sy),
-            end = Offset(ex, ey),
-            strokeWidth = stroke.width,
-            cap = StrokeCap.Round,
-        )
-    }
-}
-
-private fun DrawScope.drawCrescentMoon(
-    color: Color,
-    stroke: Stroke,
-    scale: Float = 1f,
-    centerOffset: Offset = Offset.Zero,
-) {
-    val w = size.width * scale
-    val h = size.height * scale
-    val ox = (size.width - w) * 0.5f + centerOffset.x
-    val oy = (size.height - h) * 0.5f + centerOffset.y
-
-    val path = Path().apply {
-        moveTo(ox + w * 0.62f, oy + h * 0.18f)
-        cubicTo(
-            ox + w * 0.30f, oy + h * 0.20f,
-            ox + w * 0.18f, oy + h * 0.52f,
-            ox + w * 0.38f, oy + h * 0.74f,
-        )
-        cubicTo(
-            ox + w * 0.54f, oy + h * 0.88f,
-            ox + w * 0.78f, oy + h * 0.80f,
-            ox + w * 0.84f, oy + h * 0.62f,
-        )
-        cubicTo(
-            ox + w * 0.60f, oy + h * 0.68f,
-            ox + w * 0.44f, oy + h * 0.46f,
-            ox + w * 0.62f, oy + h * 0.18f,
-        )
-        close()
-    }
-    drawPath(path = path, color = color, style = stroke)
-}
-
-private fun DrawScope.drawCloud(
-    color: Color,
-    stroke: Stroke,
-    yShift: Float,
-) {
-    val w = size.width
-    val h = size.height
-    val baseY = h * 0.68f + yShift
-    val path = Path().apply {
-        moveTo(w * 0.26f, baseY)
-        lineTo(w * 0.74f, baseY)
-        cubicTo(
-            w * 0.88f, baseY,
-            w * 0.90f, baseY - h * 0.24f,
-            w * 0.72f, baseY - h * 0.26f,
-        )
-        cubicTo(
-            w * 0.68f, baseY - h * 0.46f,
-            w * 0.38f, baseY - h * 0.46f,
-            w * 0.34f, baseY - h * 0.24f,
-        )
-        cubicTo(
-            w * 0.16f, baseY - h * 0.24f,
-            w * 0.14f, baseY,
-            w * 0.26f, baseY,
-        )
-        close()
-    }
-    drawPath(path = path, color = color, style = stroke)
-}
-
-private fun DrawScope.drawFogLines(color: Color, strokeWidth: Float) {
-    val w = size.width
-    val h = size.height
-    drawLine(
-        color = color,
-        start = Offset(w * 0.20f, h * 0.76f),
-        end = Offset(w * 0.80f, h * 0.76f),
-        strokeWidth = strokeWidth,
-        cap = StrokeCap.Round,
-    )
-    drawLine(
-        color = color.copy(alpha = 0.75f),
-        start = Offset(w * 0.28f, h * 0.88f),
-        end = Offset(w * 0.72f, h * 0.88f),
-        strokeWidth = strokeWidth,
-        cap = StrokeCap.Round,
-    )
-}
-
-private fun DrawScope.drawRainDrops(color: Color, strokeWidth: Float, count: Int = 3) {
-    val w = size.width
-    val h = size.height
-    val xs = if (count == 2) listOf(0.34f, 0.50f) else listOf(0.32f, 0.50f, 0.68f)
-    xs.forEach { x ->
-        drawLine(
-            color = color,
-            start = Offset(w * x, h * 0.72f),
-            end = Offset(w * (x - 0.06f), h * 0.88f),
-            strokeWidth = strokeWidth,
-            cap = StrokeCap.Round,
-        )
-    }
-}
-
-private fun DrawScope.drawSnowFlakes(color: Color, radius: Float) {
-    val w = size.width
-    val h = size.height
-    drawSnowDot(color, Offset(w * 0.32f, h * 0.78f), radius)
-    drawSnowDot(color, Offset(w * 0.50f, h * 0.86f), radius)
-    drawSnowDot(color, Offset(w * 0.68f, h * 0.78f), radius)
-}
-
-private fun DrawScope.drawSnowDot(color: Color, center: Offset, radius: Float) {
-    drawCircle(color = color, radius = radius, center = center)
-}
-
-private fun DrawScope.drawLightning(color: Color, stroke: Stroke) {
-    val w = size.width
-    val h = size.height
-    val bolt = Path().apply {
-        moveTo(w * 0.54f, h * 0.62f)
-        lineTo(w * 0.42f, h * 0.78f)
-        lineTo(w * 0.53f, h * 0.78f)
-        lineTo(w * 0.45f, h * 0.94f)
-    }
-    drawPath(bolt, color = color, style = stroke)
-}
-
-@Composable
-fun TemperatureRangeBar(
-    dayMin: Double?,
-    dayMax: Double?,
-    weekMin: Double,
-    weekMax: Double,
-    trackColor: Color,
-    fillColor: Color,
-    modifier: Modifier = Modifier,
-) {
-    Canvas(modifier = modifier) {
-        val h = size.height
-        val w = size.width
-        val corner = CornerRadius(h / 2f, h / 2f)
-
-        drawRoundRect(
-            color = trackColor,
-            topLeft = Offset.Zero,
-            size = Size(w, h),
-            cornerRadius = corner,
-        )
-
-        if (dayMin == null || dayMax == null) return@Canvas
-        val span = (weekMax - weekMin).coerceAtLeast(1.0)
-        val startFraction = ((dayMin - weekMin) / span).toFloat().coerceIn(0f, 1f)
-        val endFraction = ((dayMax - weekMin) / span).toFloat().coerceIn(startFraction, 1f)
-        val startX = w * startFraction
-        val fillWidth = (w * (endFraction - startFraction)).coerceAtLeast(h)
-        val clampedStartX = startX.coerceAtMost((w - fillWidth).coerceAtLeast(0f))
-
-        drawRoundRect(
-            color = fillColor,
-            topLeft = Offset(clampedStartX, 0f),
-            size = Size(fillWidth, h),
-            cornerRadius = corner,
-        )
-    }
-}
+private const val SUN_RAYS = 8

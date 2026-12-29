@@ -3,8 +3,9 @@ package io.github.chiciota.cirrus.ui.places
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -41,10 +43,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -55,26 +63,31 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.chiciota.cirrus.R
-import io.github.chiciota.cirrus.domain.UnitConversions
 import io.github.chiciota.cirrus.domain.model.GeocodingPlace
 import io.github.chiciota.cirrus.domain.model.SavedPlace
 import io.github.chiciota.cirrus.ui.components.BackTopBar
 import io.github.chiciota.cirrus.ui.components.ChevronDownIcon
 import io.github.chiciota.cirrus.ui.components.ChevronUpIcon
+import io.github.chiciota.cirrus.ui.components.CirrusMotion
 import io.github.chiciota.cirrus.ui.components.DeleteIcon
 import io.github.chiciota.cirrus.ui.components.LocationButton
 import io.github.chiciota.cirrus.ui.components.LocationPinIcon
+import io.github.chiciota.cirrus.ui.components.SearchIcon
 import io.github.chiciota.cirrus.ui.components.SoftIconButton
+import io.github.chiciota.cirrus.ui.components.SoftTextButton
 import io.github.chiciota.cirrus.ui.components.WeatherConditionIcon
+import io.github.chiciota.cirrus.ui.components.WeatherFormatter
+import io.github.chiciota.cirrus.ui.components.WmoWeatherResources
 import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.glidingItem
 import io.github.chiciota.cirrus.ui.components.pressScale
+import io.github.chiciota.cirrus.ui.components.rememberWeatherFormatter
 import io.github.chiciota.cirrus.ui.components.scrolledPixels
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
+import io.github.chiciota.cirrus.ui.theme.CirrusDisplayFamily
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalIsDarkTheme
 import io.github.chiciota.cirrus.ui.theme.WeatherGradients
-import kotlin.math.roundToInt
 
 @Composable
 fun PlacesScreen(
@@ -109,6 +122,8 @@ fun PlacesScreen(
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val searchLabel = stringResource(R.string.places_search_placeholder)
     val keyboard = LocalSoftwareKeyboardController.current
+    val formatter = rememberWeatherFormatter(uiState.settings)
+    var isEditing by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -142,14 +157,15 @@ fun PlacesScreen(
                                 color = palette.onCardSecondary,
                             )
                         },
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RowShape,
+                        leadingIcon = { SearchIcon(tint = palette.onCardSecondary) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = palette.cardSurface,
                             unfocusedContainerColor = palette.cardSurface,
                             focusedTextColor = palette.onCardPrimary,
                             unfocusedTextColor = palette.onCardPrimary,
                             focusedBorderColor = palette.accent,
-                            unfocusedBorderColor = palette.cardBorder,
+                            unfocusedBorderColor = Color.Transparent,
                             cursorColor = palette.accent,
                         ),
                         trailingIcon = if (uiState.query.isEmpty()) {
@@ -176,7 +192,7 @@ fun PlacesScreen(
                             onClick = {
                                 permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
                             },
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RowShape,
                             modifier = Modifier.fillMaxWidth(),
                         )
 
@@ -242,13 +258,12 @@ fun PlacesScreen(
 
                 // Saved favorites section
                 item(key = "saved_header") {
-                    Text(
-                        text = stringResource(R.string.places_saved_section),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = palette.onBackdropSecondary,
-                        modifier = glidingItem()
-                            .padding(top = 8.dp)
-                            .semantics { heading() },
+                    SavedHeader(
+                        isEditing = isEditing,
+                        canEdit = uiState.savedPlaces.isNotEmpty(),
+                        palette = palette,
+                        onToggleEditing = { isEditing = !isEditing },
+                        modifier = glidingItem(),
                     )
                 }
 
@@ -269,7 +284,8 @@ fun PlacesScreen(
                             preview = preview,
                             canMoveUp = index > 0,
                             canMoveDown = index < uiState.savedPlaces.lastIndex,
-                            temperatureUnit = uiState.settings.temperatureUnit,
+                            isEditing = isEditing,
+                            formatter = formatter,
                             palette = palette,
                             onSelect = { onSelectSavedPlace(preview.place.id) },
                             onMoveUp = { onMoveUp(index) },
@@ -330,7 +346,7 @@ private fun UndoRemoval(
     SnackbarHost(hostState = hostState, modifier = modifier) { data ->
         Snackbar(
             snackbarData = data,
-            shape = RoundedCornerShape(18.dp),
+            shape = RowShape,
             containerColor = inverse.middle,
             contentColor = inverse.onBackdropPrimary,
             actionColor = inverse.accent,
@@ -351,13 +367,12 @@ private fun SearchResultRow(
         .joinToString(", ")
 
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = RowShape,
         color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
         modifier = modifier
             .fillMaxWidth()
             .pressScale(interactionSource)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RowShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
@@ -388,12 +403,46 @@ private fun SearchResultRow(
     }
 }
 
+/** Moving and deleting stay out of the way until they are asked for. */
+@Composable
+private fun SavedHeader(
+    isEditing: Boolean,
+    canEdit: Boolean,
+    palette: AtmospherePalette,
+    onToggleEditing: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = stringResource(R.string.places_saved_section),
+            style = MaterialTheme.typography.titleLarge,
+            color = palette.onBackdropPrimary,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (canEdit) {
+            SoftTextButton(onClick = onToggleEditing, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Text(
+                    text = stringResource(if (isEditing) R.string.places_edit_done else R.string.places_edit),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.accent,
+                )
+            }
+        }
+    }
+}
+
+/** A window with the sky of that city: its colours alone already say what the weather is like. */
 @Composable
 private fun SavedPlaceRow(
     preview: SavedPlacePreview,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
-    temperatureUnit: io.github.chiciota.cirrus.domain.model.TemperatureUnit,
+    isEditing: Boolean,
+    formatter: WeatherFormatter,
     palette: AtmospherePalette,
     onSelect: () -> Unit,
     onMoveUp: () -> Unit,
@@ -402,101 +451,113 @@ private fun SavedPlaceRow(
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
+    val darkTheme = LocalIsDarkTheme.current
+    val sky = remember(preview.atmosphere, darkTheme, palette) {
+        preview.atmosphere?.let { WeatherGradients.paletteFor(it, darkTheme) } ?: palette
+    }
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .pressScale(interactionSource)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RowShape)
+            .background(Brush.linearGradient(listOf(sky.top, sky.middle, sky.bottom)))
+            // The veil keeps the window apart from the same weather behind it.
+            .background(sky.cardSurface)
             .clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
                 onClick = onSelect,
-            ),
+            )
+            .heightIn(min = 88.dp)
+            .padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (preview.place.isCurrentLocation) {
-                        LocationPinIcon(tint = palette.accent, size = 16.dp)
-                    }
-                    Text(
-                        text = preview.place.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.onCardPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
                 if (preview.place.isCurrentLocation) {
-                    Text(
-                        text = stringResource(R.string.places_current_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.accent,
+                    val badge = stringResource(R.string.places_current_badge)
+                    LocationPinIcon(
+                        tint = sky.onCardPrimary,
+                        modifier = Modifier.semantics { contentDescription = badge },
                     )
                 }
-            }
-
-            preview.currentTemperatureC?.let { tempC ->
-                val converted = UnitConversions.convertTemperature(tempC, temperatureUnit).roundToInt()
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    WeatherConditionIcon(
-                        weatherCode = preview.weatherCode,
-                        isDay = preview.isDay,
-                        tint = palette.onCardPrimary,
-                        accentTint = palette.accent,
-                        size = 20.dp,
-                    )
-                    Text(
-                        text = stringResource(R.string.temp_degree_value, converted),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.onCardPrimary,
-                    )
-                }
-            }
-
-            if (canMoveUp) {
-                SoftIconButton(onClick = onMoveUp) {
-                    val cd = stringResource(R.string.places_move_up_cd)
-                    ChevronUpIcon(
-                        tint = palette.onCardSecondary,
-                        modifier = Modifier.semantics { contentDescription = cd },
-                    )
-                }
-            }
-            if (canMoveDown) {
-                SoftIconButton(onClick = onMoveDown) {
-                    val cd = stringResource(R.string.places_move_down_cd)
-                    ChevronDownIcon(
-                        tint = palette.onCardSecondary,
-                        modifier = Modifier.semantics { contentDescription = cd },
-                    )
-                }
-            }
-            SoftIconButton(onClick = onDelete) {
-                val cd = stringResource(R.string.places_delete_cd)
-                DeleteIcon(
-                    tint = palette.onCardSecondary,
-                    modifier = Modifier.semantics { contentDescription = cd },
+                Text(
+                    text = preview.place.name,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = sky.onCardPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+            }
+            if (preview.weatherCode != null) {
+                Text(
+                    text = stringResource(WmoWeatherResources.descriptionRes(preview.weatherCode)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = sky.onCardSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        AnimatedContent(
+            targetState = isEditing,
+            transitionSpec = CirrusMotion.contentSwap(),
+            contentAlignment = Alignment.CenterEnd,
+            label = "placeActions",
+        ) { showsActions ->
+            if (showsActions) {
+                PlaceActions(canMoveUp, canMoveDown, sky, onMoveUp, onMoveDown, onDelete)
+            } else if (preview.currentTemperatureC != null) {
+                Row(
+                    modifier = Modifier.padding(end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    WeatherConditionIcon(preview.weatherCode, preview.isDay, sky.weather, size = 36.dp)
+                    Text(
+                        text = formatter.temperature(preview.currentTemperatureC),
+                        style = MaterialTheme.typography.displaySmall.copy(fontFamily = CirrusDisplayFamily),
+                        color = sky.onCardPrimary,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
         }
     }
 }
+
+@Composable
+private fun PlaceActions(
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    sky: AtmospherePalette,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Row {
+        if (canMoveUp) {
+            val label = stringResource(R.string.places_move_up_cd)
+            SoftIconButton(onClick = onMoveUp) {
+                ChevronUpIcon(sky.onCardPrimary, Modifier.semantics { contentDescription = label })
+            }
+        }
+        if (canMoveDown) {
+            val label = stringResource(R.string.places_move_down_cd)
+            SoftIconButton(onClick = onMoveDown) {
+                ChevronDownIcon(sky.onCardPrimary, Modifier.semantics { contentDescription = label })
+            }
+        }
+        val label = stringResource(R.string.places_delete_cd)
+        SoftIconButton(onClick = onDelete) {
+            DeleteIcon(sky.onCardPrimary, Modifier.semantics { contentDescription = label })
+        }
+    }
+}
+
+private val RowShape = RoundedCornerShape(22.dp)

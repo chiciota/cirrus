@@ -20,6 +20,11 @@ class WeatherFormatterTest {
         assertEquals("0.0", format(0.0))
     }
 
+    @Test
+    fun chancesAreRoundedToStepsOfFive() {
+        assertEquals(listOf(0, 0, 5, 35, 40, 65, 100), listOf(0, 2, 3, 37, 38, 67, 100).map(::roundedChance))
+    }
+
     private fun format(value: Double): String =
         String.format(Locale.ENGLISH, "%.1f", withoutNegativeZero(value))
 }

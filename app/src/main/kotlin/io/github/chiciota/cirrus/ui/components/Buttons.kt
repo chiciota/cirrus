@@ -26,8 +26,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
@@ -64,6 +66,31 @@ fun SoftTextButton(
         modifier = modifier.pressScale(interactionSource, PressDepth.BUTTON),
         content = content,
     )
+}
+
+/**
+ * An action inside a note or a card. Colours belong to the weather in this app, so a line under the
+ * text and not a hue tells that it can be tapped.
+ */
+@Composable
+fun InlineAction(
+    text: String,
+    color: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SoftTextButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(0.dp),
+        modifier = modifier.heightIn(min = 48.dp),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            textDecoration = TextDecoration.Underline,
+            color = color,
+        )
+    }
 }
 
 /** @param isPrimary the one filled button of a screen; the others stay as quiet as a card. */

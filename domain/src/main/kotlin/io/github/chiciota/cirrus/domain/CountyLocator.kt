@@ -4,6 +4,7 @@ import java.io.BufferedInputStream
 import java.io.DataInputStream
 import java.io.InputStream
 import java.util.zip.GZIPInputStream
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
@@ -77,6 +78,35 @@ class CountyLocator private constructor(
 
     /** NUTS3 code -> county name with Romanian diacritics, for all 42 counties. */
     val countyNames: Map<String, String> = counties.associate { it.nuts3Code to it.name }
+
+    /**
+     * County borders up to [reachKm] away from a point, for a small map that needs no download.
+     * Every line is a run of x, y pairs: kilometres east and south of the point.
+     */
+    fun bordersAround(latitude: Double, longitude: Double, reachKm: Double): List<FloatArray> {
+        val kmPerDegreeLon = KM_PER_DEGREE_LAT * cos(Math.toRadians(latitude))
+        val lines = mutableListOf<FloatArray>()
+        for (ring in counties.flatMap { it.polygons }.map { it.outer }) {
+            val line = ArrayList<Float>()
+            for (i in 0..ring.size) {
+                val point = i % ring.size
+                val x = ((ring.lons[point] - longitude) * kmPerDegreeLon).toFloat()
+                val y = ((latitude - ring.lats[point]) * KM_PER_DEGREE_LAT).toFloat()
+                val isNear = abs(x) <= reachKm && abs(y) <= reachKm
+                val isApart = line.isEmpty() ||
+                    hypot(x - line[line.size - 2], y - line.last()) >= MIN_BORDER_STEP_KM
+                if (isNear && isApart) {
+                    line += x
+                    line += y
+                } else if (!isNear && line.isNotEmpty()) {
+                    lines += line.toFloatArray()
+                    line.clear()
+                }
+            }
+            if (line.isNotEmpty()) lines += line.toFloatArray()
+        }
+        return lines.filter { it.size >= 4 }
+    }
 
     private data class BoundingBox(
         val minLat: Double,
@@ -177,6 +207,7 @@ class CountyLocator private constructor(
         private const val MAX_FALLBACK_DISTANCE_KM = 5.0
         private const val BBOX_FALLBACK_MARGIN_DEG = 0.08
         private const val KM_PER_DEGREE_LAT = 111.32
+        private const val MIN_BORDER_STEP_KM = 1f
 
         private val defaultInstance: CountyLocator by lazy {
             val stream = requireNotNull(
