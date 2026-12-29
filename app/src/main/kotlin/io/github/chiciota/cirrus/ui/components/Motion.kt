@@ -15,6 +15,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -118,5 +119,12 @@ fun rememberRevealOnce(durationMillis: Int = CirrusMotion.CHART_REVEAL_MS): () -
     }
     return remember(progress) { { progress.value } }
 }
+
+/** A list row that glides to its new place, fades in when added and leaves faster than it came. */
+@Composable
+fun LazyItemScope.glidingItem(): Modifier = Modifier.animateItem(
+    fadeInSpec = tween(CirrusMotion.FADE_IN_MS, easing = CirrusMotion.EaseOut),
+    fadeOutSpec = tween(CirrusMotion.FADE_OUT_MS),
+)
 
 private const val PRESSED_SCALE = 0.97f

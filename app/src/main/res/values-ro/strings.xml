@@ -130,6 +130,9 @@
     <string name="places_move_up_cd">Mută orașul mai sus</string>
     <string name="places_move_down_cd">Mută orașul mai jos</string>
     <string name="places_delete_cd">Șterge orașul</string>
+    <string name="places_removed">Ai șters %1$s</string>
+    <string name="action_undo">Anulează</string>
+    <string name="places_search_clear_cd">Șterge căutarea</string>
     <string name="places_current_badge">Curent</string>
 
     <!-- Settings screen -->

@@ -33,6 +33,7 @@ import io.github.chiciota.cirrus.domain.model.PlaceAlert
 import io.github.chiciota.cirrus.domain.model.WeatherAlert
 import io.github.chiciota.cirrus.domain.model.isIn
 import io.github.chiciota.cirrus.ui.components.BackTopBar
+import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.sharedPanel
 import io.github.chiciota.cirrus.ui.home.HomeUiState
 import io.github.chiciota.cirrus.ui.theme.AlertBannerColors
@@ -64,10 +65,12 @@ fun AlertsScreen(
             zone = content.zone,
             nowEpochSeconds = alerts.evaluatedAtEpochSeconds,
         )
+        val scrollState = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .fadingTopEdge { scrollState.value }
+                .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp)
                 .padding(top = 4.dp, bottom = 24.dp)
                 .navigationBarsPadding(),

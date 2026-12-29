@@ -43,6 +43,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -105,8 +106,11 @@ import io.github.chiciota.cirrus.ui.components.TemperatureRangeBar
 import io.github.chiciota.cirrus.ui.components.WeatherConditionIcon
 import io.github.chiciota.cirrus.ui.components.WeatherFormatter
 import io.github.chiciota.cirrus.ui.components.WmoWeatherResources
+import io.github.chiciota.cirrus.ui.components.fadingTopEdge
+import io.github.chiciota.cirrus.ui.components.glidingItem
 import io.github.chiciota.cirrus.ui.components.pressScale
 import io.github.chiciota.cirrus.ui.components.rememberWeatherFormatter
+import io.github.chiciota.cirrus.ui.components.scrolledPixels
 import io.github.chiciota.cirrus.ui.components.sharedPanel
 import io.github.chiciota.cirrus.ui.places.LocationErrorKind
 import io.github.chiciota.cirrus.ui.radar.RadarPanelShape
@@ -148,6 +152,8 @@ fun HomeScreen(
             onLocationPermissionDenied()
         }
     }
+
+    if (!screenState.isLoaded) return
 
     if (screenState.pages.isEmpty()) {
         LaunchedEffect(Unit) { onVisibleAtmosphereChanged(null) }
@@ -272,8 +278,10 @@ private fun WeatherContentState(
             .fillMaxSize()
             .statusBarsPadding(),
     ) {
+        val listState = rememberLazyListState()
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            modifier = Modifier.fillMaxSize().fadingTopEdge { listState.scrolledPixels() },
             contentPadding = PaddingValues(
                 start = 20.dp,
                 top = 12.dp,
@@ -425,10 +433,7 @@ private fun LazyListScope.section(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .animateItem(
-                    fadeInSpec = tween(CirrusMotion.FADE_IN_MS, easing = CirrusMotion.EaseOut),
-                    fadeOutSpec = tween(CirrusMotion.FADE_OUT_MS),
-                )
+                .then(glidingItem())
                 .padding(top = spaceAbove),
         ) {
             content()

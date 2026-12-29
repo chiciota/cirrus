@@ -25,6 +25,13 @@ val OnSurfaceVariantLight = Color(0xFF414951)
 val OutlineLight = Color(0xFF717A83)
 val OutlineVariantLight = Color(0xFFC1C9D2)
 
+// Dialogs, the refresh circle and the clock use these. Left out, Material falls back to violet.
+val SurfaceContainerLowestLight = Color(0xFFFFFFFF)
+val SurfaceContainerLowLight = Color(0xFFF0F5FA)
+val SurfaceContainerLight = Color(0xFFEAF1F8)
+val SurfaceContainerHighLight = Color(0xFFE4ECF4)
+val SurfaceContainerHighestLight = Color(0xFFDDE5EE)
+
 val ErrorLight = Color(0xFFBA1A1A)
 val OnErrorLight = Color(0xFFFFFFFF)
 val ErrorContainerLight = Color(0xFFFFDAD6)
@@ -52,6 +59,12 @@ val SurfaceVariantDark = Color(0xFF25303B)
 val OnSurfaceVariantDark = Color(0xFFBAC4CE)
 val OutlineDark = Color(0xFF8A949E)
 val OutlineVariantDark = Color(0xFF3E4853)
+
+val SurfaceContainerLowestDark = Color(0xFF090E14)
+val SurfaceContainerLowDark = Color(0xFF121A23)
+val SurfaceContainerDark = Color(0xFF16202B)
+val SurfaceContainerHighDark = Color(0xFF1C2733)
+val SurfaceContainerHighestDark = Color(0xFF25303B)
 
 val ErrorDark = Color(0xFFFFB4AB)
 val OnErrorDark = Color(0xFF690005)

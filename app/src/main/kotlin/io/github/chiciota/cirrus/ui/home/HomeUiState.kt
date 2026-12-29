@@ -31,6 +31,8 @@ sealed interface PlaceWeatherPage {
 }
 
 data class HomeScreenState(
+    /** False until the saved cities are read, so "no city" never flashes at start. */
+    val isLoaded: Boolean = false,
     val pages: List<PlaceWeatherPage> = emptyList(),
     val selectedPlaceId: Long? = null,
     val settings: AppSettings = AppSettings(),

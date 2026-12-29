@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +35,8 @@ import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.ui.components.AlertTriangleIcon
 import io.github.chiciota.cirrus.ui.components.BackTopBar
 import io.github.chiciota.cirrus.ui.components.ChevronRightIcon
+import io.github.chiciota.cirrus.ui.components.fadingTopEdge
+import io.github.chiciota.cirrus.ui.components.scrolledPixels
 import io.github.chiciota.cirrus.ui.settings.SettingsGroup
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
@@ -73,9 +76,13 @@ fun AboutScreen(
     // A phone without a browser simply stays on this screen.
     val open: (String) -> Unit = { url -> runCatching { uriHandler.openUri(url) } }
 
+    val listState = rememberLazyListState()
+
     Column(modifier = modifier.fillMaxSize().statusBarsPadding()) {
         BackTopBar(title = stringResource(R.string.about_title), palette = palette, onBack = onBack)
         LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().fadingTopEdge { listState.scrolledPixels() },
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp + navigationBar),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {

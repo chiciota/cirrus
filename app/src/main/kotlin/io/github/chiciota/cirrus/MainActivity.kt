@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.SharedTransitionLayout
@@ -114,6 +115,9 @@ private fun CirrusApp(
         updateViewModel.onAppForeground()
         onStopOrDispose { }
     }
+    // Lets Android time, and prepare for, the moment real content is on the screen.
+    ReportDrawnWhen { homeState.isLoaded }
+
     val systemDark = isSystemInDarkTheme()
     val darkTheme = when (homeState.settings.theme) {
         ThemePreference.SYSTEM -> systemDark
@@ -296,6 +300,7 @@ private fun CirrusApp(
                                     factory = activity.defaultViewModelProviderFactory,
                                 )
                                 val placesState by placesViewModel.uiState.collectAsStateWithLifecycle()
+                                val removedPlace by placesViewModel.removedPlace.collectAsStateWithLifecycle()
 
                                 PlacesScreen(
                                     uiState = placesState,
@@ -315,7 +320,10 @@ private fun CirrusApp(
                                     },
                                     onMoveUp = placesViewModel::movePlaceUp,
                                     onMoveDown = placesViewModel::movePlaceDown,
+                                    removedPlace = removedPlace,
                                     onDeletePlace = placesViewModel::deletePlace,
+                                    onUndoDelete = placesViewModel::undoDelete,
+                                    onRemovalSettled = placesViewModel::forgetRemovedPlace,
                                     onRequestCurrentLocation = { fallbackName ->
                                         placesViewModel.resolveAndAddCurrentLocation(fallbackName) { placeId ->
                                             homeViewModel.selectPlace(placeId)

@@ -130,6 +130,9 @@
     <string name="places_move_up_cd">Move city up</string>
     <string name="places_move_down_cd">Move city down</string>
     <string name="places_delete_cd">Remove city</string>
+    <string name="places_removed">%1$s removed</string>
+    <string name="action_undo">Undo</string>
+    <string name="places_search_clear_cd">Clear search</string>
     <string name="places_current_badge">Current</string>
 
     <!-- Settings screen -->

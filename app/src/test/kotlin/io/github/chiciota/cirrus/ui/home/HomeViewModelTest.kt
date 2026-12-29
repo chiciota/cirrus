@@ -83,6 +83,8 @@ class HomeViewModelTest {
             forecastDao = FakeForecastDao(),
             forecastApi = FixtureForecastApi(json),
         )
+        // Until the database answers, the screen must not claim that there is no city.
+        assertFalse(viewModel.screenState.value.isLoaded)
 
         val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.screenState.collect()
@@ -90,6 +92,7 @@ class HomeViewModelTest {
         advanceUntilIdle()
 
         assertTrue(viewModel.screenState.value.pages.isEmpty())
+        assertTrue(viewModel.screenState.value.isLoaded)
         job.cancel()
     }
 

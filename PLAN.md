@@ -180,10 +180,10 @@ Cerințele sunt citite din pachetele publicate, dar niciun set nu a fost încă 
 **Gata când:** redarea nu depășește limita, iar lipsa radarului nu afectează restul aplicației.
 
 ### Faza 10: Finisare și lansare → **v1.0**
-- [ ] TalkBack, zone de atingere de 48 dp, R8, profil de pornire, pictogramă adaptivă și monocromă.
-- [ ] Verificarea de versiune nouă: cel mult o dată pe zi, doar un anunț care deschide pagina GitHub Release în browser.
-- [ ] About: surse și licențe (inclusiv geoBoundaries), date trimise și cui (inclusiv `Geocoder`-ul telefonului), „nu folosi aplicația pentru decizii de siguranță”.
-- [ ] README cu capturi, instalare și build; `CONTRIBUTING.md`, `CHANGELOG.md`, șabloane de issue.
+- [x] TalkBack, zone de atingere de 48 dp, R8, profil de pornire, pictogramă adaptivă și monocromă.
+- [x] Verificarea de versiune nouă: cel mult o dată pe zi, doar un anunț care deschide pagina GitHub Release în browser.
+- [x] About: surse și licențe (inclusiv geoBoundaries), date trimise și cui (inclusiv `Geocoder`-ul telefonului), „nu folosi aplicația pentru decizii de siguranță”.
+- [x] README cu capturi, instalare și build; `CONTRIBUTING.md`, `CHANGELOG.md`, șabloane de issue.
 - [ ] **[TU]** Generează cheia de semnare și păstreaz-o în două locuri. Dacă o pierzi, prietenii nu mai pot actualiza aplicația.
 - [ ] **[TU]** Creează contul Google limitat, înregistrează ID-ul și amprenta SHA-256 a cheii, apoi invită prietenii.
 - [ ] **[TU]** Pune cheia și parolele în GitHub Secrets.

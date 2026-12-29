@@ -3,6 +3,7 @@
 <resources>
     <!-- Shown before the first frame, so it matches the sky behind the app. -->
     <color name="window_background">@color/widget_middle</color>
+    <color name="launcher_background">#1B4965</color>
 
     <color name="widget_light_top">#C2DFF9</color>
     <color name="widget_light_middle">#E0EFFB</color>

@@ -11,7 +11,7 @@ First version.
 - One-line summary of the day, current conditions, the next 24 hours and 10 days.
 - Touch charts and detail cards for rain, wind, humidity, pressure, UV, visibility, air quality, pollen, sun and moon.
 - Official warnings for Romania from MeteoAlarm, matched to your county on the phone.
-- Several cities, city search and approximate current location.
+- Several cities, city search and approximate current location. Removing a city can be undone.
 - Rain radar with playback of the last two hours.
 - Two home screen widgets, a morning summary notification and optional weather alerts.
 - Works offline with the last saved forecast.

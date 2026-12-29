@@ -17,6 +17,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -36,6 +37,7 @@ data class SavedPlacePreview(
 )
 
 data class PlacesUiState(
+    val isLoaded: Boolean = false,
     val query: String = "",
     val isSearching: Boolean = false,
     val searchError: Boolean = false,
@@ -69,6 +71,10 @@ class PlacesViewModel @Inject constructor(
     private val searchState = MutableStateFlow(SearchState())
     private val locationState = MutableStateFlow(LocationState())
     private var searchJob: Job? = null
+    private val lastRemoved = MutableStateFlow<SavedPlace?>(null)
+
+    /** Can still be brought back with [undoDelete]. */
+    val removedPlace: StateFlow<SavedPlace?> = lastRemoved.asStateFlow()
 
     val uiState: StateFlow<PlacesUiState> = combine(
         placeRepository.observePlaces(),
@@ -88,6 +94,7 @@ class PlacesViewModel @Inject constructor(
             )
         }
         PlacesUiState(
+            isLoaded = true,
             query = search.query,
             isSearching = search.isSearching,
             searchError = search.searchError,
@@ -168,6 +175,7 @@ class PlacesViewModel @Inject constructor(
         onResolved: (placeId: Long) -> Unit,
     ) {
         if (locationState.value.isLocating) return
+        lastRemoved.value = null
         viewModelScope.launch {
             locationState.value = LocationState(isLocating = true, error = null)
             when (val result = locationResolver.resolve()) {
@@ -245,8 +253,25 @@ class PlacesViewModel @Inject constructor(
 
     fun deletePlace(placeId: Long) {
         viewModelScope.launch {
+            val place = placeRepository.getById(placeId) ?: return@launch
             placeRepository.deleteById(placeId)
+            lastRemoved.value = place
         }
+    }
+
+    /** Same id and position as before, so widgets and notifications find it again. */
+    fun undoDelete() {
+        val place = lastRemoved.value ?: return
+        lastRemoved.value = null
+        viewModelScope.launch {
+            placeRepository.upsert(place)
+            val model = settingsRepository.settings.first().weatherModel
+            weatherRepository.refreshIfStale(place = place, model = model, force = false)
+        }
+    }
+
+    fun forgetRemovedPlace() {
+        lastRemoved.value = null
     }
 
     private companion object {

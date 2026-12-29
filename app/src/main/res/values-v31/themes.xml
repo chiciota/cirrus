@@ -2,5 +2,6 @@
 <resources>
     <style name="Theme.Cirrus" parent="Base.Theme.Cirrus">
         <item name="android:windowSplashScreenBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/launcher_background</item>
     </style>
 </resources>

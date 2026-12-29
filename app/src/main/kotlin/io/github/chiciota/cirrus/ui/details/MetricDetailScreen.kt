@@ -62,6 +62,7 @@ import io.github.chiciota.cirrus.ui.components.MoonDisc
 import io.github.chiciota.cirrus.ui.components.RangeToggle
 import io.github.chiciota.cirrus.ui.components.WeatherFormatter
 import io.github.chiciota.cirrus.ui.components.WindDial
+import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.rememberRevealOnce
 import io.github.chiciota.cirrus.ui.components.rememberWeatherFormatter
 import io.github.chiciota.cirrus.ui.components.sharedPanel
@@ -101,10 +102,12 @@ fun MetricDetailScreen(
             .statusBarsPadding(),
     ) {
         BackTopBar(title = content?.place?.name.orEmpty(), palette = palette, onBack = onBack)
+        val scrollState = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .fadingTopEdge { scrollState.value }
+                .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp)
                 .padding(top = 4.dp, bottom = 24.dp)
                 .navigationBarsPadding(),

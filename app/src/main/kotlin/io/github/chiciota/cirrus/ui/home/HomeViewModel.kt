@@ -94,6 +94,7 @@ class HomeViewModel @Inject constructor(
         }
 
         HomeScreenState(
+            isLoaded = true,
             pages = pages,
             selectedPlaceId = status.selectedPlaceId,
             settings = settings,
