@@ -20,16 +20,22 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -77,10 +83,12 @@ fun MetricCardRow(
     onOpenMetric: (MetricKind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val reveal = rememberRevealOnce()
+    var isOnScreen by remember { mutableStateOf(false) }
+    val reveal = rememberRevealOnce(isOnScreen = isOnScreen)
 
     Row(
         modifier = modifier
+            .onPlaced { isOnScreen = true }
             .fillMaxWidth()
             .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -112,6 +120,9 @@ private fun MetricCard(
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val title = formatter.metricTitle(metric.kind)
+    val (value, note) = metricTexts(metric, formatter)
+    val spoken = listOfNotNull(title, value, note?.replace("\n", ", ")).joinToString()
 
     Surface(
         shape = MetricCardShape,
@@ -127,7 +138,9 @@ private fun MetricCard(
                 onClickLabel = stringResource(R.string.action_open_chart),
                 role = Role.Button,
                 onClick = onClick,
-            ),
+            )
+            // One label per card. Android asks for all of them again after every scroll step.
+            .clearAndSetSemantics { contentDescription = spoken },
     ) {
         Column(
             modifier = Modifier
@@ -136,7 +149,7 @@ private fun MetricCard(
         ) {
             MetricHeader(
                 kind = metric.kind,
-                title = formatter.metricTitle(metric.kind),
+                title = title,
                 palette = palette,
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -145,14 +158,14 @@ private fun MetricCard(
                     modifier = Modifier.weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    MetricValue(metric, formatter, palette, Modifier.weight(1f))
+                    MetricValue(metric, value, note, palette, Modifier.weight(1f))
                     Box(modifier = Modifier.align(Alignment.CenterVertically)) {
                         MetricVisual(metric, palette, reveal)
                     }
                 }
 
                 else -> {
-                    MetricValue(metric, formatter, palette)
+                    MetricValue(metric, value, note, palette)
                     Spacer(modifier = Modifier.weight(1f).heightIn(min = 14.dp))
                     MetricVisual(metric, palette, reveal)
                 }
@@ -185,11 +198,11 @@ fun MetricHeader(
 @Composable
 private fun MetricValue(
     metric: WeatherMetricItem,
-    formatter: WeatherFormatter,
+    value: String,
+    note: String?,
     palette: AtmospherePalette,
     modifier: Modifier = Modifier,
 ) {
-    val (value, note) = metricTexts(metric, formatter)
     val valueStyle = if (metric is WeatherMetricItem.Moon) {
         MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
     } else {

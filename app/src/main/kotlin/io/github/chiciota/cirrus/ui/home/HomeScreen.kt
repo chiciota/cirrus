@@ -10,6 +10,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -43,6 +44,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -91,6 +93,7 @@ import io.github.chiciota.cirrus.domain.model.AppSettings
 import io.github.chiciota.cirrus.domain.model.MetricKind
 import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
+import io.github.chiciota.cirrus.domain.model.WeatherSummary
 import io.github.chiciota.cirrus.ui.alerts.AlertBanner
 import io.github.chiciota.cirrus.ui.alerts.AlertsUnavailableNote
 import io.github.chiciota.cirrus.ui.alerts.rememberAlertFormatter
@@ -120,6 +123,7 @@ import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalIsDarkTheme
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     screenState: HomeScreenState,
@@ -218,34 +222,47 @@ fun HomeScreen(
                         onOpenSettings = onOpenSettings,
                     )
 
-                    is PlaceWeatherPage.Ready -> WeatherContentState(
-                        content = page.content,
-                        settings = screenState.settings,
-                        pageCount = screenState.pages.size,
-                        currentPageIndex = pageIndex,
-                        locationNotice = screenState.locationNotice,
-                        newVersion = newVersion,
-                        palette = palette,
-                        darkTheme = darkTheme,
-                        onOpenReleasePage = onOpenReleasePage,
-                        onDismissNewVersion = onDismissNewVersion,
-                        onRefresh = { onRefreshPlace(page.place.id) },
-                        onOpenPlaces = onOpenPlaces,
-                        onOpenSettings = onOpenSettings,
-                        onDismissLocationNotice = onDismissLocationNotice,
-                        onOpenMetric = { kind, startsWithDays ->
-                            onOpenMetric(page.place.id, kind, startsWithDays)
-                        },
-                        onOpenAlerts = { onOpenAlerts(page.place.id) },
-                        onOpenRadar = { onOpenRadar(page.place.id) },
-                    )
+                    is PlaceWeatherPage.Ready -> {
+                        // The actions hold on to the id alone, so they survive a weather refresh.
+                        val placeId = page.place.id
+                        val onRefresh = { onRefreshPlace(placeId) }
+                        PullToRefreshBox(
+                            isRefreshing = page.isRefreshing,
+                            onRefresh = onRefresh,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .statusBarsPadding(),
+                        ) {
+                            WeatherContentState(
+                                content = page.content,
+                                settings = screenState.settings,
+                                pageCount = screenState.pages.size,
+                                currentPageIndex = pageIndex,
+                                locationNotice = screenState.locationNotice,
+                                newVersion = newVersion,
+                                palette = palette,
+                                darkTheme = darkTheme,
+                                onOpenReleasePage = onOpenReleasePage,
+                                onDismissNewVersion = onDismissNewVersion,
+                                onRefresh = onRefresh,
+                                onOpenPlaces = onOpenPlaces,
+                                onOpenSettings = onOpenSettings,
+                                onDismissLocationNotice = onDismissLocationNotice,
+                                onOpenMetric = { kind, startsWithDays ->
+                                    onOpenMetric(placeId, kind, startsWithDays)
+                                },
+                                onOpenAlerts = { onOpenAlerts(placeId) },
+                                onOpenRadar = { onOpenRadar(placeId) },
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun WeatherContentState(
     content: HomeUiState.Content,
@@ -271,154 +288,150 @@ private fun WeatherContentState(
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val metricColumns = metricColumnCount()
 
-    PullToRefreshBox(
-        isRefreshing = content.isRefreshing,
-        onRefresh = onRefresh,
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding(),
+    // Cards stay built one screen around the visible part, so a scroll moves them instead of
+    // building them again.
+    val listState = rememberLazyListState(
+        cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 1f) },
+    )
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize().fadingTopEdge { listState.scrolledPixels() },
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            top = 12.dp,
+            end = 20.dp,
+            bottom = 24.dp + navigationBar,
+        ),
     ) {
-        val listState = rememberLazyListState()
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize().fadingTopEdge { listState.scrolledPixels() },
-            contentPadding = PaddingValues(
-                start = 20.dp,
-                top = 12.dp,
-                end = 20.dp,
-                bottom = 24.dp + navigationBar,
-            ),
-        ) {
-            // 1. City header (+ pager dots + offline badge + optional non-blocking location notice)
-            section(key = "city_header", spaceAbove = 0.dp) {
-                CityHeaderSection(
-                    cityName = content.place.name,
-                    isCurrentLocation = content.place.isCurrentLocation,
-                    weatherCode = content.currentWeatherCode,
-                    isOffline = content.isOffline,
-                    updatedTimeLabel = content.updatedTimeLabel,
-                    pageCount = pageCount,
-                    currentPageIndex = currentPageIndex,
-                    locationNotice = locationNotice,
-                    palette = palette,
-                    onRefresh = onRefresh,
-                    onOpenPlaces = onOpenPlaces,
-                    onOpenSettings = onOpenSettings,
-                    onDismissLocationNotice = onDismissLocationNotice,
+        // 1. City header (+ pager dots + offline badge + optional non-blocking location notice)
+        section(key = "city_header", spaceAbove = 0.dp) {
+            CityHeaderSection(
+                cityName = content.place.name,
+                isCurrentLocation = content.place.isCurrentLocation,
+                weatherCode = content.currentWeatherCode,
+                isOffline = content.isOffline,
+                updatedTimeLabel = content.updatedTimeLabel,
+                pageCount = pageCount,
+                currentPageIndex = currentPageIndex,
+                locationNotice = locationNotice,
+                palette = palette,
+                onRefresh = onRefresh,
+                onOpenPlaces = onOpenPlaces,
+                onOpenSettings = onOpenSettings,
+                onDismissLocationNotice = onDismissLocationNotice,
+            )
+        }
+
+        // 2. Official warnings: shown only when there is one, or when the source is silent
+        if (content.alerts.items.isNotEmpty()) {
+            section(key = "alert_banner") {
+                AlertBanner(
+                    placeId = content.place.id,
+                    alerts = content.alerts,
+                    formatter = alertFormatter,
+                    darkTheme = darkTheme,
+                    onClick = onOpenAlerts,
                 )
             }
-
-            // 2. Official warnings: shown only when there is one, or when the source is silent
-            if (content.alerts.items.isNotEmpty()) {
-                section(key = "alert_banner") {
-                    AlertBanner(
-                        placeId = content.place.id,
-                        alerts = content.alerts,
-                        formatter = alertFormatter,
-                        darkTheme = darkTheme,
-                        onClick = onOpenAlerts,
-                    )
-                }
+        }
+        if (content.alerts.isUnavailable) {
+            section(key = "alerts_unavailable") {
+                AlertsUnavailableNote(content.alerts, alertFormatter, palette)
             }
-            if (content.alerts.isUnavailable) {
-                section(key = "alerts_unavailable") {
-                    AlertsUnavailableNote(content.alerts, alertFormatter, palette)
-                }
-            }
+        }
 
-            // 3. Hero temperature block
-            section(key = "hero_temp") {
-                HeroTemperatureSection(
-                    currentTempC = content.currentTemperatureC,
-                    apparentTempC = content.apparentTemperatureC,
-                    todayHighC = content.todayHighC,
-                    todayLowC = content.todayLowC,
-                    weatherCode = content.currentWeatherCode,
-                    isDay = content.isDay,
+        // 3. Hero temperature block
+        section(key = "hero_temp") {
+            HeroTemperatureSection(
+                currentTempC = content.currentTemperatureC,
+                apparentTempC = content.apparentTemperatureC,
+                todayHighC = content.todayHighC,
+                todayLowC = content.todayLowC,
+                weatherCode = content.currentWeatherCode,
+                isDay = content.isDay,
+                formatter = formatter,
+                palette = palette,
+            )
+        }
+
+        // 4. Morning one-line summary
+        section(key = "one_line_summary") {
+            SummaryHighlightCard(
+                summary = content.summary,
+                temperatureUnit = settings.temperatureUnit,
+                palette = palette,
+            )
+        }
+
+        if (newVersion != null) {
+            section(key = "new_version") {
+                NewVersionCard(
+                    version = newVersion,
+                    palette = palette,
+                    onOpen = onOpenReleasePage,
+                    onDismiss = onDismissNewVersion,
+                )
+            }
+        }
+
+        // 5. Next 24 hours
+        if (content.hourly.isNotEmpty()) {
+            section(key = "hourly_24h") {
+                HourlyForecastSection(
+                    items = content.hourly,
                     formatter = formatter,
                     palette = palette,
+                    onOpenChart = { onOpenMetric(MetricKind.TEMPERATURE, false) },
                 )
             }
+        }
 
-            // 4. Morning one-line summary
-            section(key = "one_line_summary") {
-                SummaryHighlightCard(
-                    content = content,
-                    temperatureUnit = settings.temperatureUnit,
+        // 6. Radar: only a door to it. Nothing is downloaded before the user opens it.
+        section(key = "radar") {
+            RadarEntryCard(
+                placeId = content.place.id,
+                palette = palette,
+                onClick = onOpenRadar,
+            )
+        }
+
+        // 7. Daily forecast
+        if (content.daily.isNotEmpty()) {
+            section(key = "daily_list") {
+                DailyForecastSection(
+                    items = content.daily,
+                    formatter = formatter,
                     palette = palette,
+                    onOpenChart = { onOpenMetric(MetricKind.TEMPERATURE, true) },
                 )
             }
+        }
 
-            if (newVersion != null) {
-                section(key = "new_version") {
-                    NewVersionCard(
-                        version = newVersion,
-                        palette = palette,
-                        onOpen = onOpenReleasePage,
-                        onDismiss = onDismissNewVersion,
-                    )
-                }
+        // 8. Detail metric cards. One list item per row, so scrolling to them never has to build
+        // all the cards within a single frame.
+        if (content.metrics.isNotEmpty()) {
+            section(key = "metric_title") {
+                SectionTitle(text = stringResource(R.string.home_section_details), palette = palette)
             }
-
-            // 5. Next 24 hours
-            if (content.hourly.isNotEmpty()) {
-                section(key = "hourly_24h") {
-                    HourlyForecastSection(
-                        items = content.hourly,
+            val rows = content.metrics.chunked(metricColumns)
+            rows.forEachIndexed { index, row ->
+                section(
+                    key = "metric_row_${row.first().kind}",
+                    spaceAbove = if (index == 0) 10.dp else 12.dp,
+                ) {
+                    MetricCardRow(
+                        placeId = content.place.id,
+                        metrics = row,
                         formatter = formatter,
                         palette = palette,
-                        onOpenChart = { onOpenMetric(MetricKind.TEMPERATURE, false) },
+                        onOpenMetric = { kind -> onOpenMetric(kind, false) },
                     )
                 }
             }
+        }
 
-            // 6. Radar: only a door to it. Nothing is downloaded before the user opens it.
-            section(key = "radar") {
-                RadarEntryCard(
-                    placeId = content.place.id,
-                    palette = palette,
-                    onClick = onOpenRadar,
-                )
-            }
-
-            // 7. Daily forecast
-            if (content.daily.isNotEmpty()) {
-                section(key = "daily_list") {
-                    DailyForecastSection(
-                        items = content.daily,
-                        formatter = formatter,
-                        palette = palette,
-                        onOpenChart = { onOpenMetric(MetricKind.TEMPERATURE, true) },
-                    )
-                }
-            }
-
-            // 8. Detail metric cards. One list item per row, so scrolling to them never has to build
-            // all the cards within a single frame.
-            if (content.metrics.isNotEmpty()) {
-                section(key = "metric_title") {
-                    SectionTitle(text = stringResource(R.string.home_section_details), palette = palette)
-                }
-                val rows = content.metrics.chunked(metricColumns)
-                rows.forEachIndexed { index, row ->
-                    section(
-                        key = "metric_row_${row.first().kind}",
-                        spaceAbove = if (index == 0) 10.dp else 12.dp,
-                    ) {
-                        MetricCardRow(
-                            placeId = content.place.id,
-                            metrics = row,
-                            formatter = formatter,
-                            palette = palette,
-                            onOpenMetric = { kind -> onOpenMetric(kind, false) },
-                        )
-                    }
-                }
-            }
-
-            section(key = "source_footer") {
-                SourceFooter(updatedTimeLabel = content.updatedTimeLabel, palette = palette)
-            }
+        section(key = "source_footer") {
+            SourceFooter(updatedTimeLabel = content.updatedTimeLabel, palette = palette)
         }
     }
 }
@@ -636,8 +649,15 @@ private fun HeroTemperatureSection(
 ) {
     val fontScale = LocalDensity.current.fontScale
     val heroText = formatter.temperature(currentTempC)
+    val feelsLike = apparentTempC?.let { stringResource(R.string.home_feels_like, formatter.temperature(it)) }
+    val high = todayHighC?.let { stringResource(R.string.home_high_short, formatter.temperature(it)) }
+    val low = todayLowC?.let { stringResource(R.string.home_low_short, formatter.temperature(it)) }
+    val spoken = listOfNotNull(heroText, feelsLike, high, low).joinToString()
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -666,32 +686,9 @@ private fun HeroTemperatureSection(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (apparentTempC != null) {
+            listOfNotNull(feelsLike, high, low).forEach { label ->
                 Text(
-                    text = stringResource(
-                        R.string.home_feels_like,
-                        formatter.temperature(apparentTempC),
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.onBackdropSecondary,
-                )
-            }
-            if (todayHighC != null) {
-                Text(
-                    text = stringResource(
-                        R.string.home_high_short,
-                        formatter.temperature(todayHighC),
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.onBackdropSecondary,
-                )
-            }
-            if (todayLowC != null) {
-                Text(
-                    text = stringResource(
-                        R.string.home_low_short,
-                        formatter.temperature(todayLowC),
-                    ),
+                    text = label,
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.onBackdropSecondary,
                 )
@@ -702,16 +699,16 @@ private fun HeroTemperatureSection(
 
 @Composable
 private fun SummaryHighlightCard(
-    content: HomeUiState.Content,
+    summary: WeatherSummary,
     temperatureUnit: TemperatureUnit,
     palette: AtmospherePalette,
 ) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0] ?: Locale.ENGLISH
-    val summaryText = remember(content.summary, temperatureUnit, locale, context) {
+    val summaryText = remember(summary, temperatureUnit, locale, context) {
         SummaryFormatter.format(
             context = context,
-            summary = content.summary,
+            summary = summary,
             temperatureUnit = temperatureUnit,
             locale = locale,
         )
@@ -965,6 +962,8 @@ private fun RadarEntryCard(
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val title = stringResource(R.string.radar_title)
+    val note = stringResource(R.string.radar_entry_note)
     Surface(
         onClick = onClick,
         shape = RadarPanelShape,
@@ -978,19 +977,21 @@ private fun RadarEntryCard(
             .semantics { role = Role.Button },
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+            modifier = Modifier
+                .clearAndSetSemantics { contentDescription = "$title, $note" }
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             RadarIcon(tint = palette.accent)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = stringResource(R.string.radar_title),
+                    text = title,
                     style = MaterialTheme.typography.titleSmall,
                     color = palette.onCardPrimary,
                 )
                 Text(
-                    text = stringResource(R.string.radar_entry_note),
+                    text = note,
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.onCardSecondary,
                 )

@@ -78,7 +78,6 @@ class HomeViewModel @Inject constructor(
                         nowEpochMillis = nowEpochMillis,
                         displayZoneId = ZoneId.systemDefault(),
                         isOffline = lastFailed,
-                        isRefreshing = isRefreshing,
                         alerts = HomeUiMapper.mapAlerts(
                             place = place,
                             feed = alertFeed,
@@ -86,6 +85,7 @@ class HomeViewModel @Inject constructor(
                             nowEpochMillis = nowEpochMillis,
                         ),
                     ),
+                    isRefreshing = isRefreshing,
                 )
 
                 lastFailed && !isRefreshing -> PlaceWeatherPage.Error(place = place)

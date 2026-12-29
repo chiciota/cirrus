@@ -27,6 +27,8 @@ sealed interface PlaceWeatherPage {
     data class Ready(
         override val place: SavedPlace,
         val content: HomeUiState.Content,
+        /** Kept out of [content], so a check for new data never redraws the weather itself. */
+        val isRefreshing: Boolean = false,
     ) : PlaceWeatherPage
 }
 
@@ -68,7 +70,6 @@ sealed interface HomeUiState {
         val alerts: PlaceAlerts = PlaceAlerts(),
         val isOffline: Boolean = false,
         val updatedTimeLabel: String,
-        val isRefreshing: Boolean = false,
     ) : HomeUiState
 }
 
@@ -79,7 +80,7 @@ data class PlaceAlerts(
     /** The source did not answer, so [items] may be incomplete. */
     val isUnavailable: Boolean = false,
     val lastCheckedEpochSeconds: Long? = null,
-    /** Moment [items] was computed for; "today" and "tomorrow" are relative to it. */
+    /** Minute [items] was computed for; "today" and "tomorrow" are relative to it. */
     val evaluatedAtEpochSeconds: Long = 0L,
 )
 

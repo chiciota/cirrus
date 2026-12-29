@@ -106,13 +106,19 @@ fun Modifier.pressScale(interactionSource: InteractionSource): Modifier {
 /**
  * Progress from 0 to 1 that plays once and stays at 1 after navigation or rotation. Read it only
  * while drawing, so the animation never recomposes or re-measures anything.
+ *
+ * @param isOnScreen false while the content is only prepared ahead of a scroll, so the animation
+ * waits until somebody can see it.
  */
 @Composable
-fun rememberRevealOnce(durationMillis: Int = CirrusMotion.CHART_REVEAL_MS): () -> Float {
+fun rememberRevealOnce(
+    durationMillis: Int = CirrusMotion.CHART_REVEAL_MS,
+    isOnScreen: Boolean = true,
+): () -> Float {
     var revealed by rememberSaveable { mutableStateOf(false) }
     val progress = remember { Animatable(if (revealed) 1f else 0f) }
-    LaunchedEffect(Unit) {
-        if (!revealed) {
+    LaunchedEffect(isOnScreen) {
+        if (isOnScreen && !revealed) {
             revealed = true
             progress.animateTo(1f, tween(durationMillis, easing = CirrusMotion.EaseOut))
         }

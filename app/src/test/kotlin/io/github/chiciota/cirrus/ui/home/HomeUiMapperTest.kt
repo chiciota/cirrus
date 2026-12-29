@@ -111,7 +111,6 @@ class HomeUiMapperTest {
         nowEpochMillis = at.atZone(bucharestZone).toInstant().toEpochMilli(),
         displayZoneId = bucharestZone,
         isOffline = false,
-        isRefreshing = false,
     )
 
     private fun bucharestForecast(): WeatherForecast =

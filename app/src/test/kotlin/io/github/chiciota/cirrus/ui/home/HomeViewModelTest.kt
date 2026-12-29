@@ -37,6 +37,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -140,10 +141,11 @@ class HomeViewModelTest {
         }
         advanceUntilIdle()
 
-        val silent = (viewModel.screenState.value.pages.single() as PlaceWeatherPage.Ready).content
+        val page = viewModel.screenState.value.pages.single() as PlaceWeatherPage.Ready
+        assertFalse(page.isRefreshing)
+        val silent = page.content
         assertTrue(silent.alerts.isUnavailable)
         assertFalse(silent.isOffline)
-        assertFalse(silent.isRefreshing)
 
         alertsApi.reply = { decemberWarnings() }
         viewModel.refreshPlace(placeId = 1L, force = true)
@@ -153,6 +155,33 @@ class HomeViewModelTest {
         assertFalse(alerts.isUnavailable)
         assertEquals("București", alerts.countyName)
         assertTrue(alerts.items.single().isInForce)
+        job.cancel()
+    }
+
+    @Test
+    fun checkingForNewDataLeavesTheWeatherOnTheScreenUntouched() = runTest(testDispatcher) {
+        val forecastApi = FixtureForecastApi(json)
+        val viewModel = createViewModel(
+            placeDao = FakePlaceDao().apply { upsert(bucharestEntity()) },
+            forecastDao = FakeForecastDao(),
+            forecastApi = forecastApi,
+            alertsApi = FakeMeteoalarmApi { decemberWarnings() },
+        )
+        val seen = mutableListOf<PlaceWeatherPage.Ready>()
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.screenState.collect { seen += it.pages.filterIsInstance<PlaceWeatherPage.Ready>() }
+        }
+        advanceUntilIdle()
+        val shown = seen.last().content
+        seen.clear()
+
+        forecastApi.answersAfterMillis = 500L
+        viewModel.refreshPlace(placeId = 1L, force = true)
+        advanceUntilIdle()
+
+        assertTrue(seen.any { it.isRefreshing })
+        assertFalse(seen.last().isRefreshing)
+        assertTrue(seen.all { it.content == shown })
         job.cancel()
     }
 
@@ -311,7 +340,6 @@ class HomeViewModelTest {
             nowEpochMillis = fixtureClock.millis(),
             displayZoneId = ZoneId.of("Europe/Bucharest"),
             isOffline = false,
-            isRefreshing = false,
         )
 
         assertFalse(content.metrics.any { it is WeatherMetricItem.Uv })
@@ -395,6 +423,7 @@ class HomeViewModelTest {
 
     private class FixtureForecastApi(private val json: Json) : OpenMeteoForecastApi {
         var failWith: Throwable? = null
+        var answersAfterMillis = 0L
 
         override suspend fun getForecast(
             latitude: Double,
@@ -407,6 +436,7 @@ class HomeViewModelTest {
             daily: String,
             models: String?,
         ): OpenMeteoForecastResponse {
+            delay(answersAfterMillis)
             failWith?.let { throw it }
             return decodeFixture(json, "forecast_bucharest_auto.json")
         }

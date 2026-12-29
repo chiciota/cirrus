@@ -33,7 +33,6 @@ object HomeUiMapper {
         nowEpochMillis: Long,
         displayZoneId: ZoneId,
         isOffline: Boolean,
-        isRefreshing: Boolean,
         alerts: PlaceAlerts = PlaceAlerts(),
     ): HomeUiState.Content {
         val nowEpochSeconds = nowEpochMillis / 1_000L
@@ -122,7 +121,6 @@ object HomeUiMapper {
             alerts = alerts,
             isOffline = isOffline,
             updatedTimeLabel = updatedLabel,
-            isRefreshing = isRefreshing,
         )
     }
 
@@ -139,7 +137,8 @@ object HomeUiMapper {
             countyName = countyNames[countyCode],
             isUnavailable = feed?.isUnavailable ?: false,
             lastCheckedEpochSeconds = feed?.fetchedAtEpochMillis?.div(1_000L),
-            evaluatedAtEpochSeconds = nowEpochSeconds,
+            // Whole minutes, so an update with nothing new stays equal to the one on the screen.
+            evaluatedAtEpochSeconds = nowEpochSeconds - nowEpochSeconds % 60L,
         )
     }
 
