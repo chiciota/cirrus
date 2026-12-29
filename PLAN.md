@@ -160,14 +160,16 @@ Cerințele sunt citite din pachetele publicate, dar niciun set nu a fost încă 
 **Gata când:** testele acoperă avertizare activă, viitoare, expirată, anulată, din alt județ și două simultan. Exemple reale: feedul viu al unei țări cu avertizări și arhiva web.archive.org pentru România (iunie 2025, ianuarie 2026).
 
 ### Faza 8: Widget și notificări → **v0.5**
-- [ ] Widget Glance în 2 mărimi: temperatură + pictogramă; temperatură + rezumat + orele următoare. Actualizare la circa o oră.
-- [ ] Alegere în setări: oraș fixat sau ultima locație cunoscută. Widgetul și notificarea arată mereu numele orașului; tap pe widget deschide aplicația și actualizează locația.
-- [ ] Notificare de dimineață cu rezumatul, la ora aleasă (implicit 07:00, poate întârzia câteva minute).
-- [ ] Alerte cu praguri reglabile: ploaie, îngheț, vânt. Avertizările oficiale au canal separat.
-- [ ] Același eveniment anunță o singură dată. Liniște 22–07, cu excepția codului portocaliu și roșu.
-- [ ] Permisiunea de notificări se cere doar când pornești prima notificare.
+- [x] Widget Glance în 2 mărimi: temperatură + pictogramă; temperatură + rezumat + orele următoare. Actualizare la circa o oră.
+- [x] Alegere în setări: oraș fixat sau ultima locație cunoscută. Widgetul și notificarea arată mereu numele orașului; tap pe widget deschide aplicația și actualizează locația.
+- [x] Notificare de dimineață cu rezumatul, la ora aleasă (implicit 07:00, poate întârzia câteva minute). *(Două alarme inexacte: una cu fereastră de 10 minute și una care sună și în somn profund.)*
+- [x] Alerte cu praguri reglabile: ploaie, îngheț, vânt. Avertizările oficiale au canal separat.
+- [x] Același eveniment anunță o singură dată. Liniște 22–07, cu excepția codului portocaliu și roșu.
+- [x] Permisiunea de notificări se cere doar când pornești prima notificare.
 
-**Gata când:** funcționează după repornirea telefonului și în limba aleasă, iar **[TU]** ai confirmat 3 dimineți la rând.
+- [ ] **[TU]** Confirmă rezumatul de dimineață 3 zile la rând, pe telefonul tău.
+
+**Gata când:** funcționează după repornirea telefonului și în limba aleasă, iar **[TU]** ai confirmat 3 dimineți la rând. *(Repornirea și ambele limbi sunt verificate pe emulatorul cu Android 16.)*
 
 ### Faza 9: Radar
 - [ ] Hartă MapLibre + OpenFreeMap (light/dark) și ultimele 2 ore de radar, cu redare și ora cadrului.

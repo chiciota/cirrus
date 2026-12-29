@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Partly cloudy", drawn with the same proportions as WeatherIcons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:pathData="M34,21a13,13 0,1 0,0.01 0M54,34h6M34,14v-6M14,34h-6M48.1,19.9l4.3,-4.3M19.9,19.9l-4.3,-4.3M19.9,48.1l-4.3,4.3"
+        android:strokeWidth="8.5"
+        android:strokeColor="@color/widget_accent"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M26,78H74C88,78 90,54 72,52C68,32 38,32 34,54C16,54 14,78 26,78z"
+        android:strokeWidth="8.5"
+        android:strokeColor="@color/widget_primary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

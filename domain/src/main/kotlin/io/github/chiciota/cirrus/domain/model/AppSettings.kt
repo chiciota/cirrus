@@ -35,4 +35,5 @@ data class AppSettings(
     val windSpeedUnit: WindSpeedUnit = WindSpeedUnit.KMH,
     val pressureUnit: PressureUnit = PressureUnit.HPA,
     val weatherModel: WeatherModel = WeatherModel.AUTO,
+    val background: BackgroundSettings = BackgroundSettings(),
 )

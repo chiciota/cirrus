@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget colors for places where app code cannot run. They match WeatherGradients. -->
+<resources>
+    <color name="widget_light_top">#C2DFF9</color>
+    <color name="widget_light_middle">#E0EFFB</color>
+    <color name="widget_light_bottom">#F6F9FC</color>
+    <color name="widget_dark_top">#0D1B2E</color>
+    <color name="widget_dark_middle">#0F1826</color>
+    <color name="widget_dark_bottom">#0A1018</color>
+
+    <color name="widget_top">@color/widget_light_top</color>
+    <color name="widget_middle">@color/widget_light_middle</color>
+    <color name="widget_bottom">@color/widget_light_bottom</color>
+    <color name="widget_primary">#0E1822</color>
+    <color name="widget_secondary">#263746</color>
+    <color name="widget_accent">#0E4B73</color>
+</resources>

@@ -42,6 +42,7 @@ import io.github.chiciota.cirrus.data.local.AppLocaleManager
 import io.github.chiciota.cirrus.domain.model.AppLanguage
 import io.github.chiciota.cirrus.domain.model.AppSettings
 import io.github.chiciota.cirrus.domain.model.PressureUnit
+import io.github.chiciota.cirrus.domain.model.SavedPlace
 import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.WeatherModel
@@ -53,6 +54,7 @@ import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
+    places: List<SavedPlace>,
     onBack: () -> Unit,
     onSelectLanguage: (AppLanguage, onSaved: () -> Unit) -> Unit,
     onSelectTheme: (ThemePreference) -> Unit,
@@ -60,6 +62,7 @@ fun SettingsScreen(
     onSelectWindSpeedUnit: (WindSpeedUnit) -> Unit,
     onSelectPressureUnit: (PressureUnit) -> Unit,
     onSelectWeatherModel: (WeatherModel) -> Unit,
+    onChangeBackground: (BackgroundChange) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAtmospherePalette.current
@@ -135,6 +138,27 @@ fun SettingsScreen(
                     }
                 }
 
+                item(key = "place") {
+                    BackgroundPlaceSection(
+                        background = settings.background,
+                        places = places,
+                        palette = palette,
+                        onChange = onChangeBackground,
+                    )
+                }
+
+                item(key = "notifications") {
+                    NotificationsSection(
+                        settings = settings,
+                        palette = palette,
+                        onChange = onChangeBackground,
+                    )
+                }
+
+                item(key = "battery") {
+                    BatterySection(palette)
+                }
+
                 // Units
                 item(key = "units") {
                     SettingsGroup(
@@ -187,7 +211,7 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_section_model),
                         palette = palette,
                     ) {
-                        WeatherModelOptionRow(
+                        OptionRow(
                             title = stringResource(R.string.settings_model_auto),
                             description = stringResource(R.string.settings_model_auto_desc),
                             selected = settings.weatherModel == WeatherModel.AUTO,
@@ -195,7 +219,7 @@ fun SettingsScreen(
                             onClick = { onSelectWeatherModel(WeatherModel.AUTO) },
                         )
                         HorizontalDivider(color = palette.cardBorder)
-                        WeatherModelOptionRow(
+                        OptionRow(
                             title = stringResource(R.string.settings_model_ecmwf),
                             description = stringResource(R.string.settings_model_ecmwf_desc),
                             selected = settings.weatherModel == WeatherModel.ECMWF,
@@ -203,27 +227,12 @@ fun SettingsScreen(
                             onClick = { onSelectWeatherModel(WeatherModel.ECMWF) },
                         )
                         HorizontalDivider(color = palette.cardBorder)
-                        WeatherModelOptionRow(
+                        OptionRow(
                             title = stringResource(R.string.settings_model_icon),
                             description = stringResource(R.string.settings_model_icon_desc),
                             selected = settings.weatherModel == WeatherModel.ICON,
                             palette = palette,
                             onClick = { onSelectWeatherModel(WeatherModel.ICON) },
-                        )
-                    }
-                }
-
-                // Official alerts scope note
-                item(key = "alerts_note") {
-                    SettingsGroup(
-                        title = stringResource(R.string.settings_section_alerts),
-                        palette = palette,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_alerts_romania_note),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = palette.onCardSecondary,
-                            modifier = Modifier.padding(16.dp),
                         )
                     }
                 }
@@ -233,7 +242,7 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsGroup(
+internal fun SettingsGroup(
     title: String,
     palette: AtmospherePalette,
     content: @Composable () -> Unit,
@@ -259,7 +268,7 @@ private fun SettingsGroup(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> ChoiceSettingBlock(
+internal fun <T> ChoiceSettingBlock(
     label: String,
     options: List<Pair<T, String>>,
     selected: T,
@@ -314,9 +323,9 @@ private fun <T> ChoiceSettingBlock(
 }
 
 @Composable
-private fun WeatherModelOptionRow(
+internal fun OptionRow(
     title: String,
-    description: String,
+    description: String?,
     selected: Boolean,
     palette: AtmospherePalette,
     onClick: () -> Unit,
@@ -348,11 +357,13 @@ private fun WeatherModelOptionRow(
                 style = MaterialTheme.typography.titleMedium,
                 color = palette.onCardPrimary,
             )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.onCardSecondary,
-            )
+            if (description != null) {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onCardSecondary,
+                )
+            }
         }
     }
 }

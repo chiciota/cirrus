@@ -14,6 +14,7 @@ import io.github.chiciota.cirrus.domain.model.MetricKind
 import io.github.chiciota.cirrus.domain.model.SavedPlace
 import io.github.chiciota.cirrus.domain.model.SunDay
 import io.github.chiciota.cirrus.domain.model.WeatherForecast
+import io.github.chiciota.cirrus.domain.withoutOutdatedCurrent
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -28,7 +29,7 @@ object HomeUiMapper {
 
     fun mapToContent(
         place: SavedPlace,
-        forecast: WeatherForecast,
+        storedForecast: WeatherForecast,
         nowEpochMillis: Long,
         displayZoneId: ZoneId,
         isOffline: Boolean,
@@ -36,6 +37,7 @@ object HomeUiMapper {
         alerts: PlaceAlerts = PlaceAlerts(),
     ): HomeUiState.Content {
         val nowEpochSeconds = nowEpochMillis / 1_000L
+        val forecast = storedForecast.withoutOutdatedCurrent(nowEpochSeconds)
         val cityZone = OpenMeteoTimeParser.resolveZoneId(forecast.timezone, forecast.utcOffsetSeconds)
         val localNow = Instant.ofEpochSecond(nowEpochSeconds).atZone(cityZone)
         val todayDate = localNow.toLocalDate()

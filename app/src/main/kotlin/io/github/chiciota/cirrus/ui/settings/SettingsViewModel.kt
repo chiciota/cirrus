@@ -3,10 +3,14 @@ package io.github.chiciota.cirrus.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.chiciota.cirrus.background.notifications.NotificationCenter
 import io.github.chiciota.cirrus.data.local.SettingsRepository
+import io.github.chiciota.cirrus.data.repository.PlaceRepository
 import io.github.chiciota.cirrus.domain.model.AppLanguage
 import io.github.chiciota.cirrus.domain.model.AppSettings
+import io.github.chiciota.cirrus.domain.model.BackgroundSettings
 import io.github.chiciota.cirrus.domain.model.PressureUnit
+import io.github.chiciota.cirrus.domain.model.SavedPlace
 import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.WeatherModel
@@ -14,18 +18,27 @@ import io.github.chiciota.cirrus.domain.model.WindSpeedUnit
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
+    private val notificationCenter: NotificationCenter,
+    placeRepository: PlaceRepository,
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = AppSettings(),
+    )
+
+    val places: StateFlow<List<SavedPlace>> = placeRepository.observePlaces().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000L),
+        initialValue = emptyList(),
     )
 
     fun setLanguage(language: AppLanguage, onSaved: () -> Unit = {}) {
@@ -53,5 +66,17 @@ class SettingsViewModel @Inject constructor(
 
     fun setWeatherModel(model: WeatherModel) {
         viewModelScope.launch { settingsRepository.setWeatherModel(model) }
+    }
+
+    fun updateBackground(change: (BackgroundSettings) -> BackgroundSettings) {
+        viewModelScope.launch {
+            val before = settingsRepository.settings.first().background
+            val after = change(before)
+            val isMorningChanged = after.isMorningSummaryOn &&
+                (!before.isMorningSummaryOn || after.morningMinuteOfDay != before.morningMinuteOfDay)
+            // Must come first: saving the settings already schedules the next summary.
+            if (isMorningChanged) notificationCenter.onMorningTimeChosen(after.morningMinuteOfDay)
+            settingsRepository.updateBackground(change)
+        }
     }
 }

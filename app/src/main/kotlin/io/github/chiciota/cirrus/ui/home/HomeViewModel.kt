@@ -10,12 +10,15 @@ import io.github.chiciota.cirrus.data.repository.AlertRepository
 import io.github.chiciota.cirrus.data.repository.PlaceRepository
 import io.github.chiciota.cirrus.data.repository.WeatherRefreshResult
 import io.github.chiciota.cirrus.data.repository.WeatherRepository
+import io.github.chiciota.cirrus.di.DefaultDispatcher
 import io.github.chiciota.cirrus.domain.CountyLocator
 import io.github.chiciota.cirrus.domain.model.WeatherModel
 import io.github.chiciota.cirrus.ui.places.LocationErrorKind
 import java.time.Clock
 import java.time.ZoneId
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +26,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -36,6 +40,7 @@ class HomeViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val locationResolver: CurrentLocationResolver,
     private val clock: Clock,
+    @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private data class StatusOverlay(
@@ -47,6 +52,8 @@ class HomeViewModel @Inject constructor(
     )
 
     private val overlay = MutableStateFlow(StatusOverlay())
+    private var locationJob: Job? = null
+    private var locationCheckedAtMillis = 0L
 
     val screenState: StateFlow<HomeScreenState> = combine(
         placeRepository.observePlaces(),
@@ -67,7 +74,7 @@ class HomeViewModel @Inject constructor(
                     place = place,
                     content = HomeUiMapper.mapToContent(
                         place = place,
-                        forecast = forecast,
+                        storedForecast = forecast,
                         nowEpochMillis = nowEpochMillis,
                         displayZoneId = ZoneId.systemDefault(),
                         isOffline = lastFailed,
@@ -93,7 +100,7 @@ class HomeViewModel @Inject constructor(
             isLocating = status.isLocating,
             locationNotice = status.locationNotice,
         )
-    }.stateIn(
+    }.flowOn(defaultDispatcher).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = HomeScreenState(),
@@ -119,7 +126,7 @@ class HomeViewModel @Inject constructor(
                 .drop(1)
                 .collect { hasRomanianPlace -> if (hasRomanianPlace) alertRepository.refreshIfStale() }
         }
-        refreshCurrentLocationInBackgroundIfSaved()
+        refreshSavedLocation()
     }
 
     private var wasStarted = false
@@ -129,8 +136,17 @@ class HomeViewModel @Inject constructor(
      * check for new data. The first start is already covered by [init].
      */
     fun onAppForeground() {
-        if (wasStarted) refreshAllPlaces(force = false)
+        if (wasStarted) {
+            refreshAllPlaces(force = false)
+            if (clock.millis() - locationCheckedAtMillis > LOCATION_RECHECK_MILLIS) refreshSavedLocation()
+        }
         wasStarted = true
+    }
+
+    /** Opened from a widget or a notification. */
+    fun openPlace(placeId: Long, updatesLocation: Boolean) {
+        selectPlace(placeId)
+        if (updatesLocation) refreshSavedLocation()
     }
 
     fun refreshAllPlaces(
@@ -269,8 +285,11 @@ class HomeViewModel @Inject constructor(
         overlay.value = overlay.value.copy(locationNotice = null)
     }
 
-    private fun refreshCurrentLocationInBackgroundIfSaved() {
-        viewModelScope.launch {
+    /** The widget and the notifications rely on the last location seen while the app was open. */
+    private fun refreshSavedLocation() {
+        if (locationJob?.isActive == true) return
+        locationCheckedAtMillis = clock.millis()
+        locationJob = viewModelScope.launch {
             val existingCurrent = placeRepository.getPlaces().firstOrNull { it.isCurrentLocation }
                 ?: return@launch
             when (val result = locationResolver.resolve()) {
@@ -304,5 +323,9 @@ class HomeViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private companion object {
+        const val LOCATION_RECHECK_MILLIS = 30L * 60L * 1_000L
     }
 }

@@ -309,4 +309,86 @@
         <item>V</item>
         <item>NV</item>
     </string-array>
+
+    <!-- Widgets -->
+    <string name="widget_compact_name">Temperatură</string>
+    <string name="widget_compact_description">Temperatura și vremea de acum</string>
+    <string name="widget_summary_name">Rezumat</string>
+    <string name="widget_summary_description">Vremea de acum, rezumatul pe o linie și orele următoare</string>
+    <string name="widget_no_place">Deschide Cirrus și alege un oraș</string>
+    <string name="widget_no_forecast">Nicio prognoză recentă. Atinge pentru actualizare.</string>
+    <string name="widget_place_outdated">%1$s · %2$s</string>
+    <string name="widget_preview_city">București</string>
+    <string name="widget_preview_temperature">21°</string>
+    <string name="widget_preview_summary">Cu 4°C mai rece ca ieri, plouă după 17:00</string>
+    <string name="widget_preview_hour_1">13:00</string>
+    <string name="widget_preview_hour_2">14:00</string>
+    <string name="widget_preview_hour_3">15:00</string>
+    <string name="widget_preview_hour_4">16:00</string>
+    <string name="widget_preview_hour_5">17:00</string>
+    <string name="widget_preview_temperature_1">22°</string>
+    <string name="widget_preview_temperature_2">22°</string>
+    <string name="widget_preview_temperature_3">23°</string>
+    <string name="widget_preview_temperature_4">21°</string>
+    <string name="widget_preview_temperature_5">19°</string>
+
+    <!-- Notifications -->
+    <string name="channel_morning">Rezumatul de dimineață</string>
+    <string name="channel_morning_desc">O dată pe zi, la ora aleasă de tine.</string>
+    <string name="channel_thresholds">Ploaie, îngheț și vânt</string>
+    <string name="channel_thresholds_desc">Când prognoza trece de limitele alese de tine.</string>
+    <string name="channel_official">Avertizări oficiale</string>
+    <string name="channel_official_desc">Avertizări de la serviciul meteorologic național, doar pentru România.</string>
+    <string name="notify_rain_from">Plouă de la %1$s</string>
+    <string name="notify_rain_now">Plouă acum</string>
+    <string name="notify_storm_from">Furtună de la %1$s</string>
+    <string name="notify_storm_now">Furtună acum</string>
+    <string name="notify_ice_from">Polei de la %1$s</string>
+    <string name="notify_ice_now">Polei acum</string>
+    <string name="notify_snow_from">Ninge de la %1$s</string>
+    <string name="notify_snow_now">Ninge acum</string>
+    <string name="notify_frost_from">Îngheț de la %1$s</string>
+    <string name="notify_frost_now">Îngheț acum</string>
+    <string name="notify_ground_frost_from">Risc de îngheț de la %1$s</string>
+    <string name="notify_ground_frost_now">Risc de îngheț acum</string>
+    <string name="notify_wind_from">Vânt puternic de la %1$s</string>
+    <string name="notify_wind_now">Vânt puternic acum</string>
+    <string name="notify_until_time">până la %1$s</string>
+    <string name="notify_until_day">până %1$s</string>
+    <string name="notify_rain_peak">maxim %1$s/h</string>
+    <string name="notify_frost_peak">minimă %1$s</string>
+    <string name="notify_wind_peak">rafale de %1$s</string>
+    <string name="notify_official_title">%1$s: %2$s</string>
+    <string name="notify_low_high">%1$s / %2$s</string>
+    <string name="notify_forecast_from">Prognoză actualizată %1$s</string>
+
+    <!-- Widget and notification settings -->
+    <string name="settings_section_place">Locul pentru widget și notificări</string>
+    <string name="settings_place_last_known">Ultima locație cunoscută</string>
+    <string name="settings_place_last_known_desc">Se actualizează când deschizi aplicația. Cirrus nu îți verifică niciodată locația în fundal.</string>
+    <string name="settings_place_now">Acum: %1$s</string>
+    <string name="settings_place_empty">Adaugă întâi un oraș.</string>
+    <string name="settings_add_widget">Adaugă un widget</string>
+    <string name="settings_section_notifications">Notificări</string>
+    <string name="settings_morning">Rezumatul de dimineață</string>
+    <string name="settings_morning_desc">Temperaturile și rezumatul pe o linie. Poate întârzia câteva minute.</string>
+    <string name="settings_morning_time">Ora</string>
+    <string name="settings_time_confirm">Setează</string>
+    <string name="settings_time_cancel">Renunță</string>
+    <string name="settings_rain">Ploaie și ninsoare</string>
+    <string name="settings_rain_desc">Când ploaia sau ninsoarea e probabilă în următoarele 12 ore.</string>
+    <string name="settings_rain_limit">Începând de la</string>
+    <string name="settings_rain_limit_value">%1$s/h</string>
+    <string name="settings_frost">Îngheț</string>
+    <string name="settings_frost_desc">Când temperatura scade atât în următoarele 12 ore.</string>
+    <string name="settings_frost_limit">Cel mult</string>
+    <string name="settings_wind">Vânt puternic</string>
+    <string name="settings_wind_desc">Când rafalele ating pragul în următoarele 12 ore.</string>
+    <string name="settings_wind_limit">Rafale începând de la</string>
+    <string name="settings_quiet_note">Fiecare eveniment e anunțat o singură dată. Fără notificări între 22:00 și 07:00, cu excepția codului portocaliu și roșu.</string>
+    <string name="settings_notifications_blocked">Notificările sunt oprite pentru Cirrus pe acest telefon.</string>
+    <string name="settings_open_notifications">Permite notificările</string>
+    <string name="settings_section_battery">Dacă actualizările întârzie</string>
+    <string name="settings_battery_note">Unele telefoane, mai ales Xiaomi, Oppo și Samsung, opresc aplicațiile în fundal. În setările aplicației, alege baterie fără restricții și permite pornirea automată, dacă apare.</string>
+    <string name="settings_open_app_details">Deschide setările aplicației</string>
 </resources>

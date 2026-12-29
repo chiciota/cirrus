@@ -2,6 +2,7 @@ package io.github.chiciota.cirrus.data.repository
 
 import io.github.chiciota.cirrus.data.local.ForecastPayloadCodec
 import io.github.chiciota.cirrus.data.local.dao.ForecastDao
+import io.github.chiciota.cirrus.data.local.entity.ForecastMetadata
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoAirQualityApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoForecastApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoGeocodingApi
@@ -46,6 +47,8 @@ class WeatherRepository @Inject constructor(
 
     fun observeAllForecasts(): Flow<List<WeatherForecast>> =
         forecastDao.observeAllForecasts().map { entities -> entities.mapNotNull(codec::toDomain) }
+
+    fun observeForecastVersions(): Flow<List<ForecastMetadata>> = forecastDao.observeMetadata()
 
     /**
      * Refreshes the cached forecast for [place] on app open if it is missing, uses another

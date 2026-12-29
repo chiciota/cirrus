@@ -15,11 +15,21 @@ import io.github.chiciota.cirrus.data.location.AndroidReverseGeocoderBackend
 import io.github.chiciota.cirrus.data.location.LocationBackend
 import io.github.chiciota.cirrus.data.location.ReverseGeocoderBackend
 import io.github.chiciota.cirrus.domain.CountyLocator
+import javax.inject.Qualifier
 import javax.inject.Singleton
 
 private val Context.cirrusSettingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "cirrus_settings",
 )
+
+private val Context.cirrusNotificationLogDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "cirrus_notification_log",
+)
+
+/** The store that remembers which events were already announced. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class NotificationLog
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -40,6 +50,13 @@ object SettingsAndDomainModule {
     fun provideSettingsDataStore(
         @ApplicationContext context: Context,
     ): DataStore<Preferences> = context.cirrusSettingsDataStore
+
+    @Provides
+    @Singleton
+    @NotificationLog
+    fun provideNotificationLogDataStore(
+        @ApplicationContext context: Context,
+    ): DataStore<Preferences> = context.cirrusNotificationLogDataStore
 
     @Provides
     @Singleton

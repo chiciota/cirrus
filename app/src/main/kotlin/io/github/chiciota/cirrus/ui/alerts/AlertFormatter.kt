@@ -94,13 +94,17 @@ class AlertFormatter(
         }
     }
 
+    /** Only the time while it is still today, otherwise the day as well. */
+    fun timeOrMoment(epochSeconds: Long): String =
+        if (alertDay(epochSeconds, nowEpochSeconds, zone) == AlertDay.TODAY) time(epochSeconds) else moment(epochSeconds)
+
     fun momentAsTitle(epochSeconds: Long): String = capitalized(moment(epochSeconds))
 
     /** Name of a language written in the app language, e.g. "Romanian". */
     fun languageName(languageTag: String): String =
         Locale.forLanguageTag(languageTag).getDisplayLanguage(locale)
 
-    private fun time(epochSeconds: Long): String = format(epochSeconds, "HH:mm")
+    fun time(epochSeconds: Long): String = format(epochSeconds, "HH:mm")
 
     private fun localDate(epochSeconds: Long) = Instant.ofEpochSecond(epochSeconds).atZone(zone).toLocalDate()
 

@@ -1,6 +1,7 @@
 package io.github.chiciota.cirrus
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -25,6 +26,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.chiciota.cirrus.background.LaunchTarget
 import io.github.chiciota.cirrus.data.local.AppLocaleManager
 import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
@@ -48,6 +50,9 @@ import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    /** Set by a widget or a notification, cleared once the screen has followed it. */
+    private var launchTarget by mutableStateOf<LaunchTarget?>(null)
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocaleManager.wrapBaseContext(newBase))
     }
@@ -58,14 +63,29 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
+        // A restored activity still carries the old intent, which was already followed.
+        if (savedInstanceState == null) launchTarget = LaunchTarget.from(intent)
         setContent {
-            CirrusApp(activity = this)
+            CirrusApp(
+                activity = this,
+                launchTarget = launchTarget,
+                onLaunchTargetFollowed = { launchTarget = null },
+            )
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        LaunchTarget.from(intent)?.let { launchTarget = it }
     }
 }
 
 @Composable
-private fun CirrusApp(activity: ComponentActivity) {
+private fun CirrusApp(
+    activity: ComponentActivity,
+    launchTarget: LaunchTarget?,
+    onLaunchTargetFollowed: () -> Unit,
+) {
     val homeViewModel: HomeViewModel = viewModel(
         viewModelStoreOwner = activity,
         factory = activity.defaultViewModelProviderFactory,
@@ -96,6 +116,14 @@ private fun CirrusApp(activity: ComponentActivity) {
 
     var activeAtmosphere by remember { mutableStateOf<WeatherAtmosphere?>(null) }
     val backStack = rememberNavBackStack(CirrusDestination.Home)
+
+    LaunchedEffect(launchTarget) {
+        if (launchTarget == null) return@LaunchedEffect
+        while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+        homeViewModel.openPlace(launchTarget.placeId, launchTarget.updatesLocation)
+        if (launchTarget.opensAlerts) backStack.add(CirrusDestination.Alerts(launchTarget.placeId))
+        onLaunchTargetFollowed()
+    }
 
     // After a recreation on an inner screen, home has not reported its visible page yet.
     val fallbackAtmosphere = homeState.pages
@@ -247,9 +275,11 @@ private fun CirrusApp(activity: ComponentActivity) {
                                     factory = activity.defaultViewModelProviderFactory,
                                 )
                                 val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+                                val places by settingsViewModel.places.collectAsStateWithLifecycle()
 
                                 SettingsScreen(
                                     settings = settings,
+                                    places = places,
                                     onBack = {
                                         if (backStack.size > 1) backStack.removeLastOrNull()
                                     },
@@ -261,6 +291,7 @@ private fun CirrusApp(activity: ComponentActivity) {
                                     onSelectWindSpeedUnit = settingsViewModel::setWindSpeedUnit,
                                     onSelectPressureUnit = settingsViewModel::setPressureUnit,
                                     onSelectWeatherModel = settingsViewModel::setWeatherModel,
+                                    onChangeBackground = settingsViewModel::updateBackground,
                                 )
                             }
                         },

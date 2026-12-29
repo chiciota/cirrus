@@ -107,7 +107,7 @@ class HomeUiMapperTest {
         place: SavedPlace = bucharest,
     ): HomeUiState.Content = HomeUiMapper.mapToContent(
         place = place,
-        forecast = forecast,
+        storedForecast = forecast,
         nowEpochMillis = at.atZone(bucharestZone).toInstant().toEpochMilli(),
         displayZoneId = bucharestZone,
         isOffline = false,

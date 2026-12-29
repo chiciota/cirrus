@@ -2,10 +2,14 @@ package io.github.chiciota.cirrus.data.local
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.chiciota.cirrus.domain.model.AppLanguage
 import io.github.chiciota.cirrus.domain.model.AppSettings
+import io.github.chiciota.cirrus.domain.model.BackgroundSettings
 import io.github.chiciota.cirrus.domain.model.PressureUnit
 import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.ThemePreference
@@ -28,6 +32,24 @@ class SettingsRepository @Inject constructor(
             windSpeedUnit = enumByNameOrDefault(prefs[KEY_WIND_UNIT], WindSpeedUnit.KMH),
             pressureUnit = enumByNameOrDefault(prefs[KEY_PRESSURE_UNIT], PressureUnit.HPA),
             weatherModel = enumByNameOrDefault(prefs[KEY_WEATHER_MODEL], WeatherModel.AUTO),
+            background = readBackground(prefs),
+        )
+    }
+
+    private fun readBackground(prefs: Preferences): BackgroundSettings {
+        val defaults = BackgroundSettings()
+        return BackgroundSettings(
+            fixedPlaceId = prefs[KEY_BACKGROUND_PLACE],
+            isMorningSummaryOn = prefs[KEY_MORNING_ON] ?: defaults.isMorningSummaryOn,
+            morningMinuteOfDay = prefs[KEY_MORNING_MINUTE]?.takeIf { it in 0 until MINUTES_PER_DAY }
+                ?: defaults.morningMinuteOfDay,
+            areOfficialWarningsOn = prefs[KEY_OFFICIAL_ON] ?: defaults.areOfficialWarningsOn,
+            isRainAlertOn = prefs[KEY_RAIN_ON] ?: defaults.isRainAlertOn,
+            rainThreshold = enumByNameOrDefault(prefs[KEY_RAIN_LIMIT], defaults.rainThreshold),
+            isFrostAlertOn = prefs[KEY_FROST_ON] ?: defaults.isFrostAlertOn,
+            frostThreshold = enumByNameOrDefault(prefs[KEY_FROST_LIMIT], defaults.frostThreshold),
+            isWindAlertOn = prefs[KEY_WIND_ON] ?: defaults.isWindAlertOn,
+            windThreshold = enumByNameOrDefault(prefs[KEY_WIND_LIMIT], defaults.windThreshold),
         )
     }
 
@@ -63,6 +85,27 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[KEY_WEATHER_MODEL] = model.name }
     }
 
+    suspend fun updateBackground(change: (BackgroundSettings) -> BackgroundSettings) {
+        dataStore.edit { prefs ->
+            val updated = change(readBackground(prefs))
+            val fixedPlaceId = updated.fixedPlaceId
+            if (fixedPlaceId == null) {
+                prefs.remove(KEY_BACKGROUND_PLACE)
+            } else {
+                prefs[KEY_BACKGROUND_PLACE] = fixedPlaceId
+            }
+            prefs[KEY_MORNING_ON] = updated.isMorningSummaryOn
+            prefs[KEY_MORNING_MINUTE] = updated.morningMinuteOfDay
+            prefs[KEY_OFFICIAL_ON] = updated.areOfficialWarningsOn
+            prefs[KEY_RAIN_ON] = updated.isRainAlertOn
+            prefs[KEY_RAIN_LIMIT] = updated.rainThreshold.name
+            prefs[KEY_FROST_ON] = updated.isFrostAlertOn
+            prefs[KEY_FROST_LIMIT] = updated.frostThreshold.name
+            prefs[KEY_WIND_ON] = updated.isWindAlertOn
+            prefs[KEY_WIND_LIMIT] = updated.windThreshold.name
+        }
+    }
+
     private inline fun <reified T : Enum<T>> enumByNameOrDefault(raw: String?, default: T): T =
         raw?.let { name -> enumValues<T>().firstOrNull { it.name == name } } ?: default
 
@@ -73,5 +116,17 @@ class SettingsRepository @Inject constructor(
         val KEY_WIND_UNIT = stringPreferencesKey("wind_speed_unit")
         val KEY_PRESSURE_UNIT = stringPreferencesKey("pressure_unit")
         val KEY_WEATHER_MODEL = stringPreferencesKey("weather_model")
+
+        const val MINUTES_PER_DAY = 24 * 60
+        val KEY_BACKGROUND_PLACE = longPreferencesKey("background_place_id")
+        val KEY_MORNING_ON = booleanPreferencesKey("morning_summary_on")
+        val KEY_MORNING_MINUTE = intPreferencesKey("morning_summary_minute")
+        val KEY_OFFICIAL_ON = booleanPreferencesKey("official_warnings_on")
+        val KEY_RAIN_ON = booleanPreferencesKey("rain_alert_on")
+        val KEY_RAIN_LIMIT = stringPreferencesKey("rain_alert_limit")
+        val KEY_FROST_ON = booleanPreferencesKey("frost_alert_on")
+        val KEY_FROST_LIMIT = stringPreferencesKey("frost_alert_limit")
+        val KEY_WIND_ON = booleanPreferencesKey("wind_alert_on")
+        val KEY_WIND_LIMIT = stringPreferencesKey("wind_alert_limit")
     }
 }

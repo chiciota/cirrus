@@ -1,13 +1,11 @@
 package io.github.chiciota.cirrus.ui.home
 
 import io.github.chiciota.cirrus.data.local.AlertPayloadCodec
+import io.github.chiciota.cirrus.data.local.FakeForecastDao
+import io.github.chiciota.cirrus.data.local.FakePlaceDao
 import io.github.chiciota.cirrus.data.local.ForecastPayloadCodec
 import io.github.chiciota.cirrus.data.local.SettingsRepository
 import io.github.chiciota.cirrus.data.local.SettingsRepositoryTest.InMemoryPreferencesDataStore
-import io.github.chiciota.cirrus.data.local.dao.ForecastDao
-import io.github.chiciota.cirrus.data.local.dao.PlaceDao
-import io.github.chiciota.cirrus.data.local.entity.ForecastEntity
-import io.github.chiciota.cirrus.data.local.entity.ForecastMetadata
 import io.github.chiciota.cirrus.data.local.entity.PlaceEntity
 import io.github.chiciota.cirrus.data.location.CurrentLocationResolver
 import io.github.chiciota.cirrus.data.location.LocationBackend
@@ -39,10 +37,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -309,7 +304,7 @@ class HomeViewModelTest {
         )
         val content = HomeUiMapper.mapToContent(
             place = SavedPlace(1L, "Bucharest", 44.43, 26.10, "RO"),
-            forecast = iconForecast,
+            storedForecast = iconForecast,
             nowEpochMillis = fixtureClock.millis(),
             displayZoneId = ZoneId.of("Europe/Bucharest"),
             isOffline = false,
@@ -370,6 +365,7 @@ class HomeViewModelTest {
             settingsRepository = settingsRepository,
             locationResolver = locationResolver,
             clock = fixtureClock,
+            defaultDispatcher = testDispatcher,
         )
     }
 
@@ -393,58 +389,6 @@ class HomeViewModelTest {
         countryCode = "RO",
         countyCode = "RO321",
     )
-
-    private class FakePlaceDao : PlaceDao {
-        private val places = MutableStateFlow<List<PlaceEntity>>(emptyList())
-
-        override fun observePlaces(): Flow<List<PlaceEntity>> = places
-        override suspend fun getPlaces(): List<PlaceEntity> = places.value
-        override suspend fun getById(placeId: Long): PlaceEntity? =
-            places.value.firstOrNull { it.id == placeId }
-
-        override suspend fun getCurrentLocationPlace(): PlaceEntity? =
-            places.value.firstOrNull { it.isCurrentLocation }
-
-        override suspend fun upsert(place: PlaceEntity): Long {
-            val assigned = if (place.id == 0L) place.copy(id = (places.value.size + 1).toLong()) else place
-            places.value = (places.value.filterNot { it.id == assigned.id } + assigned)
-                .sortedBy { it.sortOrder }
-            return assigned.id
-        }
-
-        override suspend fun updateSortOrder(placeId: Long, sortOrder: Int) {
-            places.value = places.value.map {
-                if (it.id == placeId) it.copy(sortOrder = sortOrder) else it
-            }.sortedBy { it.sortOrder }
-        }
-
-        override suspend fun deleteById(placeId: Long) {
-            places.value = places.value.filterNot { it.id == placeId }
-        }
-    }
-
-    private class FakeForecastDao : ForecastDao {
-        private val store = MutableStateFlow<Map<Long, ForecastEntity>>(emptyMap())
-
-        override fun observeForecast(placeId: Long): Flow<ForecastEntity?> =
-            store.map { it[placeId] }
-
-        override fun observeAllForecasts(): Flow<List<ForecastEntity>> =
-            store.map { it.values.toList() }
-
-        override suspend fun getMetadata(placeId: Long): ForecastMetadata? =
-            store.value[placeId]?.let {
-                ForecastMetadata(it.placeId, it.model, it.fetchedAtEpochMillis)
-            }
-
-        override suspend fun upsert(forecast: ForecastEntity) {
-            store.value = store.value + (forecast.placeId to forecast)
-        }
-
-        override suspend fun deleteForPlace(placeId: Long) {
-            store.value = store.value - placeId
-        }
-    }
 
     private class FixtureForecastApi(private val json: Json) : OpenMeteoForecastApi {
         var failWith: Throwable? = null

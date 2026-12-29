@@ -342,6 +342,10 @@ class WeatherRepositoryTest {
         override fun observeAllForecasts(): Flow<List<ForecastEntity>> =
             store.map { it.values.toList() }
 
+        override fun observeMetadata(): Flow<List<ForecastMetadata>> = store.map { forecasts ->
+            forecasts.values.map { ForecastMetadata(it.placeId, it.model, it.fetchedAtEpochMillis) }
+        }
+
         override suspend fun getMetadata(placeId: Long): ForecastMetadata? =
             store.value[placeId]?.let {
                 ForecastMetadata(

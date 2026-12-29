@@ -4,11 +4,15 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import io.github.chiciota.cirrus.domain.model.AppLanguage
+import io.github.chiciota.cirrus.domain.model.BackgroundSettings
+import io.github.chiciota.cirrus.domain.model.FrostThreshold
 import io.github.chiciota.cirrus.domain.model.PressureUnit
+import io.github.chiciota.cirrus.domain.model.RainThreshold
 import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.WeatherModel
 import io.github.chiciota.cirrus.domain.model.WindSpeedUnit
+import io.github.chiciota.cirrus.domain.model.WindThreshold
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -16,6 +20,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class SettingsRepositoryTest {
@@ -52,6 +57,31 @@ class SettingsRepositoryTest {
         // Calling ensureDefaultLanguagePersisted again must NOT overwrite user's chosen Romanian!
         repository.ensureDefaultLanguagePersisted()
         assertEquals(AppLanguage.ROMANIAN, repository.settings.first().language)
+    }
+
+    @Test
+    fun everyNotificationIsOffAtFirstAndAllBackgroundChoicesArePersisted() = runTest {
+        val repository = SettingsRepository(InMemoryPreferencesDataStore())
+        assertEquals(BackgroundSettings(), repository.settings.first().background)
+        assertFalse(repository.settings.first().background.hasAnyNotification)
+
+        val chosen = BackgroundSettings(
+            fixedPlaceId = 7L,
+            isMorningSummaryOn = true,
+            morningMinuteOfDay = 6 * 60 + 45,
+            areOfficialWarningsOn = true,
+            isRainAlertOn = true,
+            rainThreshold = RainThreshold.HEAVY,
+            isFrostAlertOn = true,
+            frostThreshold = FrostThreshold.SEVERE,
+            isWindAlertOn = true,
+            windThreshold = WindThreshold.VIOLENT,
+        )
+        repository.updateBackground { chosen }
+        assertEquals(chosen, repository.settings.first().background)
+
+        repository.updateBackground { it.copy(fixedPlaceId = null) }
+        assertEquals(chosen.copy(fixedPlaceId = null), repository.settings.first().background)
     }
 
     internal class InMemoryPreferencesDataStore : DataStore<Preferences> {

@@ -15,6 +15,10 @@ interface ForecastDao {
     @Query("SELECT * FROM forecasts")
     fun observeAllForecasts(): Flow<List<ForecastEntity>>
 
+    /** Tells when a forecast changed without reading the whole payload. */
+    @Query("SELECT place_id, model, fetched_at_epoch_millis FROM forecasts")
+    fun observeMetadata(): Flow<List<ForecastMetadata>>
+
     @Query(
         "SELECT place_id, model, fetched_at_epoch_millis FROM forecasts WHERE place_id = :placeId LIMIT 1",
     )

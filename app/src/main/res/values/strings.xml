@@ -308,4 +308,86 @@
         <item>W</item>
         <item>NW</item>
     </string-array>
+
+    <!-- Widgets -->
+    <string name="widget_compact_name">Temperature</string>
+    <string name="widget_compact_description">Current temperature and conditions</string>
+    <string name="widget_summary_name">Summary</string>
+    <string name="widget_summary_description">Current weather, one-line summary and the next hours</string>
+    <string name="widget_no_place">Open Cirrus to choose a city</string>
+    <string name="widget_no_forecast">No recent forecast. Tap to update.</string>
+    <string name="widget_place_outdated">%1$s · %2$s</string>
+    <string name="widget_preview_city">Bucharest</string>
+    <string name="widget_preview_temperature">21°</string>
+    <string name="widget_preview_summary">4°C cooler than yesterday, rain after 17:00</string>
+    <string name="widget_preview_hour_1">13:00</string>
+    <string name="widget_preview_hour_2">14:00</string>
+    <string name="widget_preview_hour_3">15:00</string>
+    <string name="widget_preview_hour_4">16:00</string>
+    <string name="widget_preview_hour_5">17:00</string>
+    <string name="widget_preview_temperature_1">22°</string>
+    <string name="widget_preview_temperature_2">22°</string>
+    <string name="widget_preview_temperature_3">23°</string>
+    <string name="widget_preview_temperature_4">21°</string>
+    <string name="widget_preview_temperature_5">19°</string>
+
+    <!-- Notifications -->
+    <string name="channel_morning">Morning summary</string>
+    <string name="channel_morning_desc">Once a day, at the time you choose.</string>
+    <string name="channel_thresholds">Rain, frost and wind</string>
+    <string name="channel_thresholds_desc">When the forecast crosses the limits you chose.</string>
+    <string name="channel_official">Official warnings</string>
+    <string name="channel_official_desc">Warnings from the national weather service, Romania only.</string>
+    <string name="notify_rain_from">Rain from %1$s</string>
+    <string name="notify_rain_now">Rain now</string>
+    <string name="notify_storm_from">Storms from %1$s</string>
+    <string name="notify_storm_now">Storms now</string>
+    <string name="notify_ice_from">Freezing rain from %1$s</string>
+    <string name="notify_ice_now">Freezing rain now</string>
+    <string name="notify_snow_from">Snow from %1$s</string>
+    <string name="notify_snow_now">Snow now</string>
+    <string name="notify_frost_from">Frost from %1$s</string>
+    <string name="notify_frost_now">Frost now</string>
+    <string name="notify_ground_frost_from">Risk of frost from %1$s</string>
+    <string name="notify_ground_frost_now">Risk of frost now</string>
+    <string name="notify_wind_from">Strong wind from %1$s</string>
+    <string name="notify_wind_now">Strong wind now</string>
+    <string name="notify_until_time">until %1$s</string>
+    <string name="notify_until_day">until %1$s</string>
+    <string name="notify_rain_peak">max %1$s/h</string>
+    <string name="notify_frost_peak">low of %1$s</string>
+    <string name="notify_wind_peak">gusts of %1$s</string>
+    <string name="notify_official_title">%1$s: %2$s</string>
+    <string name="notify_low_high">%1$s / %2$s</string>
+    <string name="notify_forecast_from">Forecast updated %1$s</string>
+
+    <!-- Widget and notification settings -->
+    <string name="settings_section_place">Place for widget and notifications</string>
+    <string name="settings_place_last_known">Last known location</string>
+    <string name="settings_place_last_known_desc">Updates when you open the app. Cirrus never checks your location in the background.</string>
+    <string name="settings_place_now">Now: %1$s</string>
+    <string name="settings_place_empty">Add a city first.</string>
+    <string name="settings_add_widget">Add a widget</string>
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_morning">Morning summary</string>
+    <string name="settings_morning_desc">Temperatures and the one-line summary. It can arrive a few minutes late.</string>
+    <string name="settings_morning_time">Time</string>
+    <string name="settings_time_confirm">Set</string>
+    <string name="settings_time_cancel">Cancel</string>
+    <string name="settings_rain">Rain and snow</string>
+    <string name="settings_rain_desc">When rain or snow is likely in the next 12 hours.</string>
+    <string name="settings_rain_limit">Starting at</string>
+    <string name="settings_rain_limit_value">%1$s/h</string>
+    <string name="settings_frost">Frost</string>
+    <string name="settings_frost_desc">When the temperature drops this low in the next 12 hours.</string>
+    <string name="settings_frost_limit">At or below</string>
+    <string name="settings_wind">Strong wind</string>
+    <string name="settings_wind_desc">When gusts are this strong in the next 12 hours.</string>
+    <string name="settings_wind_limit">Gusts starting at</string>
+    <string name="settings_quiet_note">Each event is announced once. No notifications between 22:00 and 07:00, except code orange and red.</string>
+    <string name="settings_notifications_blocked">Notifications are turned off for Cirrus on this phone.</string>
+    <string name="settings_open_notifications">Allow notifications</string>
+    <string name="settings_section_battery">If updates arrive late</string>
+    <string name="settings_battery_note">Some phones, especially Xiaomi, Oppo and Samsung, stop apps in the background. In the app settings, set battery use to unrestricted and allow autostart if you see it.</string>
+    <string name="settings_open_app_details">Open app settings</string>
 </resources>

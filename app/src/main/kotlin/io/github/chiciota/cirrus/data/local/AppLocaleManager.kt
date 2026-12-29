@@ -68,11 +68,14 @@ object AppLocaleManager {
 
     fun wrapBaseContext(base: Context): Context {
         val language = getSavedLanguage(base)
-        val locale = Locale.forLanguageTag(language.tag)
-        Locale.setDefault(locale)
+        Locale.setDefault(Locale.forLanguageTag(language.tag))
+        return localizedContext(base, language)
+    }
+
+    /** Resources in the app language for text shown outside the app: notifications and widgets. */
+    fun localizedContext(base: Context, language: AppLanguage): Context {
         val config = Configuration(base.resources.configuration)
-        config.setLocale(locale)
-        config.setLocales(LocaleList(locale))
+        config.setLocales(LocaleList(Locale.forLanguageTag(language.tag)))
         return base.createConfigurationContext(config)
     }
 

@@ -29,71 +29,81 @@ fun WeatherConditionIcon(
     size: Dp = 28.dp,
 ) {
     Canvas(modifier = modifier.size(size)) {
-        val stroke = Stroke(
-            width = this.size.minDimension * 0.085f,
-            cap = StrokeCap.Round,
-            join = StrokeJoin.Round,
-        )
-        when (weatherCode) {
-            0, 1 -> if (isDay) {
-                drawSun(color = accentTint, stroke = stroke, scale = 1f, centerOffset = Offset.Zero)
+        drawWeatherCondition(weatherCode, isDay, tint, accentTint)
+    }
+}
+
+/** Fills the whole drawing area. Also used to draw the icons of the home screen widget. */
+fun DrawScope.drawWeatherCondition(
+    weatherCode: Int?,
+    isDay: Boolean,
+    tint: Color,
+    accentTint: Color,
+) {
+    val stroke = Stroke(
+        width = size.minDimension * 0.085f,
+        cap = StrokeCap.Round,
+        join = StrokeJoin.Round,
+    )
+    when (weatherCode) {
+        0, 1 -> if (isDay) {
+            drawSun(color = accentTint, stroke = stroke, scale = 1f, centerOffset = Offset.Zero)
+        } else {
+            drawCrescentMoon(color = accentTint, stroke = stroke)
+        }
+
+        2 -> {
+            if (isDay) {
+                drawSun(
+                    color = accentTint,
+                    stroke = stroke,
+                    scale = 0.62f,
+                    centerOffset = Offset(-size.width * 0.16f, -size.height * 0.16f),
+                )
             } else {
-                drawCrescentMoon(color = accentTint, stroke = stroke)
-            }
-
-            2 -> {
-                if (isDay) {
-                    drawSun(
-                        color = accentTint,
-                        stroke = stroke,
-                        scale = 0.62f,
-                        centerOffset = Offset(-this.size.width * 0.16f, -this.size.height * 0.16f),
-                    )
-                } else {
-                    drawCrescentMoon(
-                        color = accentTint,
-                        stroke = stroke,
-                        scale = 0.58f,
-                        centerOffset = Offset(-this.size.width * 0.16f, -this.size.height * 0.16f),
-                    )
-                }
-                drawCloud(color = tint, stroke = stroke, yShift = this.size.height * 0.10f)
-            }
-
-            3 -> drawCloud(color = tint, stroke = stroke, yShift = 0f)
-
-            45, 48 -> {
-                drawCloud(color = tint, stroke = stroke, yShift = -this.size.height * 0.08f)
-                drawFogLines(color = accentTint, strokeWidth = stroke.width)
-            }
-
-            51, 53, 55, 61, 63, 65, 80, 81, 82 -> {
-                drawCloud(color = tint, stroke = stroke, yShift = -this.size.height * 0.10f)
-                drawRainDrops(color = accentTint, strokeWidth = stroke.width)
-            }
-
-            56, 57, 66, 67 -> {
-                drawCloud(color = tint, stroke = stroke, yShift = -this.size.height * 0.10f)
-                drawRainDrops(color = accentTint, strokeWidth = stroke.width, count = 2)
-                drawSnowDot(
-                    color = tint,
-                    center = Offset(this.size.width * 0.68f, this.size.height * 0.80f),
-                    radius = this.size.minDimension * 0.06f,
+                drawCrescentMoon(
+                    color = accentTint,
+                    stroke = stroke,
+                    scale = 0.58f,
+                    centerOffset = Offset(-size.width * 0.16f, -size.height * 0.16f),
                 )
             }
-
-            71, 73, 75, 77, 85, 86 -> {
-                drawCloud(color = tint, stroke = stroke, yShift = -this.size.height * 0.10f)
-                drawSnowFlakes(color = accentTint, radius = this.size.minDimension * 0.055f)
-            }
-
-            95, 96, 99 -> {
-                drawCloud(color = tint, stroke = stroke, yShift = -this.size.height * 0.12f)
-                drawLightning(color = accentTint, stroke = stroke)
-            }
-
-            else -> drawCloud(color = tint, stroke = stroke, yShift = 0f)
+            drawCloud(color = tint, stroke = stroke, yShift = size.height * 0.10f)
         }
+
+        3 -> drawCloud(color = tint, stroke = stroke, yShift = 0f)
+
+        45, 48 -> {
+            drawCloud(color = tint, stroke = stroke, yShift = -size.height * 0.08f)
+            drawFogLines(color = accentTint, strokeWidth = stroke.width)
+        }
+
+        51, 53, 55, 61, 63, 65, 80, 81, 82 -> {
+            drawCloud(color = tint, stroke = stroke, yShift = -size.height * 0.10f)
+            drawRainDrops(color = accentTint, strokeWidth = stroke.width)
+        }
+
+        56, 57, 66, 67 -> {
+            drawCloud(color = tint, stroke = stroke, yShift = -size.height * 0.10f)
+            drawRainDrops(color = accentTint, strokeWidth = stroke.width, count = 2)
+            drawSnowDot(
+                color = tint,
+                center = Offset(size.width * 0.68f, size.height * 0.80f),
+                radius = size.minDimension * 0.06f,
+            )
+        }
+
+        71, 73, 75, 77, 85, 86 -> {
+            drawCloud(color = tint, stroke = stroke, yShift = -size.height * 0.10f)
+            drawSnowFlakes(color = accentTint, radius = size.minDimension * 0.055f)
+        }
+
+        95, 96, 99 -> {
+            drawCloud(color = tint, stroke = stroke, yShift = -size.height * 0.12f)
+            drawLightning(color = accentTint, stroke = stroke)
+        }
+
+        else -> drawCloud(color = tint, stroke = stroke, yShift = 0f)
     }
 }
 
