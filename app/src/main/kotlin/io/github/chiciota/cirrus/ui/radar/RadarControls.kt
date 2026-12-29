@@ -2,6 +2,7 @@ package io.github.chiciota.cirrus.ui.radar
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.domain.model.RadarFrame
 import io.github.chiciota.cirrus.ui.components.PlayPauseIcon
+import io.github.chiciota.cirrus.ui.components.PressDepth
+import io.github.chiciota.cirrus.ui.components.pressScale
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import java.time.Instant
 import java.time.ZoneId
@@ -124,12 +127,17 @@ private fun PlayButton(
     onClick: () -> Unit,
 ) {
     val label = stringResource(if (isPlaying) R.string.radar_pause_cd else R.string.radar_play_cd)
+    val interactionSource = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
+        interactionSource = interactionSource,
         enabled = isEnabled,
         shape = CircleShape,
         color = if (isEnabled) palette.accent else palette.onCardSecondary.copy(alpha = 0.16f),
-        modifier = Modifier.size(52.dp).semantics { contentDescription = label },
+        modifier = Modifier
+            .pressScale(interactionSource, PressDepth.BUTTON)
+            .size(52.dp)
+            .semantics { contentDescription = label },
     ) {
         Box(contentAlignment = Alignment.Center) {
             PlayPauseIcon(

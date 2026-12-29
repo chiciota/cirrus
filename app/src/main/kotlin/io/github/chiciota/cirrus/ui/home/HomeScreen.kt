@@ -11,6 +11,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -51,15 +52,11 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,9 +67,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -99,11 +96,15 @@ import io.github.chiciota.cirrus.ui.alerts.AlertsUnavailableNote
 import io.github.chiciota.cirrus.ui.alerts.rememberAlertFormatter
 import io.github.chiciota.cirrus.ui.components.ChevronRightIcon
 import io.github.chiciota.cirrus.ui.components.CirrusMotion
+import io.github.chiciota.cirrus.ui.components.LocationButton
 import io.github.chiciota.cirrus.ui.components.LocationPinIcon
 import io.github.chiciota.cirrus.ui.components.OfflineCloudIcon
 import io.github.chiciota.cirrus.ui.components.PlacesListIcon
 import io.github.chiciota.cirrus.ui.components.RadarIcon
 import io.github.chiciota.cirrus.ui.components.SettingsGearIcon
+import io.github.chiciota.cirrus.ui.components.SoftButton
+import io.github.chiciota.cirrus.ui.components.SoftIconButton
+import io.github.chiciota.cirrus.ui.components.SoftTextButton
 import io.github.chiciota.cirrus.ui.components.SummaryFormatter
 import io.github.chiciota.cirrus.ui.components.TemperatureRangeBar
 import io.github.chiciota.cirrus.ui.components.WeatherConditionIcon
@@ -111,6 +112,7 @@ import io.github.chiciota.cirrus.ui.components.WeatherFormatter
 import io.github.chiciota.cirrus.ui.components.WmoWeatherResources
 import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.glidingItem
+import io.github.chiciota.cirrus.ui.components.pressNudge
 import io.github.chiciota.cirrus.ui.components.pressScale
 import io.github.chiciota.cirrus.ui.components.rememberWeatherFormatter
 import io.github.chiciota.cirrus.ui.components.scrolledPixels
@@ -378,6 +380,7 @@ private fun WeatherContentState(
         if (content.hourly.isNotEmpty()) {
             section(key = "hourly_24h") {
                 HourlyForecastSection(
+                    placeId = content.place.id,
                     items = content.hourly,
                     formatter = formatter,
                     palette = palette,
@@ -399,6 +402,7 @@ private fun WeatherContentState(
         if (content.daily.isNotEmpty()) {
             section(key = "daily_list") {
                 DailyForecastSection(
+                    placeId = content.place.id,
                     items = content.daily,
                     formatter = formatter,
                     palette = palette,
@@ -461,14 +465,14 @@ private fun TopActionButtons(
     onOpenSettings: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onOpenPlaces, modifier = Modifier.size(48.dp)) {
+        SoftIconButton(onClick = onOpenPlaces) {
             val cd = stringResource(R.string.home_places_cd)
             PlacesListIcon(
                 tint = palette.onBackdropPrimary,
                 modifier = Modifier.semantics { contentDescription = cd },
             )
         }
-        IconButton(onClick = onOpenSettings, modifier = Modifier.size(48.dp)) {
+        SoftIconButton(onClick = onOpenSettings) {
             val cd = stringResource(R.string.home_settings_cd)
             SettingsGearIcon(
                 tint = palette.onBackdropPrimary,
@@ -620,7 +624,7 @@ private fun LocationNoticeCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.onCardSecondary,
             )
-            TextButton(
+            SoftTextButton(
                 onClick = onSearchManual,
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
                 modifier = Modifier.heightIn(min = 48.dp),
@@ -704,7 +708,7 @@ private fun SummaryHighlightCard(
     palette: AtmospherePalette,
 ) {
     val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.ENGLISH
+    val locale = LocalResources.current.configuration.locales[0] ?: Locale.ENGLISH
     val summaryText = remember(summary, temperatureUnit, locale, context) {
         SummaryFormatter.format(
             context = context,
@@ -753,11 +757,17 @@ private fun ChartSectionHeader(
     onOpenChart: () -> Unit,
 ) {
     val label = stringResource(R.string.home_temperature_chart_cd, title)
+    val interactionSource = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClick = onOpenChart)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                role = Role.Button,
+                onClick = onOpenChart,
+            )
             .heightIn(min = 48.dp)
             .clearAndSetSemantics {
                 contentDescription = label
@@ -771,7 +781,10 @@ private fun ChartSectionHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         SectionTitle(text = title, palette = palette)
-        ChevronRightIcon(tint = palette.onBackdropSecondary)
+        ChevronRightIcon(
+            tint = palette.onBackdropSecondary,
+            modifier = Modifier.pressNudge(interactionSource),
+        )
     }
 }
 
@@ -787,6 +800,7 @@ internal fun SectionTitle(text: String, palette: AtmospherePalette) {
 
 @Composable
 private fun HourlyForecastSection(
+    placeId: Long,
     items: List<HourlyForecastItem>,
     formatter: WeatherFormatter,
     palette: AtmospherePalette,
@@ -804,6 +818,10 @@ private fun HourlyForecastSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .pressScale(interactionSource)
+                .sharedPanel(
+                    metricPanelKey(placeId, MetricKind.TEMPERATURE, startsWithDays = false),
+                    RoundedCornerShape(24.dp),
+                )
                 .openOnTap(interactionSource, onOpenChart),
         ) {
             LazyRow(
@@ -942,7 +960,7 @@ private fun NewVersionCard(
                     stringResource(R.string.update_open) to onOpen,
                     stringResource(R.string.update_dismiss) to onDismiss,
                 ).forEach { (label, onClick) ->
-                    TextButton(
+                    SoftTextButton(
                         onClick = onClick,
                         contentPadding = PaddingValues(0.dp),
                         modifier = Modifier.heightIn(min = 48.dp),
@@ -996,13 +1014,17 @@ private fun RadarEntryCard(
                     color = palette.onCardSecondary,
                 )
             }
-            ChevronRightIcon(tint = palette.onCardSecondary)
+            ChevronRightIcon(
+                tint = palette.onCardSecondary,
+                modifier = Modifier.pressNudge(interactionSource),
+            )
         }
     }
 }
 
 @Composable
 private fun DailyForecastSection(
+    placeId: Long,
     items: List<DailyForecastItem>,
     formatter: WeatherFormatter,
     palette: AtmospherePalette,
@@ -1021,6 +1043,10 @@ private fun DailyForecastSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .pressScale(interactionSource)
+                .sharedPanel(
+                    metricPanelKey(placeId, MetricKind.TEMPERATURE, startsWithDays = true),
+                    RoundedCornerShape(24.dp),
+                )
                 .openOnTap(interactionSource, onOpenChart),
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -1389,14 +1415,7 @@ private fun ErrorWeatherState(
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Button(
-                onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = palette.accent,
-                    contentColor = palette.onAccent,
-                ),
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) {
+            SoftButton(onClick = onRetry, isPrimary = true, palette = palette) {
                 Text(text = stringResource(R.string.action_retry))
             }
         }
@@ -1423,7 +1442,7 @@ private fun EmptyCityState(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
         ) {
-            IconButton(onClick = onOpenSettings, modifier = Modifier.size(48.dp)) {
+            SoftIconButton(onClick = onOpenSettings) {
                 val cd = stringResource(R.string.home_settings_cd)
                 SettingsGearIcon(
                     tint = palette.onBackdropPrimary,
@@ -1459,39 +1478,20 @@ private fun EmptyCityState(
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Button(
+            SoftButton(
                 onClick = onSearchCity,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = palette.accent,
-                    contentColor = palette.onAccent,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth(0.82f)
-                    .heightIn(min = 48.dp),
+                isPrimary = true,
+                palette = palette,
+                modifier = Modifier.fillMaxWidth(0.82f),
             ) {
                 Text(text = stringResource(R.string.action_search_city))
             }
-            FilledTonalButton(
+            LocationButton(
+                isLocating = isLocating,
+                palette = palette,
                 onClick = onUseCurrentLocation,
-                enabled = !isLocating,
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = palette.cardSurface,
-                    contentColor = palette.onCardPrimary,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth(0.82f)
-                    .heightIn(min = 48.dp),
-            ) {
-                LocationPinIcon(tint = palette.accent)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = if (isLocating) {
-                        stringResource(R.string.location_locating)
-                    } else {
-                        stringResource(R.string.action_use_current_location)
-                    },
-                )
-            }
+                modifier = Modifier.fillMaxWidth(0.82f),
+            )
 
             locationNotice?.let { err ->
                 val msgRes = when (err) {

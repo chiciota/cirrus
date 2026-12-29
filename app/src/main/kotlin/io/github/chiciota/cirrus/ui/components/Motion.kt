@@ -5,16 +5,17 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VisibilityThreshold
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.interaction.InteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -28,13 +29,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
 /**
- * The app's whole motion vocabulary: a card that opens into its detail panel, charts that draw
- * themselves once, a soft press, and short fades. There is no weather animation.
+ * The app's whole motion vocabulary: a card that opens into its detail panel, screens that glide in
+ * over the sky, charts that draw themselves once, a soft press, and short fades. There is no
+ * weather animation.
  *
  * Compose scales every duration by the system animator setting, so all of this turns into instant
  * changes when the user removes animations in Android settings.
@@ -45,11 +47,39 @@ object CirrusMotion {
     const val CHART_REVEAL_MS = 700
     const val FADE_IN_MS = 220
     const val FADE_OUT_MS = 110
+    private const val GLIDE_MS = 420
 
-    /** Outgoing content leaves first, so two screens of text never overlap over the shared sky. */
-    fun screenTransition(): ContentTransform =
+    /** For a card that opens into its own screen: the panel does the moving, the rest only fades. */
+    fun panelTransition(): ContentTransform =
         fadeIn(tween(FADE_IN_MS, delayMillis = FADE_OUT_MS / 2, easing = EaseOut)) togetherWith
             fadeOut(tween(FADE_OUT_MS, easing = EaseOut))
+
+    /**
+     * For screens that no card opens into, such as settings: they glide in over the still sky, and
+     * going back is the same way in reverse. The old content leaves first, so two screens of text
+     * never overlap. Only layers move, so nothing is measured or drawn again on the way.
+     */
+    fun pageTransition(isBack: Boolean): ContentTransform {
+        val direction = if (isBack) -1 else 1
+        val enter = tween<Float>(FADE_IN_MS, delayMillis = FADE_OUT_MS / 2, easing = EaseOut)
+        val glide = tween<IntOffset>(GLIDE_MS, delayMillis = FADE_OUT_MS / 2, easing = EaseOut)
+        val leave = tween<IntOffset>(FADE_OUT_MS, easing = EaseOut)
+        return (fadeIn(enter) + slideInHorizontally(glide) { direction * it / 5 }) togetherWith
+            (fadeOut(tween(FADE_OUT_MS, easing = EaseOut)) + slideOutHorizontally(leave) { -direction * it / 16 })
+    }
+
+    /**
+     * Going back with the finger still on the screen, so this runs at the finger's speed and can be
+     * turned around. The page follows the finger and hands over halfway, instead of vanishing at the
+     * first touch as the quick exit of [pageTransition] would.
+     */
+    fun draggedPageTransition(): ContentTransform {
+        val half = GLIDE_MS / 2
+        val glide = tween<IntOffset>(GLIDE_MS, easing = LinearOutSlowInEasing)
+        val enter = fadeIn(tween(half, delayMillis = half, easing = LinearEasing)) + slideInHorizontally(glide) { -it / 8 }
+        val exit = fadeOut(tween(half, easing = LinearEasing)) + slideOutHorizontally(glide) { it / 5 }
+        return enter togetherWith exit
+    }
 
     fun <T> contentSwap(): AnimatedContentTransitionScope<T>.() -> ContentTransform = {
         fadeIn(tween(FADE_IN_MS, easing = EaseOut)) togetherWith fadeOut(tween(FADE_OUT_MS))
@@ -86,23 +116,6 @@ fun Modifier.sharedPanel(key: Any, shape: RoundedCornerShape): Modifier {
     }
 }
 
-@Composable
-fun Modifier.pressScale(interactionSource: InteractionSource): Modifier {
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale = animateFloatAsState(
-        targetValue = if (pressed) PRESSED_SCALE else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
-        label = "pressScale",
-    )
-    return graphicsLayer {
-        scaleX = scale.value
-        scaleY = scale.value
-    }
-}
-
 /**
  * Progress from 0 to 1 that plays once and stays at 1 after navigation or rotation. Read it only
  * while drawing, so the animation never recomposes or re-measures anything.
@@ -132,5 +145,3 @@ fun LazyItemScope.glidingItem(): Modifier = Modifier.animateItem(
     fadeInSpec = tween(CirrusMotion.FADE_IN_MS, easing = CirrusMotion.EaseOut),
     fadeOutSpec = tween(CirrusMotion.FADE_OUT_MS),
 )
-
-private const val PRESSED_SCALE = 0.97f

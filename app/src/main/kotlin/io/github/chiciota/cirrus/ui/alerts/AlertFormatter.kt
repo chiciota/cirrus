@@ -3,7 +3,6 @@ package io.github.chiciota.cirrus.ui.alerts
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.domain.model.AlertHazard
@@ -117,7 +116,7 @@ class AlertFormatter(
 @Composable
 fun rememberAlertFormatter(zone: ZoneId, nowEpochSeconds: Long): AlertFormatter {
     val resources = LocalResources.current
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.ENGLISH
+    val locale = resources.configuration.locales[0] ?: Locale.ENGLISH
     return remember(resources, locale, zone, nowEpochSeconds) {
         AlertFormatter(resources, locale, zone, nowEpochSeconds)
     }

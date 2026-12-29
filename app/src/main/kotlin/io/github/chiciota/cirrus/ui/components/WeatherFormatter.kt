@@ -3,7 +3,6 @@ package io.github.chiciota.cirrus.ui.components
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.domain.UnitConversions
@@ -338,6 +337,6 @@ private const val HALF_OF_LAST_DIGIT = 0.05
 @Composable
 fun rememberWeatherFormatter(settings: AppSettings): WeatherFormatter {
     val resources = LocalResources.current
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.ENGLISH
+    val locale = resources.configuration.locales[0] ?: Locale.ENGLISH
     return remember(resources, settings, locale) { WeatherFormatter(resources, settings, locale) }
 }

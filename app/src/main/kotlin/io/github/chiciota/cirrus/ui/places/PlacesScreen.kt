@@ -4,25 +4,24 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -30,9 +29,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -66,10 +62,13 @@ import io.github.chiciota.cirrus.ui.components.BackTopBar
 import io.github.chiciota.cirrus.ui.components.ChevronDownIcon
 import io.github.chiciota.cirrus.ui.components.ChevronUpIcon
 import io.github.chiciota.cirrus.ui.components.DeleteIcon
+import io.github.chiciota.cirrus.ui.components.LocationButton
 import io.github.chiciota.cirrus.ui.components.LocationPinIcon
+import io.github.chiciota.cirrus.ui.components.SoftIconButton
 import io.github.chiciota.cirrus.ui.components.WeatherConditionIcon
 import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.glidingItem
+import io.github.chiciota.cirrus.ui.components.pressScale
 import io.github.chiciota.cirrus.ui.components.scrolledPixels
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
@@ -171,31 +170,15 @@ fun PlacesScreen(
 
                 item(key = "current_location_btn") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(
+                        LocationButton(
+                            isLocating = uiState.isLocating,
+                            palette = palette,
                             onClick = {
                                 permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
                             },
-                            enabled = !uiState.isLocating,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = palette.cardSurface,
-                                contentColor = palette.onCardPrimary,
-                            ),
                             shape = RoundedCornerShape(18.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 50.dp),
-                        ) {
-                            LocationPinIcon(tint = palette.accent)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = if (uiState.isLocating) {
-                                    stringResource(R.string.location_locating)
-                                } else {
-                                    stringResource(R.string.action_use_current_location)
-                                },
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
+                            modifier = Modifier.fillMaxWidth(),
+                        )
 
                         uiState.locationError?.let { errorKind ->
                             val msgRes = when (errorKind) {
@@ -315,7 +298,7 @@ fun PlacesScreen(
 @Composable
 private fun ClearSearchButton(palette: AtmospherePalette, onClick: () -> Unit) {
     val label = stringResource(R.string.places_search_clear_cd)
-    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+    SoftIconButton(onClick = onClick) {
         DeleteIcon(
             tint = palette.onCardSecondary,
             modifier = Modifier.semantics { contentDescription = label },
@@ -362,6 +345,7 @@ private fun SearchResultRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     val regionSubtitle = listOfNotNull(result.admin1, result.country)
         .filter { it.isNotBlank() }
         .joinToString(", ")
@@ -372,8 +356,13 @@ private fun SearchResultRow(
         border = BorderStroke(1.dp, palette.cardBorder),
         modifier = modifier
             .fillMaxWidth()
+            .pressScale(interactionSource)
             .clip(RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = onClick,
+            ),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -412,14 +401,20 @@ private fun SavedPlaceRow(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = palette.cardSurface,
         border = BorderStroke(1.dp, palette.cardBorder),
         modifier = modifier
             .fillMaxWidth()
+            .pressScale(interactionSource)
             .clip(RoundedCornerShape(20.dp))
-            .clickable(onClick = onSelect),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = onSelect,
+            ),
     ) {
         Row(
             modifier = Modifier
@@ -478,7 +473,7 @@ private fun SavedPlaceRow(
             }
 
             if (canMoveUp) {
-                IconButton(onClick = onMoveUp, modifier = Modifier.size(48.dp)) {
+                SoftIconButton(onClick = onMoveUp) {
                     val cd = stringResource(R.string.places_move_up_cd)
                     ChevronUpIcon(
                         tint = palette.onCardSecondary,
@@ -487,7 +482,7 @@ private fun SavedPlaceRow(
                 }
             }
             if (canMoveDown) {
-                IconButton(onClick = onMoveDown, modifier = Modifier.size(48.dp)) {
+                SoftIconButton(onClick = onMoveDown) {
                     val cd = stringResource(R.string.places_move_down_cd)
                     ChevronDownIcon(
                         tint = palette.onCardSecondary,
@@ -495,7 +490,7 @@ private fun SavedPlaceRow(
                     )
                 }
             }
-            IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
+            SoftIconButton(onClick = onDelete) {
                 val cd = stringResource(R.string.places_delete_cd)
                 DeleteIcon(
                     tint = palette.onCardSecondary,

@@ -27,7 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +56,7 @@ import io.github.chiciota.cirrus.domain.model.SavedPlace
 import io.github.chiciota.cirrus.ui.components.BackTopBar
 import io.github.chiciota.cirrus.ui.components.CirrusMotion
 import io.github.chiciota.cirrus.ui.components.RecenterIcon
+import io.github.chiciota.cirrus.ui.components.SoftTextButton
 import io.github.chiciota.cirrus.ui.components.sharedPanel
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
@@ -279,7 +279,7 @@ private fun RadarProblem(
                 modifier = Modifier.padding(bottom = if (canRetry) 0.dp else 10.dp),
             )
             if (canRetry) {
-                TextButton(
+                SoftTextButton(
                     onClick = onRetry,
                     contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
                     modifier = Modifier.heightIn(min = 48.dp),

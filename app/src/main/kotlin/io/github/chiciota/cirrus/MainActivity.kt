@@ -161,9 +161,9 @@ private fun CirrusApp(
                 CompositionLocalProvider(LocalSharedTransitionScope provides this) {
                     NavDisplay(
                         backStack = backStack,
-                        transitionSpec = { CirrusMotion.screenTransition() },
-                        popTransitionSpec = { CirrusMotion.screenTransition() },
-                        predictivePopTransitionSpec = { CirrusMotion.screenTransition() },
+                        transitionSpec = { CirrusMotion.pageTransition(isBack = false) },
+                        popTransitionSpec = { CirrusMotion.pageTransition(isBack = true) },
+                        predictivePopTransitionSpec = { CirrusMotion.draggedPageTransition() },
                         onBack = {
                             if (backStack.size > 1) {
                                 backStack.removeLastOrNull()
@@ -228,7 +228,7 @@ private fun CirrusApp(
                                 )
                             }
 
-                            entry<CirrusDestination.Alerts> { destination ->
+                            entry<CirrusDestination.Alerts>(metadata = OpensFromCard) { destination ->
                                 AlertsScreen(
                                     placeId = destination.placeId,
                                     content = homeState.pages
@@ -241,7 +241,7 @@ private fun CirrusApp(
                                 )
                             }
 
-                            entry<CirrusDestination.Radar> { destination ->
+                            entry<CirrusDestination.Radar>(metadata = OpensFromCard) { destination ->
                                 val radarViewModel: RadarViewModel = viewModel(
                                     factory = activity.defaultViewModelProviderFactory,
                                 )
@@ -270,7 +270,7 @@ private fun CirrusApp(
                                 )
                             }
 
-                            entry<CirrusDestination.MetricDetail> { destination ->
+                            entry<CirrusDestination.MetricDetail>(metadata = OpensFromCard) { destination ->
                                 val detailViewModel: MetricDetailViewModel = viewModel(
                                     factory = activity.defaultViewModelProviderFactory,
                                 )
@@ -359,8 +359,13 @@ private fun CirrusApp(
                                 val settingsViewModel: SettingsViewModel = viewModel(
                                     factory = activity.defaultViewModelProviderFactory,
                                 )
-                                val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
-                                val places by settingsViewModel.places.collectAsStateWithLifecycle()
+                                val readSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
+                                val readPlaces by settingsViewModel.places.collectAsStateWithLifecycle()
+                                // Home already knows both, so the first frame is the right one.
+                                val settings = readSettings ?: homeState.settings
+                                val places = readPlaces ?: homeState.pages.map { it.place }
+                                val isKnown = homeState.isLoaded || (readSettings != null && readPlaces != null)
+                                if (!isKnown) return@entry
 
                                 SettingsScreen(
                                     settings = settings,
@@ -394,3 +399,9 @@ private fun CirrusApp(
         }
     }
 }
+
+/** Screens whose main panel grows out of the card that was tapped, and shrinks back into it. */
+private val OpensFromCard =
+    NavDisplay.transitionSpec { CirrusMotion.panelTransition() } +
+        NavDisplay.popTransitionSpec { CirrusMotion.panelTransition() } +
+        NavDisplay.predictivePopTransitionSpec { CirrusMotion.panelTransition() }

@@ -29,16 +29,17 @@ class SettingsViewModel @Inject constructor(
     placeRepository: PlaceRepository,
 ) : ViewModel() {
 
-    val settings: StateFlow<AppSettings> = settingsRepository.settings.stateIn(
+    // Null until read. The screen must not open on default values and then animate to the real ones.
+    val settings: StateFlow<AppSettings?> = settingsRepository.settings.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
-        initialValue = AppSettings(),
+        initialValue = null,
     )
 
-    val places: StateFlow<List<SavedPlace>> = placeRepository.observePlaces().stateIn(
+    val places: StateFlow<List<SavedPlace>?> = placeRepository.observePlaces().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
-        initialValue = emptyList(),
+        initialValue = null,
     )
 
     fun setLanguage(language: AppLanguage, onSaved: () -> Unit = {}) {

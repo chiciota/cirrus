@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,9 +20,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -33,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -52,6 +49,7 @@ import io.github.chiciota.cirrus.domain.model.WeatherModel
 import io.github.chiciota.cirrus.domain.model.WindSpeedUnit
 import io.github.chiciota.cirrus.ui.about.EntryRow
 import io.github.chiciota.cirrus.ui.components.BackTopBar
+import io.github.chiciota.cirrus.ui.components.ChoiceChip
 import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.scrolledPixels
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
@@ -306,8 +304,6 @@ internal fun <T> ChoiceSettingBlock(
     palette: AtmospherePalette,
     onSelect: (T) -> Unit,
 ) {
-    val selectedContent = palette.onAccent
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -320,33 +316,16 @@ internal fun <T> ChoiceSettingBlock(
             color = palette.onCardPrimary,
         )
         FlowRow(
+            modifier = Modifier.selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             options.forEach { (value, text) ->
-                val isSelected = value == selected
-                FilterChip(
-                    selected = isSelected,
-                    onClick = { onSelect(value) },
-                    label = {
-                        Text(
-                            text = text,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = Color.Transparent,
-                        labelColor = palette.onCardPrimary,
-                        selectedContainerColor = palette.accent,
-                        selectedLabelColor = selectedContent,
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = isSelected,
-                        borderColor = palette.cardBorder,
-                        selectedBorderColor = palette.accent,
-                    ),
-                    modifier = Modifier.heightIn(min = 48.dp),
+                ChoiceChip(
+                    text = text,
+                    isSelected = value == selected,
+                    palette = palette,
+                    onSelect = { onSelect(value) },
                 )
             }
         }

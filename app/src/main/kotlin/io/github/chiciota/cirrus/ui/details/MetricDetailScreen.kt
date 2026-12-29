@@ -119,7 +119,7 @@ fun MetricDetailScreen(
                 border = BorderStroke(1.dp, palette.cardBorder),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .sharedPanel(metricPanelKey(placeId, kind), PanelShape),
+                    .sharedPanel(metricPanelKey(placeId, kind, startsWithDays), PanelShape),
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     MetricHeader(

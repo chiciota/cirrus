@@ -64,7 +64,8 @@ import kotlin.math.roundToInt
 val MetricCardShape = RoundedCornerShape(22.dp)
 
 /** Key shared by a card and its detail panel, so one can morph into the other. */
-fun metricPanelKey(placeId: Long, kind: MetricKind): String = "metric-$placeId-$kind"
+fun metricPanelKey(placeId: Long, kind: MetricKind, startsWithDays: Boolean = false): String =
+    "metric-$placeId-$kind-$startsWithDays"
 
 /** Two cards next to each other, or one below the other when the text needs the whole width. */
 @Composable

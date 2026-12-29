@@ -1,10 +1,16 @@
 package io.github.chiciota.cirrus.ui.components
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -211,6 +217,7 @@ fun RecenterIcon(
     }
 }
 
+/** Two bars that lean together into a triangle, so one state visibly turns into the other. */
 @Composable
 fun PlayPauseIcon(
     isPlaying: Boolean,
@@ -218,33 +225,47 @@ fun PlayPauseIcon(
     modifier: Modifier = Modifier,
     size: Dp = 22.dp,
 ) {
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        if (isPlaying) {
-            listOf(0.34f, 0.66f).forEach { x ->
-                drawLine(
-                    color = tint,
-                    start = Offset(w * x, h * 0.24f),
-                    end = Offset(w * x, h * 0.76f),
-                    strokeWidth = w * 0.15f,
-                    cap = StrokeCap.Round,
-                )
+    val pause = animateFloatAsState(
+        targetValue = if (isPlaying) 1f else 0f,
+        animationSpec = spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow),
+        label = "playPause",
+    )
+    Spacer(
+        modifier = modifier.size(size).drawWithCache {
+            val shape = Path()
+            val side = this.size.width
+            val stroke = Stroke(width = side * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            onDrawBehind {
+                shape.rewind()
+                for (part in PlayPauseParts) {
+                    part.forEachIndexed { index, (play, paused) ->
+                        val point = lerp(play, paused, pause.value) * side
+                        if (index == 0) shape.moveTo(point.x, point.y) else shape.lineTo(point.x, point.y)
+                    }
+                    shape.close()
+                }
+                drawPath(shape, color = tint)
+                drawPath(shape, color = tint, style = stroke)
             }
-        } else {
-            // Shifted right, because a triangle centered by its box looks too far left.
-            val triangle = Path().apply {
-                moveTo(w * 0.34f, h * 0.22f)
-                lineTo(w * 0.80f, h * 0.50f)
-                lineTo(w * 0.34f, h * 0.78f)
-                close()
-            }
-            drawPath(triangle, color = tint)
-            drawPath(
-                path = triangle,
-                color = tint,
-                style = Stroke(width = w * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
-        }
-    }
+        },
+    )
 }
+
+/**
+ * Left and right half, each as four corners: where it is in the triangle, and where in the bars. The
+ * triangle sits a little to the right, because centered by its box it looks too far left.
+ */
+private val PlayPauseParts = listOf(
+    listOf(
+        Offset(0.34f, 0.22f) to Offset(0.31f, 0.21f),
+        Offset(0.57f, 0.36f) to Offset(0.37f, 0.21f),
+        Offset(0.57f, 0.64f) to Offset(0.37f, 0.79f),
+        Offset(0.34f, 0.78f) to Offset(0.31f, 0.79f),
+    ),
+    listOf(
+        Offset(0.57f, 0.36f) to Offset(0.63f, 0.21f),
+        Offset(0.80f, 0.50f) to Offset(0.69f, 0.21f),
+        Offset(0.80f, 0.50f) to Offset(0.69f, 0.79f),
+        Offset(0.57f, 0.64f) to Offset(0.63f, 0.79f),
+    ),
+)

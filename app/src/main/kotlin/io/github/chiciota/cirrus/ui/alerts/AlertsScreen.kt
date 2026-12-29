@@ -19,7 +19,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +32,7 @@ import io.github.chiciota.cirrus.domain.model.PlaceAlert
 import io.github.chiciota.cirrus.domain.model.WeatherAlert
 import io.github.chiciota.cirrus.domain.model.isIn
 import io.github.chiciota.cirrus.ui.components.BackTopBar
+import io.github.chiciota.cirrus.ui.components.SoftTextButton
 import io.github.chiciota.cirrus.ui.components.fadingTopEdge
 import io.github.chiciota.cirrus.ui.components.sharedPanel
 import io.github.chiciota.cirrus.ui.home.HomeUiState
@@ -273,7 +273,7 @@ private fun SourceNote(language: String, palette: AtmospherePalette) {
             color = palette.onBackdropSecondary,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
-        TextButton(
+        SoftTextButton(
             onClick = { runCatching { uriHandler.openUri(meteoalarmPage(language)) } },
             contentPadding = PaddingValues(horizontal = 4.dp),
         ) {

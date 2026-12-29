@@ -26,6 +26,7 @@ import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.domain.model.AlertLevel
 import io.github.chiciota.cirrus.ui.components.AlertTriangleIcon
 import io.github.chiciota.cirrus.ui.components.ChevronRightIcon
+import io.github.chiciota.cirrus.ui.components.pressNudge
 import io.github.chiciota.cirrus.ui.components.pressScale
 import io.github.chiciota.cirrus.ui.components.sharedPanel
 import io.github.chiciota.cirrus.ui.home.PlaceAlerts
@@ -98,7 +99,7 @@ fun AlertBanner(
                     )
                 }
             }
-            ChevronRightIcon(tint = colors.content)
+            ChevronRightIcon(tint = colors.content, modifier = Modifier.pressNudge(interactionSource))
         }
     }
 }

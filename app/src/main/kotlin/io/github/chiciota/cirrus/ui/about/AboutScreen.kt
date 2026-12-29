@@ -1,7 +1,9 @@
 package io.github.chiciota.cirrus.ui.about
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -36,6 +39,7 @@ import io.github.chiciota.cirrus.ui.components.AlertTriangleIcon
 import io.github.chiciota.cirrus.ui.components.BackTopBar
 import io.github.chiciota.cirrus.ui.components.ChevronRightIcon
 import io.github.chiciota.cirrus.ui.components.fadingTopEdge
+import io.github.chiciota.cirrus.ui.components.pressNudge
 import io.github.chiciota.cirrus.ui.components.scrolledPixels
 import io.github.chiciota.cirrus.ui.settings.SettingsGroup
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
@@ -194,8 +198,14 @@ internal fun EntryRow(
     palette: AtmospherePalette,
     onClick: (() -> Unit)?,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     val interaction = if (onClick != null) {
-        Modifier.clickable(role = Role.Button, onClick = onClick)
+        Modifier.clickable(
+            interactionSource = interactionSource,
+            indication = LocalIndication.current,
+            role = Role.Button,
+            onClick = onClick,
+        )
     } else {
         Modifier.semantics(mergeDescendants = true) {}
     }
@@ -211,6 +221,11 @@ internal fun EntryRow(
             Text(title, style = MaterialTheme.typography.titleMedium, color = palette.onCardPrimary)
             Text(text, style = MaterialTheme.typography.bodyMedium, color = palette.onCardSecondary)
         }
-        if (onClick != null) ChevronRightIcon(tint = palette.onCardSecondary)
+        if (onClick != null) {
+            ChevronRightIcon(
+                tint = palette.onCardSecondary,
+                modifier = Modifier.pressNudge(interactionSource),
+            )
+        }
     }
 }

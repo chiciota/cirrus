@@ -12,7 +12,14 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,9 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
@@ -41,7 +46,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -58,6 +62,9 @@ import io.github.chiciota.cirrus.domain.model.FrostThreshold
 import io.github.chiciota.cirrus.domain.model.RainThreshold
 import io.github.chiciota.cirrus.domain.model.SavedPlace
 import io.github.chiciota.cirrus.domain.model.WindThreshold
+import io.github.chiciota.cirrus.ui.components.CheckSwitch
+import io.github.chiciota.cirrus.ui.components.CirrusMotion
+import io.github.chiciota.cirrus.ui.components.SoftTextButton
 import io.github.chiciota.cirrus.ui.components.WeatherFormatter
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.widget.SummaryWidgetReceiver
@@ -117,9 +124,8 @@ internal fun NotificationsSection(
 ) {
     val context = LocalContext.current
     val background = settings.background
-    val configuration = LocalConfiguration.current
     val resources = LocalResources.current
-    val locale = configuration.locales[0] ?: Locale.ENGLISH
+    val locale = resources.configuration.locales[0] ?: Locale.ENGLISH
     val formatter = remember(resources, settings, locale) { WeatherFormatter(resources, settings, locale) }
 
     var areNotificationsAllowed by remember { mutableStateOf(areNotificationsEnabled(context)) }
@@ -166,7 +172,7 @@ internal fun NotificationsSection(
             palette = palette,
             onSwitch = { onSwitch(NotificationSwitch.MORNING, it) },
         )
-        AnimatedVisibility(visible = background.isMorningSummaryOn) {
+        FoldingRow(isOpen = background.isMorningSummaryOn) {
             MorningTimeRow(background.morningMinuteOfDay, palette) { minute ->
                 onChange { it.copy(morningMinuteOfDay = minute) }
             }
@@ -189,7 +195,7 @@ internal fun NotificationsSection(
             palette = palette,
             onSwitch = { onSwitch(NotificationSwitch.RAIN, it) },
         )
-        AnimatedVisibility(visible = background.isRainAlertOn) {
+        FoldingRow(isOpen = background.isRainAlertOn) {
             ChoiceSettingBlock(
                 label = stringResource(R.string.settings_rain_limit),
                 options = RainThreshold.entries.map {
@@ -209,7 +215,7 @@ internal fun NotificationsSection(
             palette = palette,
             onSwitch = { onSwitch(NotificationSwitch.FROST, it) },
         )
-        AnimatedVisibility(visible = background.isFrostAlertOn) {
+        FoldingRow(isOpen = background.isFrostAlertOn) {
             ChoiceSettingBlock(
                 label = stringResource(R.string.settings_frost_limit),
                 options = FrostThreshold.entries.map { it to formatter.temperature(it.celsius) },
@@ -227,7 +233,7 @@ internal fun NotificationsSection(
             palette = palette,
             onSwitch = { onSwitch(NotificationSwitch.WIND, it) },
         )
-        AnimatedVisibility(visible = background.isWindAlertOn) {
+        FoldingRow(isOpen = background.isWindAlertOn) {
             ChoiceSettingBlock(
                 label = stringResource(R.string.settings_wind_limit),
                 options = WindThreshold.entries.map { it to formatter.wind(it.gustsKmh) },
@@ -268,10 +274,17 @@ internal fun SwitchRow(
     palette: AtmospherePalette,
     onSwitch: (Boolean) -> Unit,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = isOn, role = Role.Switch, onValueChange = onSwitch)
+            .toggleable(
+                value = isOn,
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                role = Role.Switch,
+                onValueChange = onSwitch,
+            )
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -283,17 +296,7 @@ internal fun SwitchRow(
             Text(title, style = MaterialTheme.typography.titleMedium, color = palette.onCardPrimary)
             Text(description, style = MaterialTheme.typography.bodyMedium, color = palette.onCardSecondary)
         }
-        Switch(
-            checked = isOn,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = palette.onAccent,
-                checkedTrackColor = palette.accent,
-                uncheckedThumbColor = palette.onCardSecondary,
-                uncheckedTrackColor = Color.Transparent,
-                uncheckedBorderColor = palette.onCardSecondary,
-            ),
-        )
+        CheckSwitch(isOn = isOn, interactionSource = interactionSource, palette = palette)
     }
 }
 
@@ -349,7 +352,7 @@ private fun MorningTimeRow(
                 }
             },
             confirmButton = {
-                TextButton(
+                SoftTextButton(
                     onClick = {
                         isChoosing = false
                         onChoose(state.hour * 60 + state.minute)
@@ -357,11 +360,25 @@ private fun MorningTimeRow(
                 ) { Text(stringResource(R.string.settings_time_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { isChoosing = false }) {
+                SoftTextButton(onClick = { isChoosing = false }) {
                     Text(stringResource(R.string.settings_time_cancel))
                 }
             },
         )
+    }
+}
+
+/** The choice that belongs to a switch: it unfolds under its row when the switch is turned on. */
+@Composable
+private fun FoldingRow(isOpen: Boolean, content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible = isOpen,
+        enter = expandVertically(tween(CirrusMotion.FADE_IN_MS, easing = CirrusMotion.EaseOut)) +
+            fadeIn(tween(CirrusMotion.FADE_IN_MS)),
+        exit = shrinkVertically(tween(CirrusMotion.FADE_IN_MS, easing = CirrusMotion.EaseOut)) +
+            fadeOut(tween(CirrusMotion.FADE_OUT_MS)),
+    ) {
+        content()
     }
 }
 
