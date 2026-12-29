@@ -5,6 +5,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.chiciota.cirrus.BuildConfig
+import io.github.chiciota.cirrus.data.remote.github.GitHubApi
 import io.github.chiciota.cirrus.data.remote.meteoalarm.MeteoalarmApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoAirQualityApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoForecastApi
@@ -15,12 +16,18 @@ import io.github.chiciota.cirrus.data.repository.AlertDiagnostics
 import io.github.chiciota.cirrus.data.repository.LogcatAlertDiagnostics
 import java.time.Clock
 import java.util.concurrent.TimeUnit
+import javax.inject.Qualifier
 import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+
+/** The version name of this build. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class InstalledVersion
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -106,6 +113,21 @@ object NetworkModule {
         okHttpClient = okHttpClient,
         json = json,
     ).create(RainViewerApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideGitHubApi(
+        okHttpClient: OkHttpClient,
+        json: Json,
+    ): GitHubApi = buildRetrofit(
+        baseUrl = GitHubApi.BASE_URL,
+        okHttpClient = okHttpClient,
+        json = json,
+    ).create(GitHubApi::class.java)
+
+    @Provides
+    @InstalledVersion
+    fun provideInstalledVersion(): String = BuildConfig.VERSION_NAME
 
     @Provides
     fun provideAlertDiagnostics(logcat: LogcatAlertDiagnostics): AlertDiagnostics = logcat

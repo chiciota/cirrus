@@ -417,4 +417,52 @@
     <string name="radar_legend_cd">Colors: rain goes from light blue, through dark blue and yellow, to red and pink when it is heavy. Snow is pale blue.</string>
     <string name="radar_credit_radar">Radar:</string>
     <string name="radar_credit_map">Map:</string>
+
+    <!-- New version -->
+    <string name="update_available">Cirrus %1$s is available</string>
+    <string name="update_open">See it on GitHub</string>
+    <string name="update_dismiss">Not now</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_update_check">Tell me about new versions</string>
+    <string name="settings_update_check_desc">Asks GitHub at most once a day, when you open the app. Nothing is downloaded or installed.</string>
+    <string name="settings_update_available">Version %1$s is available on GitHub</string>
+    <string name="settings_about_desc">Data sources, privacy and licenses</string>
+
+    <!-- About -->
+    <string name="about_title">About Cirrus</string>
+    <string name="about_version">Cirrus %1$s</string>
+    <string name="about_intro">A free, open-source weather app. No ads, no account, no analytics.</string>
+    <string name="about_safety">Don\'t use Cirrus for safety decisions</string>
+    <string name="about_safety_text">Forecasts, radar and warnings can be wrong, late or missing. In an emergency, follow the authorities and call 112.</string>
+    <string name="about_section_sent">What leaves your phone</string>
+    <string name="about_sent_open_meteo">To Open-Meteo</string>
+    <string name="about_sent_open_meteo_text">The coordinates of your saved places, rounded to about 1 km, and what you type when searching for a city.</string>
+    <string name="about_sent_geocoder">To your phone\'s address service</string>
+    <string name="about_sent_geocoder_text">Only if you use your current location: the approximate coordinates, to find the name of the place. On most phones this service belongs to Google.</string>
+    <string name="about_sent_meteoalarm">To MeteoAlarm</string>
+    <string name="about_sent_meteoalarm_text">Nothing about you. Cirrus asks for all the warnings in Romania and finds yours on the phone.</string>
+    <string name="about_sent_radar">To RainViewer and OpenFreeMap</string>
+    <string name="about_sent_radar_text">Only while the radar is open: which part of the map you are looking at.</string>
+    <string name="about_sent_github">To GitHub</string>
+    <string name="about_sent_github_text">Only a request for the latest version number, at most once a day. You can turn it off in Settings.</string>
+    <string name="about_sent_backup">Everything else stays on the phone</string>
+    <string name="about_sent_backup_text">Cirrus has no server of its own. Each service above sees your internet address, as any website does. If Android backup is on, your saved places and settings are part of it.</string>
+    <string name="about_section_sources">Where the data comes from</string>
+    <string name="about_source_open_meteo">Open-Meteo</string>
+    <string name="about_source_open_meteo_text">Forecast and city search, from national weather services and GeoNames. CC BY 4.0.</string>
+    <string name="about_source_cams">Copernicus Atmosphere Monitoring Service</string>
+    <string name="about_source_cams_text">Air quality and pollen, through Open-Meteo. Contains modified Copernicus information.</string>
+    <string name="about_source_meteoalarm">MeteoAlarm</string>
+    <string name="about_source_meteoalarm_text">Official warnings issued by the Romanian weather service, through EUMETNET. CC BY 4.0.</string>
+    <string name="about_source_rainviewer">RainViewer</string>
+    <string name="about_source_rainviewer_text">Radar images of the last 2 hours.</string>
+    <string name="about_source_map">OpenStreetMap</string>
+    <string name="about_source_map_text">The map under the radar, © OpenStreetMap contributors (ODbL), through OpenFreeMap and OpenMapTiles.</string>
+    <string name="about_source_geoboundaries">geoBoundaries</string>
+    <string name="about_source_geoboundaries_text">County borders, simplified, used to match warnings to your place. CC BY 4.0.</string>
+    <string name="about_section_code">Code and licenses</string>
+    <string name="about_code">Source code</string>
+    <string name="about_code_text">On GitHub, under the GNU General Public License 3.0.</string>
+    <string name="about_licenses">Third-party licenses</string>
+    <string name="about_licenses_text">The libraries and the font inside the app.</string>
 </resources>

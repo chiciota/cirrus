@@ -1,6 +1,9 @@
 package io.github.chiciota.cirrus.background
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.chiciota.cirrus.background.notifications.AndroidNotificationPoster
+import io.github.chiciota.cirrus.data.local.LaunchTheme
 import io.github.chiciota.cirrus.data.local.SettingsRepository
 import io.github.chiciota.cirrus.data.repository.PlaceRepository
 import io.github.chiciota.cirrus.data.repository.WeatherRepository
@@ -17,9 +20,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 
-/** While the app process lives, passes every relevant change on to the schedule and the widget. */
+/** While the app process lives, passes every relevant change on to the schedule, the widget and Android. */
 @Singleton
 class BackgroundCoordinator @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val settingsRepository: SettingsRepository,
     private val placeRepository: PlaceRepository,
     private val weatherRepository: WeatherRepository,
@@ -33,6 +37,10 @@ class BackgroundCoordinator @Inject constructor(
         scope.launch {
             settingsRepository.settings.map { it.language }.distinctUntilChanged()
                 .collect { poster.ensureChannels(it) }
+        }
+        scope.launch {
+            settingsRepository.settings.map { it.theme }.distinctUntilChanged()
+                .collect { LaunchTheme.apply(context, it) }
         }
         scope.launch {
             settingsRepository.settings.map { it.background }.distinctUntilChanged()

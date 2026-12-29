@@ -119,6 +119,9 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     screenState: HomeScreenState,
+    newVersion: String?,
+    onOpenReleasePage: () -> Unit,
+    onDismissNewVersion: () -> Unit,
     onRefreshPlace: (Long) -> Unit,
     onOpenPlaces: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -215,8 +218,11 @@ fun HomeScreen(
                         pageCount = screenState.pages.size,
                         currentPageIndex = pageIndex,
                         locationNotice = screenState.locationNotice,
+                        newVersion = newVersion,
                         palette = palette,
                         darkTheme = darkTheme,
+                        onOpenReleasePage = onOpenReleasePage,
+                        onDismissNewVersion = onDismissNewVersion,
                         onRefresh = { onRefreshPlace(page.place.id) },
                         onOpenPlaces = onOpenPlaces,
                         onOpenSettings = onOpenSettings,
@@ -241,8 +247,11 @@ private fun WeatherContentState(
     pageCount: Int,
     currentPageIndex: Int,
     locationNotice: LocationErrorKind?,
+    newVersion: String?,
     palette: AtmospherePalette,
     darkTheme: Boolean,
+    onOpenReleasePage: () -> Unit,
+    onDismissNewVersion: () -> Unit,
     onRefresh: () -> Unit,
     onOpenPlaces: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -330,6 +339,17 @@ private fun WeatherContentState(
                     temperatureUnit = settings.temperatureUnit,
                     palette = palette,
                 )
+            }
+
+            if (newVersion != null) {
+                section(key = "new_version") {
+                    NewVersionCard(
+                        version = newVersion,
+                        palette = palette,
+                        onOpen = onOpenReleasePage,
+                        onDismiss = onDismissNewVersion,
+                    )
+                }
             }
 
             // 5. Next 24 hours
@@ -892,6 +912,45 @@ private fun Modifier.openOnTap(
         },
         onTap = { onTap() },
     )
+}
+
+/** Weather comes first, so this waits below it and goes away for good when dismissed. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NewVersionCard(
+    version: String,
+    palette: AtmospherePalette,
+    onOpen: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = palette.cardSurface,
+        border = BorderStroke(1.dp, palette.cardBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 6.dp)) {
+            Text(
+                text = stringResource(R.string.update_available, version),
+                style = MaterialTheme.typography.titleSmall,
+                color = palette.onCardPrimary,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                listOf(
+                    stringResource(R.string.update_open) to onOpen,
+                    stringResource(R.string.update_dismiss) to onDismiss,
+                ).forEach { (label, onClick) ->
+                    TextButton(
+                        onClick = onClick,
+                        contentPadding = PaddingValues(0.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(label, style = MaterialTheme.typography.labelLarge, color = palette.accent)
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable

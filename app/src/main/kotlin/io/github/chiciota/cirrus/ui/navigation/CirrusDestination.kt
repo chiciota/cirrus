@@ -16,6 +16,12 @@ sealed interface CirrusDestination : NavKey {
     data object Settings : CirrusDestination
 
     @Serializable
+    data object About : CirrusDestination
+
+    @Serializable
+    data object Licenses : CirrusDestination
+
+    @Serializable
     data class MetricDetail(
         val placeId: Long,
         val kind: MetricKind,

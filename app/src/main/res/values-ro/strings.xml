@@ -418,4 +418,52 @@
     <string name="radar_legend_cd">Culori: ploaia trece de la albastru deschis, prin albastru închis și galben, la roșu și roz când e puternică. Ninsoarea e albastru pal.</string>
     <string name="radar_credit_radar">Radar:</string>
     <string name="radar_credit_map">Hartă:</string>
+
+    <!-- New version -->
+    <string name="update_available">A apărut Cirrus %1$s</string>
+    <string name="update_open">Vezi pe GitHub</string>
+    <string name="update_dismiss">Nu acum</string>
+    <string name="settings_section_about">Despre</string>
+    <string name="settings_update_check">Anunță-mă de versiuni noi</string>
+    <string name="settings_update_check_desc">Întreabă GitHub cel mult o dată pe zi, când deschizi aplicația. Nu descarcă și nu instalează nimic.</string>
+    <string name="settings_update_available">Versiunea %1$s e disponibilă pe GitHub</string>
+    <string name="settings_about_desc">Surse de date, confidențialitate și licențe</string>
+
+    <!-- About -->
+    <string name="about_title">Despre Cirrus</string>
+    <string name="about_version">Cirrus %1$s</string>
+    <string name="about_intro">O aplicație meteo gratuită, cu cod deschis. Fără reclame, fără cont, fără statistici despre tine.</string>
+    <string name="about_safety">Nu folosi Cirrus pentru decizii de siguranță</string>
+    <string name="about_safety_text">Prognozele, radarul și avertizările pot fi greșite, întârziate sau pot lipsi. În caz de urgență, urmează indicațiile autorităților și sună la 112.</string>
+    <string name="about_section_sent">Ce pleacă din telefon</string>
+    <string name="about_sent_open_meteo">Către Open-Meteo</string>
+    <string name="about_sent_open_meteo_text">Coordonatele locurilor salvate, rotunjite la aproximativ 1 km, și ce scrii când cauți un oraș.</string>
+    <string name="about_sent_geocoder">Către serviciul de adrese al telefonului</string>
+    <string name="about_sent_geocoder_text">Doar dacă folosești locația curentă: coordonatele aproximative, ca să afle numele locului. Pe majoritatea telefoanelor, serviciul e al Google.</string>
+    <string name="about_sent_meteoalarm">Către MeteoAlarm</string>
+    <string name="about_sent_meteoalarm_text">Nimic despre tine. Cirrus cere toate avertizările din România și le găsește pe ale tale direct pe telefon.</string>
+    <string name="about_sent_radar">Către RainViewer și OpenFreeMap</string>
+    <string name="about_sent_radar_text">Doar cât e deschis radarul: ce parte a hărții privești.</string>
+    <string name="about_sent_github">Către GitHub</string>
+    <string name="about_sent_github_text">Doar întrebarea care e ultima versiune, cel mult o dată pe zi. O poți opri din Setări.</string>
+    <string name="about_sent_backup">Restul rămâne pe telefon</string>
+    <string name="about_sent_backup_text">Cirrus nu are un server propriu. Serviciile de mai sus îți văd adresa de internet, ca orice site. Dacă ai pornit backupul Android, locurile salvate și setările fac parte din el.</string>
+    <string name="about_section_sources">De unde vin datele</string>
+    <string name="about_source_open_meteo">Open-Meteo</string>
+    <string name="about_source_open_meteo_text">Prognoza și căutarea orașelor, de la serviciile meteo naționale și GeoNames. CC BY 4.0.</string>
+    <string name="about_source_cams">Copernicus Atmosphere Monitoring Service</string>
+    <string name="about_source_cams_text">Calitatea aerului și polenul, prin Open-Meteo. Conține informații Copernicus modificate.</string>
+    <string name="about_source_meteoalarm">MeteoAlarm</string>
+    <string name="about_source_meteoalarm_text">Avertizările oficiale emise de ANM, prin EUMETNET. CC BY 4.0.</string>
+    <string name="about_source_rainviewer">RainViewer</string>
+    <string name="about_source_rainviewer_text">Imaginile radar din ultimele 2 ore.</string>
+    <string name="about_source_map">OpenStreetMap</string>
+    <string name="about_source_map_text">Harta de sub radar, © contribuitorii OpenStreetMap (ODbL), prin OpenFreeMap și OpenMapTiles.</string>
+    <string name="about_source_geoboundaries">geoBoundaries</string>
+    <string name="about_source_geoboundaries_text">Granițele județelor, simplificate, folosite ca să potrivească avertizările cu locul tău. CC BY 4.0.</string>
+    <string name="about_section_code">Cod și licențe</string>
+    <string name="about_code">Codul sursă</string>
+    <string name="about_code_text">Pe GitHub, sub licența GNU General Public License 3.0.</string>
+    <string name="about_licenses">Licențele componentelor</string>
+    <string name="about_licenses_text">Bibliotecile și fontul din aplicație.</string>
 </resources>

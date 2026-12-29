@@ -261,7 +261,7 @@ private enum class NotificationSwitch(val set: (BackgroundSettings, Boolean) -> 
 }
 
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     title: String,
     description: String,
     isOn: Boolean,
@@ -376,7 +376,7 @@ private fun SettingsNote(text: String, palette: AtmospherePalette) {
 }
 
 @Composable
-private fun SettingsAction(text: String, palette: AtmospherePalette, onClick: () -> Unit) {
+internal fun SettingsAction(text: String, palette: AtmospherePalette, onClick: () -> Unit) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,

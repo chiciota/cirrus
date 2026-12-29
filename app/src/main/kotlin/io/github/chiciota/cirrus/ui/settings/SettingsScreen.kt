@@ -2,7 +2,6 @@ package io.github.chiciota.cirrus.ui.settings
 
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -34,7 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.chiciota.cirrus.R
@@ -47,6 +49,7 @@ import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.WeatherModel
 import io.github.chiciota.cirrus.domain.model.WindSpeedUnit
+import io.github.chiciota.cirrus.ui.about.EntryRow
 import io.github.chiciota.cirrus.ui.components.BackArrowIcon
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
@@ -63,6 +66,10 @@ fun SettingsScreen(
     onSelectPressureUnit: (PressureUnit) -> Unit,
     onSelectWeatherModel: (WeatherModel) -> Unit,
     onChangeBackground: (BackgroundChange) -> Unit,
+    newVersion: String?,
+    onSetUpdateCheck: (Boolean) -> Unit,
+    onOpenReleasePage: () -> Unit,
+    onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAtmospherePalette.current
@@ -236,6 +243,36 @@ fun SettingsScreen(
                         )
                     }
                 }
+
+                item(key = "about") {
+                    SettingsGroup(
+                        title = stringResource(R.string.settings_section_about),
+                        palette = palette,
+                    ) {
+                        SwitchRow(
+                            title = stringResource(R.string.settings_update_check),
+                            description = stringResource(R.string.settings_update_check_desc),
+                            isOn = settings.isUpdateCheckOn,
+                            palette = palette,
+                            onSwitch = onSetUpdateCheck,
+                        )
+                        if (newVersion != null) {
+                            HorizontalDivider(color = palette.cardBorder)
+                            SettingsAction(
+                                text = stringResource(R.string.settings_update_available, newVersion),
+                                palette = palette,
+                                onClick = onOpenReleasePage,
+                            )
+                        }
+                        HorizontalDivider(color = palette.cardBorder)
+                        EntryRow(
+                            title = stringResource(R.string.about_title),
+                            text = stringResource(R.string.settings_about_desc),
+                            palette = palette,
+                            onClick = onOpenAbout,
+                        )
+                    }
+                }
             }
         }
     }
@@ -252,6 +289,7 @@ internal fun SettingsGroup(
             text = title,
             style = MaterialTheme.typography.titleSmall,
             color = palette.onBackdropSecondary,
+            modifier = Modifier.semantics { heading() },
         )
         Surface(
             shape = RoundedCornerShape(22.dp),
@@ -333,14 +371,15 @@ internal fun OptionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         RadioButton(
             selected = selected,
-            onClick = onClick,
+            onClick = null,
+            modifier = Modifier.size(48.dp),
             colors = RadioButtonDefaults.colors(
                 selectedColor = palette.accent,
                 unselectedColor = palette.onCardSecondary,

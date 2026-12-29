@@ -68,6 +68,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setWeatherModel(model) }
     }
 
+    fun setUpdateCheck(isOn: Boolean) {
+        viewModelScope.launch { settingsRepository.setUpdateCheck(isOn) }
+    }
+
     fun updateBackground(change: (BackgroundSettings) -> BackgroundSettings) {
         viewModelScope.launch {
             val before = settingsRepository.settings.first().background

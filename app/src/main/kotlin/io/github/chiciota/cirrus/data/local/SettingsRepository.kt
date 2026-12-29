@@ -33,6 +33,7 @@ class SettingsRepository @Inject constructor(
             pressureUnit = enumByNameOrDefault(prefs[KEY_PRESSURE_UNIT], PressureUnit.HPA),
             weatherModel = enumByNameOrDefault(prefs[KEY_WEATHER_MODEL], WeatherModel.AUTO),
             background = readBackground(prefs),
+            isUpdateCheckOn = prefs[KEY_UPDATE_CHECK] ?: true,
         )
     }
 
@@ -85,6 +86,10 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[KEY_WEATHER_MODEL] = model.name }
     }
 
+    suspend fun setUpdateCheck(isOn: Boolean) {
+        dataStore.edit { it[KEY_UPDATE_CHECK] = isOn }
+    }
+
     suspend fun updateBackground(change: (BackgroundSettings) -> BackgroundSettings) {
         dataStore.edit { prefs ->
             val updated = change(readBackground(prefs))
@@ -116,6 +121,7 @@ class SettingsRepository @Inject constructor(
         val KEY_WIND_UNIT = stringPreferencesKey("wind_speed_unit")
         val KEY_PRESSURE_UNIT = stringPreferencesKey("pressure_unit")
         val KEY_WEATHER_MODEL = stringPreferencesKey("weather_model")
+        val KEY_UPDATE_CHECK = booleanPreferencesKey("update_check_on")
 
         const val MINUTES_PER_DAY = 24 * 60
         val KEY_BACKGROUND_PLACE = longPreferencesKey("background_place_id")

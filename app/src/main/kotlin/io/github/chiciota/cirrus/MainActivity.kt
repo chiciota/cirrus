@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -28,8 +29,11 @@ import androidx.navigation3.ui.NavDisplay
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.chiciota.cirrus.background.LaunchTarget
 import io.github.chiciota.cirrus.data.local.AppLocaleManager
+import io.github.chiciota.cirrus.data.repository.UpdateRepository
 import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
+import io.github.chiciota.cirrus.ui.about.AboutScreen
+import io.github.chiciota.cirrus.ui.about.LicensesScreen
 import io.github.chiciota.cirrus.ui.alerts.AlertsScreen
 import io.github.chiciota.cirrus.ui.components.AtmosphericBackdrop
 import io.github.chiciota.cirrus.ui.components.CirrusMotion
@@ -48,6 +52,7 @@ import io.github.chiciota.cirrus.ui.settings.SettingsScreen
 import io.github.chiciota.cirrus.ui.settings.SettingsViewModel
 import io.github.chiciota.cirrus.ui.theme.CirrusTheme
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
+import io.github.chiciota.cirrus.ui.update.UpdateViewModel
 import java.time.ZoneId
 
 @AndroidEntryPoint
@@ -94,8 +99,19 @@ private fun CirrusApp(
         factory = activity.defaultViewModelProviderFactory,
     )
     val homeState by homeViewModel.screenState.collectAsStateWithLifecycle()
+    val updateViewModel: UpdateViewModel = viewModel(
+        viewModelStoreOwner = activity,
+        factory = activity.defaultViewModelProviderFactory,
+    )
+    val availableUpdate by updateViewModel.availableUpdate.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
+    // The new version is only announced. Downloading and installing stay with the browser.
+    val openReleasePage: () -> Unit = {
+        runCatching { uriHandler.openUri(UpdateRepository.RELEASE_PAGE) }
+    }
     LifecycleStartEffect(homeViewModel) {
         homeViewModel.onAppForeground()
+        updateViewModel.onAppForeground()
         onStopOrDispose { }
     }
     val systemDark = isSystemInDarkTheme()
@@ -157,6 +173,9 @@ private fun CirrusApp(
                             entry<CirrusDestination.Home> {
                                 HomeScreen(
                                     screenState = homeState,
+                                    newVersion = availableUpdate?.takeUnless { it.isDismissed }?.version,
+                                    onOpenReleasePage = openReleasePage,
+                                    onDismissNewVersion = updateViewModel::dismiss,
                                     onRefreshPlace = { placeId ->
                                         homeViewModel.refreshPlace(placeId = placeId, force = true)
                                     },
@@ -307,6 +326,27 @@ private fun CirrusApp(
                                 )
                             }
 
+                            entry<CirrusDestination.About> {
+                                AboutScreen(
+                                    onBack = {
+                                        if (backStack.size > 1) backStack.removeLastOrNull()
+                                    },
+                                    onOpenLicenses = {
+                                        if (backStack.lastOrNull() == CirrusDestination.About) {
+                                            backStack.add(CirrusDestination.Licenses)
+                                        }
+                                    },
+                                )
+                            }
+
+                            entry<CirrusDestination.Licenses> {
+                                LicensesScreen(
+                                    onBack = {
+                                        if (backStack.size > 1) backStack.removeLastOrNull()
+                                    },
+                                )
+                            }
+
                             entry<CirrusDestination.Settings> {
                                 val settingsViewModel: SettingsViewModel = viewModel(
                                     factory = activity.defaultViewModelProviderFactory,
@@ -329,6 +369,14 @@ private fun CirrusApp(
                                     onSelectPressureUnit = settingsViewModel::setPressureUnit,
                                     onSelectWeatherModel = settingsViewModel::setWeatherModel,
                                     onChangeBackground = settingsViewModel::updateBackground,
+                                    newVersion = availableUpdate?.version,
+                                    onSetUpdateCheck = settingsViewModel::setUpdateCheck,
+                                    onOpenReleasePage = openReleasePage,
+                                    onOpenAbout = {
+                                        if (backStack.lastOrNull() == CirrusDestination.Settings) {
+                                            backStack.add(CirrusDestination.About)
+                                        }
+                                    },
                                 )
                             }
                         },

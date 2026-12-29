@@ -36,4 +36,5 @@ data class AppSettings(
     val pressureUnit: PressureUnit = PressureUnit.HPA,
     val weatherModel: WeatherModel = WeatherModel.AUTO,
     val background: BackgroundSettings = BackgroundSettings(),
+    val isUpdateCheckOn: Boolean = true,
 )
