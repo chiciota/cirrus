@@ -390,4 +390,31 @@
     <string name="settings_section_battery">If updates arrive late</string>
     <string name="settings_battery_note">Some phones, especially Xiaomi, Oppo and Samsung, stop apps in the background. In the app settings, set battery use to unrestricted and allow autostart if you see it.</string>
     <string name="settings_open_app_details">Open app settings</string>
+
+    <!-- Radar -->
+    <string name="radar_title">Rain radar</string>
+    <string name="radar_entry_note">Where it rained in the last 2 hours</string>
+    <string name="radar_map_cd">Map with rain radar around %1$s</string>
+    <string name="radar_recenter_cd">Back to %1$s</string>
+    <string name="radar_play_cd">Play the last 2 hours</string>
+    <string name="radar_pause_cd">Pause</string>
+    <string name="radar_slider_cd">Time of the radar image</string>
+    <string name="radar_minutes_ago">%1$d min ago</string>
+    <string name="radar_full_hours_ago">%1$d h ago</string>
+    <string name="radar_hours_ago">%1$d h %2$d min ago</string>
+    <string name="radar_past_only">Past images, not a forecast</string>
+    <string name="radar_no_rain">No rain or snow seen in this area</string>
+    <string name="radar_no_images">No images right now</string>
+    <string name="radar_loading">Loading radar…</string>
+    <string name="radar_loading_frame">Loading this image…</string>
+    <string name="radar_loading_map">Loading map…</string>
+    <string name="radar_error">The radar isn\'t answering right now. The forecast isn\'t affected.</string>
+    <string name="radar_map_error">Couldn\'t load the map. Check your internet connection.</string>
+    <string name="radar_map_unsupported">This phone can\'t show the map. The forecast isn\'t affected.</string>
+    <string name="radar_legend_light">Light</string>
+    <string name="radar_legend_heavy">Heavy</string>
+    <string name="radar_legend_snow">Snow</string>
+    <string name="radar_legend_cd">Colors: rain goes from light blue, through dark blue and yellow, to red and pink when it is heavy. Snow is pale blue.</string>
+    <string name="radar_credit_radar">Radar:</string>
+    <string name="radar_credit_map">Map:</string>
 </resources>

@@ -24,4 +24,7 @@ sealed interface CirrusDestination : NavKey {
 
     @Serializable
     data class Alerts(val placeId: Long) : CirrusDestination
+
+    @Serializable
+    data class Radar(val placeId: Long) : CirrusDestination
 }

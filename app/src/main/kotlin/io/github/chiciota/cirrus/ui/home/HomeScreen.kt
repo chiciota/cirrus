@@ -98,6 +98,7 @@ import io.github.chiciota.cirrus.ui.components.CirrusMotion
 import io.github.chiciota.cirrus.ui.components.LocationPinIcon
 import io.github.chiciota.cirrus.ui.components.OfflineCloudIcon
 import io.github.chiciota.cirrus.ui.components.PlacesListIcon
+import io.github.chiciota.cirrus.ui.components.RadarIcon
 import io.github.chiciota.cirrus.ui.components.SettingsGearIcon
 import io.github.chiciota.cirrus.ui.components.SummaryFormatter
 import io.github.chiciota.cirrus.ui.components.TemperatureRangeBar
@@ -106,7 +107,10 @@ import io.github.chiciota.cirrus.ui.components.WeatherFormatter
 import io.github.chiciota.cirrus.ui.components.WmoWeatherResources
 import io.github.chiciota.cirrus.ui.components.pressScale
 import io.github.chiciota.cirrus.ui.components.rememberWeatherFormatter
+import io.github.chiciota.cirrus.ui.components.sharedPanel
 import io.github.chiciota.cirrus.ui.places.LocationErrorKind
+import io.github.chiciota.cirrus.ui.radar.RadarPanelShape
+import io.github.chiciota.cirrus.ui.radar.radarPanelKey
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.LocalIsDarkTheme
@@ -125,6 +129,7 @@ fun HomeScreen(
     onVisibleAtmosphereChanged: (WeatherAtmosphere?) -> Unit,
     onOpenMetric: (placeId: Long, kind: MetricKind, startsWithDays: Boolean) -> Unit,
     onOpenAlerts: (placeId: Long) -> Unit,
+    onOpenRadar: (placeId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAtmospherePalette.current
@@ -220,6 +225,7 @@ fun HomeScreen(
                             onOpenMetric(page.place.id, kind, startsWithDays)
                         },
                         onOpenAlerts = { onOpenAlerts(page.place.id) },
+                        onOpenRadar = { onOpenRadar(page.place.id) },
                     )
                 }
             }
@@ -243,6 +249,7 @@ private fun WeatherContentState(
     onDismissLocationNotice: () -> Unit,
     onOpenMetric: (kind: MetricKind, startsWithDays: Boolean) -> Unit,
     onOpenAlerts: () -> Unit,
+    onOpenRadar: () -> Unit,
 ) {
     val formatter = rememberWeatherFormatter(settings)
     val alertFormatter = rememberAlertFormatter(content.zone, content.alerts.evaluatedAtEpochSeconds)
@@ -337,7 +344,16 @@ private fun WeatherContentState(
                 }
             }
 
-            // 6. Daily forecast
+            // 6. Radar: only a door to it. Nothing is downloaded before the user opens it.
+            section(key = "radar") {
+                RadarEntryCard(
+                    placeId = content.place.id,
+                    palette = palette,
+                    onClick = onOpenRadar,
+                )
+            }
+
+            // 7. Daily forecast
             if (content.daily.isNotEmpty()) {
                 section(key = "daily_list") {
                     DailyForecastSection(
@@ -349,7 +365,7 @@ private fun WeatherContentState(
                 }
             }
 
-            // 7. Detail metric cards. One list item per row, so scrolling to them never has to build
+            // 8. Detail metric cards. One list item per row, so scrolling to them never has to build
             // all the cards within a single frame.
             if (content.metrics.isNotEmpty()) {
                 section(key = "metric_title") {
@@ -876,6 +892,48 @@ private fun Modifier.openOnTap(
         },
         onTap = { onTap() },
     )
+}
+
+@Composable
+private fun RadarEntryCard(
+    placeId: Long,
+    palette: AtmospherePalette,
+    onClick: () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
+        onClick = onClick,
+        shape = RadarPanelShape,
+        color = palette.cardSurface,
+        border = BorderStroke(1.dp, palette.cardBorder),
+        interactionSource = interactionSource,
+        modifier = Modifier
+            .fillMaxWidth()
+            .pressScale(interactionSource)
+            .sharedPanel(radarPanelKey(placeId), RadarPanelShape)
+            .semantics { role = Role.Button },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            RadarIcon(tint = palette.accent)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = stringResource(R.string.radar_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = palette.onCardPrimary,
+                )
+                Text(
+                    text = stringResource(R.string.radar_entry_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onCardSecondary,
+                )
+            }
+            ChevronRightIcon(tint = palette.onCardSecondary)
+        }
+    }
 }
 
 @Composable

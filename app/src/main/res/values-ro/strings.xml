@@ -391,4 +391,31 @@
     <string name="settings_section_battery">Dacă actualizările întârzie</string>
     <string name="settings_battery_note">Unele telefoane, mai ales Xiaomi, Oppo și Samsung, opresc aplicațiile în fundal. În setările aplicației, alege baterie fără restricții și permite pornirea automată, dacă apare.</string>
     <string name="settings_open_app_details">Deschide setările aplicației</string>
+
+    <!-- Radar -->
+    <string name="radar_title">Radar de ploaie</string>
+    <string name="radar_entry_note">Unde a plouat în ultimele 2 ore</string>
+    <string name="radar_map_cd">Hartă cu radarul de ploaie în jurul locului %1$s</string>
+    <string name="radar_recenter_cd">Înapoi la %1$s</string>
+    <string name="radar_play_cd">Redă ultimele 2 ore</string>
+    <string name="radar_pause_cd">Pauză</string>
+    <string name="radar_slider_cd">Ora imaginii radar</string>
+    <string name="radar_minutes_ago">acum %1$d min</string>
+    <string name="radar_full_hours_ago">acum %1$d h</string>
+    <string name="radar_hours_ago">acum %1$d h %2$d min</string>
+    <string name="radar_past_only">Imagini din trecut, nu prognoză</string>
+    <string name="radar_no_rain">Fără ploaie sau ninsoare în zonă</string>
+    <string name="radar_no_images">Nicio imagine acum</string>
+    <string name="radar_loading">Se încarcă radarul…</string>
+    <string name="radar_loading_frame">Se încarcă imaginea…</string>
+    <string name="radar_loading_map">Se încarcă harta…</string>
+    <string name="radar_error">Radarul nu răspunde acum. Prognoza nu e afectată.</string>
+    <string name="radar_map_error">Harta nu s-a putut încărca. Verifică internetul.</string>
+    <string name="radar_map_unsupported">Telefonul acesta nu poate afișa harta. Prognoza nu e afectată.</string>
+    <string name="radar_legend_light">Slabă</string>
+    <string name="radar_legend_heavy">Puternică</string>
+    <string name="radar_legend_snow">Ninsoare</string>
+    <string name="radar_legend_cd">Culori: ploaia trece de la albastru deschis, prin albastru închis și galben, la roșu și roz când e puternică. Ninsoarea e albastru pal.</string>
+    <string name="radar_credit_radar">Radar:</string>
+    <string name="radar_credit_map">Hartă:</string>
 </resources>

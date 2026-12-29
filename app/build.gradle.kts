@@ -25,7 +25,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Recent phones and the emulator.
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        }
         release {
+            // The map library is native code. Phones are ARM, so the x86 copies would only add size.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -54,6 +60,8 @@ android {
     lint {
         abortOnError = true
         checkReleaseBuilds = false
+        // Timber comes along with the map library; Cirrus does not use it. ARM only is on purpose.
+        disable += listOf("LogNotTimber", "ChromeOsAbiSupport")
     }
 }
 
@@ -100,6 +108,7 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.okhttp)
+    implementation(libs.maplibre)
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)

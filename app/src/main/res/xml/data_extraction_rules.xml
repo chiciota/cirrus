@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer. Map tiles can be downloaded again and would fill the backup quota. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude
+            domain="file"
+            path="mbgl-offline.db" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude
+            domain="file"
+            path="mbgl-offline.db" />
+    </device-transfer>
+</data-extraction-rules>

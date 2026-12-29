@@ -10,6 +10,7 @@ import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoAirQualityApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoForecastApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoGeocodingApi
 import io.github.chiciota.cirrus.data.remote.openmeteo.OpenMeteoParams
+import io.github.chiciota.cirrus.data.remote.radar.RainViewerApi
 import io.github.chiciota.cirrus.data.repository.AlertDiagnostics
 import io.github.chiciota.cirrus.data.repository.LogcatAlertDiagnostics
 import java.time.Clock
@@ -94,6 +95,17 @@ object NetworkModule {
         okHttpClient = okHttpClient,
         json = json,
     ).create(MeteoalarmApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideRainViewerApi(
+        okHttpClient: OkHttpClient,
+        json: Json,
+    ): RainViewerApi = buildRetrofit(
+        baseUrl = RainViewerApi.BASE_URL,
+        okHttpClient = okHttpClient,
+        json = json,
+    ).create(RainViewerApi::class.java)
 
     @Provides
     fun provideAlertDiagnostics(logcat: LogcatAlertDiagnostics): AlertDiagnostics = logcat

@@ -172,10 +172,10 @@ Cerințele sunt citite din pachetele publicate, dar niciun set nu a fost încă 
 **Gata când:** funcționează după repornirea telefonului și în limba aleasă, iar **[TU]** ai confirmat 3 dimineți la rând. *(Repornirea și ambele limbi sunt verificate pe emulatorul cu Android 16.)*
 
 ### Faza 9: Radar
-- [ ] Hartă MapLibre + OpenFreeMap (light/dark) și ultimele 2 ore de radar, cu redare și ora cadrului.
-- [ ] Sursă limitată la zoom 7. Peste, RainViewer trimite o imagine cu „Zoom Level Not Supported”.
-- [ ] Tile-uri de 512 px, ultimul cadru primul, celelalte treptat, sub 100 de cereri pe minut.
-- [ ] Radarul stă în spatele unei interfețe `RadarSource`, ca să poată fi înlocuit.
+- [x] Hartă MapLibre + OpenFreeMap (light/dark) și ultimele 2 ore de radar, cu redare și ora cadrului. *(Varianta `android-sdk-opengl` a aceleiași versiuni: mai mică și merge și fără Vulkan. Permisiunile ei pentru locație precisă și Wi-Fi sunt scoase din manifest.)*
+- [x] Sursă limitată la zoom 7. Peste, RainViewer trimite o imagine cu „Zoom Level Not Supported”.
+- [x] Tile-uri de 512 px, ultimul cadru primul, celelalte treptat, sub 100 de cereri pe minut. *(Cel mult 90, din care 78 pentru încărcarea din fundal.)*
+- [x] Radarul stă în spatele unei interfețe `RadarSource`, ca să poată fi înlocuit.
 
 **Gata când:** redarea nu depășește limita, iar lipsa radarului nu afectează restul aplicației.
 

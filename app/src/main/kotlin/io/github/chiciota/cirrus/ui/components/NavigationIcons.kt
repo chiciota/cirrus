@@ -165,3 +165,86 @@ fun DeleteIcon(
         drawLine(tint, Offset(w * 0.72f, h * 0.28f), Offset(w * 0.28f, h * 0.72f), stroke.width, StrokeCap.Round)
     }
 }
+
+/** A radar sweep: two rings and the beam. */
+@Composable
+fun RadarIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val side = this.size.minDimension
+        val stroke = Stroke(width = side * 0.085f, cap = StrokeCap.Round)
+        drawCircle(color = tint, radius = side * 0.40f, style = stroke)
+        drawCircle(color = tint, radius = side * 0.19f, style = stroke, alpha = 0.6f)
+        drawLine(
+            color = tint,
+            start = center,
+            end = Offset(center.x + side * 0.27f, center.y - side * 0.27f),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
+fun RecenterIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 22.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val side = this.size.minDimension
+        val stroke = side * 0.095f
+        drawCircle(color = tint, radius = side * 0.28f, style = Stroke(width = stroke))
+        drawCircle(color = tint, radius = side * 0.09f)
+        listOf(Offset(0f, -1f), Offset(0f, 1f), Offset(-1f, 0f), Offset(1f, 0f)).forEach { direction ->
+            drawLine(
+                color = tint,
+                start = center + direction * (side * 0.28f),
+                end = center + direction * (side * 0.44f),
+                strokeWidth = stroke,
+                cap = StrokeCap.Round,
+            )
+        }
+    }
+}
+
+@Composable
+fun PlayPauseIcon(
+    isPlaying: Boolean,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 22.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        if (isPlaying) {
+            listOf(0.34f, 0.66f).forEach { x ->
+                drawLine(
+                    color = tint,
+                    start = Offset(w * x, h * 0.24f),
+                    end = Offset(w * x, h * 0.76f),
+                    strokeWidth = w * 0.15f,
+                    cap = StrokeCap.Round,
+                )
+            }
+        } else {
+            // Shifted right, because a triangle centered by its box looks too far left.
+            val triangle = Path().apply {
+                moveTo(w * 0.34f, h * 0.22f)
+                lineTo(w * 0.80f, h * 0.50f)
+                lineTo(w * 0.34f, h * 0.78f)
+                close()
+            }
+            drawPath(triangle, color = tint)
+            drawPath(
+                path = triangle,
+                color = tint,
+                style = Stroke(width = w * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
+    }
+}

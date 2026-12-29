@@ -42,10 +42,13 @@ import io.github.chiciota.cirrus.ui.home.PlaceWeatherPage
 import io.github.chiciota.cirrus.ui.navigation.CirrusDestination
 import io.github.chiciota.cirrus.ui.places.PlacesScreen
 import io.github.chiciota.cirrus.ui.places.PlacesViewModel
+import io.github.chiciota.cirrus.ui.radar.RadarScreen
+import io.github.chiciota.cirrus.ui.radar.RadarViewModel
 import io.github.chiciota.cirrus.ui.settings.SettingsScreen
 import io.github.chiciota.cirrus.ui.settings.SettingsViewModel
 import io.github.chiciota.cirrus.ui.theme.CirrusTheme
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
+import java.time.ZoneId
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -194,6 +197,11 @@ private fun CirrusApp(
                                             backStack.add(CirrusDestination.Alerts(placeId))
                                         }
                                     },
+                                    onOpenRadar = { placeId ->
+                                        if (backStack.lastOrNull() == CirrusDestination.Home) {
+                                            backStack.add(CirrusDestination.Radar(placeId))
+                                        }
+                                    },
                                 )
                             }
 
@@ -207,6 +215,35 @@ private fun CirrusApp(
                                     onBack = {
                                         if (backStack.size > 1) backStack.removeLastOrNull()
                                     },
+                                )
+                            }
+
+                            entry<CirrusDestination.Radar> { destination ->
+                                val radarViewModel: RadarViewModel = viewModel(
+                                    factory = activity.defaultViewModelProviderFactory,
+                                )
+                                val radarState by radarViewModel.uiState.collectAsStateWithLifecycle()
+                                LifecycleStartEffect(radarViewModel) {
+                                    radarViewModel.onScreenStarted()
+                                    onStopOrDispose { radarViewModel.onScreenStopped() }
+                                }
+                                val page = homeState.pages
+                                    .firstOrNull { it.place.id == destination.placeId }
+
+                                RadarScreen(
+                                    place = page?.place,
+                                    zone = (page as? PlaceWeatherPage.Ready)?.content?.zone
+                                        ?: ZoneId.systemDefault(),
+                                    language = homeState.settings.language,
+                                    state = radarState,
+                                    isMapSupported = radarViewModel.isMapSupported,
+                                    onBack = {
+                                        if (backStack.size > 1) backStack.removeLastOrNull()
+                                    },
+                                    onAreaVisible = radarViewModel::onAreaVisible,
+                                    onSelectFrame = radarViewModel::select,
+                                    onTogglePlayback = radarViewModel::togglePlayback,
+                                    onRetry = radarViewModel::retry,
                                 )
                             }
 
