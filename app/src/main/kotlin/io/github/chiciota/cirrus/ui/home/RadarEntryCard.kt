@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -17,16 +19,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.ui.components.ChevronRightIcon
+import io.github.chiciota.cirrus.ui.components.keptDrawing
 import io.github.chiciota.cirrus.ui.components.pressNudge
 import io.github.chiciota.cirrus.ui.components.pressScale
 import io.github.chiciota.cirrus.ui.components.sharedPanel
@@ -73,7 +74,9 @@ internal fun RadarEntryCard(
             .semantics { role = Role.Button },
     ) {
         Box(modifier = Modifier.clearAndSetSemantics { contentDescription = "$title, $note" }) {
-            AreaSketch(nearbyBorders, palette, Modifier.matchParentSize())
+            Box(modifier = Modifier.matchParentSize(), contentAlignment = Alignment.CenterEnd) {
+                AreaSketch(nearbyBorders, palette, Modifier.fillMaxWidth(SKETCH_WIDTH).fillMaxHeight())
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth(0.6f)
@@ -85,16 +88,19 @@ internal fun RadarEntryCard(
                 Text(
                     text = buildAnnotatedString {
                         append(title)
+                        append(WORD_JOINER)
                         appendInlineContent(CHEVRON)
                     },
                     inlineContent = mapOf(
                         CHEVRON to InlineTextContent(
                             Placeholder(26.sp, 20.sp, PlaceholderVerticalAlign.TextCenter),
                         ) {
-                            ChevronRightIcon(
-                                tint = palette.onCardPrimary,
-                                modifier = Modifier.padding(start = 4.dp).pressNudge(interactionSource),
-                            )
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+                                ChevronRightIcon(
+                                    tint = palette.onCardPrimary,
+                                    modifier = Modifier.padding(start = 4.dp).pressNudge(interactionSource),
+                                )
+                            }
                         },
                     ),
                     style = MaterialTheme.typography.titleLarge,
@@ -112,40 +118,49 @@ internal fun RadarEntryCard(
 
 private const val CHEVRON = "chevron"
 
+/** Invisible. Without it the chevron could end up alone on the second line. */
+private const val WORD_JOINER = "\u2060"
+
 /** Borders, the place itself and its distance rings. Everything fades away under the text. */
 @Composable
 private fun AreaSketch(borders: List<FloatArray>, palette: AtmospherePalette, modifier: Modifier) {
-    Spacer(
-        modifier = modifier
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithCache {
-                val place = Offset(size.width * 0.77f, size.height * 0.5f)
-                val pxPerKm = 1.dp.toPx() / KM_PER_DP
-                val land = Path().apply {
-                    borders.forEach { line ->
-                        moveTo(place.x + line[0] * pxPerKm, place.y + line[1] * pxPerKm)
-                        for (i in 2 until line.size step 2) {
-                            lineTo(place.x + line[i] * pxPerKm, place.y + line[i + 1] * pxPerKm)
-                        }
-                    }
-                }
-                val border = Stroke(1.dp.toPx(), join = StrokeJoin.Round)
-                val ring = Stroke(1.25.dp.toPx())
-                val fade = Brush.horizontalGradient(
-                    0.46f to Color.Transparent,
-                    0.72f to Color.Black,
-                )
-                onDrawBehind {
-                    drawPath(land, palette.onCardSecondary, alpha = 0.55f, style = border)
-                    RingsKm.forEach { km ->
-                        drawCircle(palette.chartPrimary, km * pxPerKm, place, alpha = 0.6f, style = ring)
-                    }
-                    drawCircle(palette.onCardPrimary, 4.5.dp.toPx(), place)
-                    drawRect(fade, blendMode = BlendMode.DstIn)
-                }
-            },
+    val sketch = Sketch(
+        borders = borders,
+        land = palette.onCardSecondary,
+        rings = palette.chartPrimary,
+        place = palette.onCardPrimary,
     )
+    Spacer(modifier = modifier.keptDrawing(sketch) { drawSketch(sketch) })
 }
 
+private data class Sketch(
+    val borders: List<FloatArray>,
+    val land: Color,
+    val rings: Color,
+    val place: Color,
+)
+
+private fun DrawScope.drawSketch(sketch: Sketch) {
+    val place = Offset(size.width * 0.574f, size.height * 0.5f)
+    val pxPerKm = 1.dp.toPx() / KM_PER_DP
+    val land = Path().apply {
+        sketch.borders.forEach { line ->
+            moveTo(place.x + line[0] * pxPerKm, place.y + line[1] * pxPerKm)
+            for (i in 2 until line.size step 2) {
+                lineTo(place.x + line[i] * pxPerKm, place.y + line[i + 1] * pxPerKm)
+            }
+        }
+    }
+    drawPath(land, sketch.land, alpha = 0.55f, style = Stroke(1.dp.toPx(), join = StrokeJoin.Round))
+    RingsKm.forEach { km ->
+        drawCircle(sketch.rings, km * pxPerKm, place, alpha = 0.6f, style = Stroke(1.25.dp.toPx()))
+    }
+    drawCircle(sketch.place, 4.5.dp.toPx(), place)
+    val fade = Brush.horizontalGradient(0f to Color.Transparent, 0.48f to Color.Black)
+    drawRect(fade, blendMode = BlendMode.DstIn)
+}
+
+/** The sketch covers this share of the card, on the right. */
+private const val SKETCH_WIDTH = 0.54f
 private const val KM_PER_DP = 1.1f
 private val RingsKm = listOf(25f, 50f)
