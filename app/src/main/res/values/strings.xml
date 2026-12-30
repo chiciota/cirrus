@@ -375,11 +375,26 @@
     <string name="notify_forecast_from">Forecast updated %1$s</string>
 
     <!-- Widget and notification settings -->
+    <string name="settings_section_widget">Widget</string>
+    <string name="settings_add_widget">Add a widget</string>
+    <string name="settings_add_widget_desc">Choose small or large, with card or transparent background</string>
+    <string name="home_widget_title">Home screen widget</string>
+    <string name="home_widget_subtitle">Temperature or summary, in several sizes</string>
+    <string name="widget_screen_title">Home screen widget</string>
+    <string name="widget_style_label">Background</string>
+    <string name="widget_style_card">Card</string>
+    <string name="widget_style_translucent">Translucent</string>
+    <string name="widget_style_transparent">Transparent</string>
+    <string name="widget_style_transparent_note">A soft veil keeps the text readable over bright photos.</string>
+    <string name="widget_section_choose">Choose a size</string>
+    <string name="widget_compact_size_note">2×1 · can shrink to 1×1 or grow to 2×2</string>
+    <string name="widget_summary_size_note">4×2 · can shrink to a 4×1 strip or grow taller</string>
+    <string name="widget_pin_action">Add</string>
+    <string name="widget_pin_manual_note">This launcher adds widgets from the home screen: touch and hold an empty space, open Widgets, and choose Cirrus.</string>
     <string name="settings_section_place">City for widget and notifications</string>
     <string name="settings_place_last_known">My location</string>
     <string name="settings_place_last_known_desc">Now %1$s. Updates when you open Cirrus, never in the background.</string>
     <string name="settings_place_empty">Add a city first.</string>
-    <string name="settings_add_widget">Add a widget</string>
     <string name="settings_section_notifications">Notifications</string>
     <string name="settings_morning">Morning summary</string>
     <string name="settings_morning_desc">The day ahead in one line, around the time you choose.</string>

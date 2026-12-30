@@ -53,6 +53,7 @@ import io.github.chiciota.cirrus.ui.radar.RadarScreen
 import io.github.chiciota.cirrus.ui.radar.RadarViewModel
 import io.github.chiciota.cirrus.ui.settings.SettingsScreen
 import io.github.chiciota.cirrus.ui.settings.SettingsViewModel
+import io.github.chiciota.cirrus.ui.settings.WidgetScreen
 import io.github.chiciota.cirrus.ui.theme.CirrusTheme
 import io.github.chiciota.cirrus.ui.theme.LocalAtmospherePalette
 import io.github.chiciota.cirrus.ui.update.UpdateViewModel
@@ -231,6 +232,11 @@ private fun CirrusApp(
                                             backStack.add(CirrusDestination.Radar(placeId))
                                         }
                                     },
+                                    onOpenWidget = {
+                                        if (backStack.lastOrNull() == CirrusDestination.Home) {
+                                            backStack.add(CirrusDestination.Widget)
+                                        }
+                                    },
                                 )
                             }
 
@@ -388,6 +394,11 @@ private fun CirrusApp(
                                     onSelectPressureUnit = settingsViewModel::setPressureUnit,
                                     onSelectWeatherModel = settingsViewModel::setWeatherModel,
                                     onChangeBackground = settingsViewModel::updateBackground,
+                                    onOpenWidget = {
+                                        if (backStack.lastOrNull() == CirrusDestination.Settings) {
+                                            backStack.add(CirrusDestination.Widget)
+                                        }
+                                    },
                                     newVersion = availableUpdate?.version,
                                     onSetUpdateCheck = settingsViewModel::setUpdateCheck,
                                     onOpenReleasePage = openReleasePage,
@@ -395,6 +406,26 @@ private fun CirrusApp(
                                         if (backStack.lastOrNull() == CirrusDestination.Settings) {
                                             backStack.add(CirrusDestination.About)
                                         }
+                                    },
+                                )
+                            }
+
+                            entry<CirrusDestination.Widget> {
+                                val settingsViewModel: SettingsViewModel = viewModel(
+                                    factory = activity.defaultViewModelProviderFactory,
+                                )
+                                val readSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
+                                val settings = readSettings ?: homeState.settings
+                                val previewContent = homeState.pages
+                                    .firstNotNullOfOrNull { (it as? PlaceWeatherPage.Ready)?.content }
+                                WidgetScreen(
+                                    settings = settings,
+                                    previewContent = previewContent,
+                                    onBack = {
+                                        if (backStack.size > 1) backStack.removeLastOrNull()
+                                    },
+                                    onSelectBackground = { chosen ->
+                                        settingsViewModel.updateBackground { it.copy(widgetBackground = chosen) }
                                     },
                                 )
                             }

@@ -4,6 +4,9 @@
     <color name="widget_top">@color/widget_dark_top</color>
     <color name="widget_middle">@color/widget_dark_middle</color>
     <color name="widget_bottom">@color/widget_dark_bottom</color>
+    <color name="widget_translucent_top">@color/widget_translucent_dark_top</color>
+    <color name="widget_translucent_bottom">@color/widget_translucent_dark_bottom</color>
+    <color name="widget_translucent_stroke">@color/widget_translucent_dark_stroke</color>
     <color name="widget_primary">#F3F6F8</color>
     <color name="widget_secondary">#C9D3DB</color>
     <color name="widget_sun">#F8C05A</color>

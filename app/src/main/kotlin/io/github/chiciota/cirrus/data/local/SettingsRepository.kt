@@ -14,6 +14,7 @@ import io.github.chiciota.cirrus.domain.model.PressureUnit
 import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.WeatherModel
+import io.github.chiciota.cirrus.domain.model.WidgetBackground
 import io.github.chiciota.cirrus.domain.model.WindSpeedUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -41,6 +42,7 @@ class SettingsRepository @Inject constructor(
         val defaults = BackgroundSettings()
         return BackgroundSettings(
             fixedPlaceId = prefs[KEY_BACKGROUND_PLACE],
+            widgetBackground = enumByNameOrDefault(prefs[KEY_WIDGET_BACKGROUND], defaults.widgetBackground),
             isMorningSummaryOn = prefs[KEY_MORNING_ON] ?: defaults.isMorningSummaryOn,
             morningMinuteOfDay = prefs[KEY_MORNING_MINUTE]?.takeIf { it in 0 until MINUTES_PER_DAY }
                 ?: defaults.morningMinuteOfDay,
@@ -99,6 +101,7 @@ class SettingsRepository @Inject constructor(
             } else {
                 prefs[KEY_BACKGROUND_PLACE] = fixedPlaceId
             }
+            prefs[KEY_WIDGET_BACKGROUND] = updated.widgetBackground.name
             prefs[KEY_MORNING_ON] = updated.isMorningSummaryOn
             prefs[KEY_MORNING_MINUTE] = updated.morningMinuteOfDay
             prefs[KEY_OFFICIAL_ON] = updated.areOfficialWarningsOn
@@ -125,6 +128,7 @@ class SettingsRepository @Inject constructor(
 
         const val MINUTES_PER_DAY = 24 * 60
         val KEY_BACKGROUND_PLACE = longPreferencesKey("background_place_id")
+        val KEY_WIDGET_BACKGROUND = stringPreferencesKey("widget_background")
         val KEY_MORNING_ON = booleanPreferencesKey("morning_summary_on")
         val KEY_MORNING_MINUTE = intPreferencesKey("morning_summary_minute")
         val KEY_OFFICIAL_ON = booleanPreferencesKey("official_warnings_on")

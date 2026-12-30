@@ -70,6 +70,7 @@ fun SettingsScreen(
     onSelectPressureUnit: (PressureUnit) -> Unit,
     onSelectWeatherModel: (WeatherModel) -> Unit,
     onChangeBackground: (BackgroundChange) -> Unit,
+    onOpenWidget: () -> Unit,
     newVersion: String?,
     onSetUpdateCheck: (Boolean) -> Unit,
     onOpenReleasePage: () -> Unit,
@@ -137,6 +138,13 @@ fun SettingsScreen(
                             onSelect = onSelectTheme,
                         )
                     }
+                }
+
+                item(key = "widget") {
+                    WidgetSection(
+                        palette = palette,
+                        onOpenWidget = onOpenWidget,
+                    )
                 }
 
                 item(key = "place") {

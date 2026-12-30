@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soft borderless veil so dark text stays readable over dark parts of a photo wallpaper. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:centerColor="#30FFFFFF"
+        android:endColor="#00FFFFFF"
+        android:gradientRadius="78%"
+        android:startColor="#5CFFFFFF"
+        android:type="radial" />
+</shape>

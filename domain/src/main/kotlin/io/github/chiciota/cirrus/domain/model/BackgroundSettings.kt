@@ -4,6 +4,7 @@ package io.github.chiciota.cirrus.domain.model
 data class BackgroundSettings(
     /** A saved city, or `null` for the last known location. */
     val fixedPlaceId: Long? = null,
+    val widgetBackground: WidgetBackground = WidgetBackground.CARD,
     val isMorningSummaryOn: Boolean = false,
     /** Local time of the morning summary, as minutes after midnight. */
     val morningMinuteOfDay: Int = DEFAULT_MORNING_MINUTE,
@@ -23,6 +24,18 @@ data class BackgroundSettings(
     companion object {
         const val DEFAULT_MORNING_MINUTE = 7 * 60
     }
+}
+
+/** How the widget sits on the home screen wallpaper. */
+enum class WidgetBackground {
+    /** Solid sky card following the chosen theme. */
+    CARD,
+
+    /** Tinted translucent glass that stays readable over busy wallpapers. */
+    TRANSLUCENT,
+
+    /** No card frame; soft shadow behind text and icons for photo wallpapers. */
+    TRANSPARENT,
 }
 
 enum class RainThreshold(val mmPerHour: Double) {

@@ -11,6 +11,7 @@ import io.github.chiciota.cirrus.domain.model.RainThreshold
 import io.github.chiciota.cirrus.domain.model.TemperatureUnit
 import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.WeatherModel
+import io.github.chiciota.cirrus.domain.model.WidgetBackground
 import io.github.chiciota.cirrus.domain.model.WindSpeedUnit
 import io.github.chiciota.cirrus.domain.model.WindThreshold
 import kotlinx.coroutines.flow.Flow
@@ -67,6 +68,7 @@ class SettingsRepositoryTest {
 
         val chosen = BackgroundSettings(
             fixedPlaceId = 7L,
+            widgetBackground = WidgetBackground.TRANSPARENT,
             isMorningSummaryOn = true,
             morningMinuteOfDay = 6 * 60 + 45,
             areOfficialWarningsOn = true,

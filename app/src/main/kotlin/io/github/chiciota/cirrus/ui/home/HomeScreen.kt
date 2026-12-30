@@ -75,6 +75,7 @@ import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.domain.model.AppSettings
 import io.github.chiciota.cirrus.domain.model.MetricKind
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
+import io.github.chiciota.cirrus.ui.about.EntryRow
 import io.github.chiciota.cirrus.ui.alerts.AlertBanner
 import io.github.chiciota.cirrus.ui.alerts.AlertsUnavailableNote
 import io.github.chiciota.cirrus.ui.alerts.rememberAlertFormatter
@@ -117,6 +118,7 @@ fun HomeScreen(
     onOpenMetric: (placeId: Long, kind: MetricKind, startsWithDays: Boolean) -> Unit,
     onOpenAlerts: (placeId: Long) -> Unit,
     onOpenRadar: (placeId: Long) -> Unit,
+    onOpenWidget: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAtmospherePalette.current
@@ -229,6 +231,7 @@ fun HomeScreen(
                                 },
                                 onOpenAlerts = { onOpenAlerts(placeId) },
                                 onOpenRadar = { onOpenRadar(placeId) },
+                                onOpenWidget = onOpenWidget,
                             )
                         }
                     }
@@ -258,6 +261,7 @@ private fun WeatherContentState(
     onOpenMetric: (kind: MetricKind, startsWithDays: Boolean) -> Unit,
     onOpenAlerts: () -> Unit,
     onOpenRadar: () -> Unit,
+    onOpenWidget: () -> Unit,
 ) {
     val formatter = rememberWeatherFormatter(settings)
     val alertFormatter = rememberAlertFormatter(content.zone, content.alerts.evaluatedAtEpochSeconds)
@@ -393,6 +397,21 @@ private fun WeatherContentState(
                         onOpenMetric = { kind -> onOpenMetric(kind, false) },
                     )
                 }
+            }
+        }
+
+        section(key = "widget_entry") {
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = palette.cardSurface,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                EntryRow(
+                    title = stringResource(R.string.home_widget_title),
+                    text = stringResource(R.string.home_widget_subtitle),
+                    palette = palette,
+                    onClick = onOpenWidget,
+                )
             }
         }
 

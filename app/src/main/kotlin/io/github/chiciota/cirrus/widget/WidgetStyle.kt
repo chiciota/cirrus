@@ -15,6 +15,7 @@ import io.github.chiciota.cirrus.domain.model.ThemePreference
 import io.github.chiciota.cirrus.domain.model.TimeOfDayBucket
 import io.github.chiciota.cirrus.domain.model.WeatherAtmosphere
 import io.github.chiciota.cirrus.domain.model.WeatherVisualGroup
+import io.github.chiciota.cirrus.domain.model.WidgetBackground
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
 import io.github.chiciota.cirrus.ui.theme.WeatherGradients
 import io.github.chiciota.cirrus.widget.WidgetIconRenderer.Layer
@@ -25,24 +26,50 @@ class WidgetColors private constructor(
     val secondary: ColorProvider,
     val iconLayers: Map<Layer, ColorProvider>,
     @param:DrawableRes val background: Int,
+    val isTransparent: Boolean,
 ) {
     companion object {
-        fun resolve(theme: ThemePreference, context: Context): WidgetColors {
+        fun resolve(
+            theme: ThemePreference,
+            widgetBackground: WidgetBackground,
+            context: Context,
+        ): WidgetColors {
             // One sky for all hours: under light clouds neither a sun nor a moon looks out of place.
             val light = WeatherGradients.paletteFor(
                 WeatherAtmosphere(WeatherVisualGroup.CLOUDY, TimeOfDayBucket.DAY),
                 darkTheme = false,
             )
             val dark = WeatherGradients.defaultAtmosphere(darkTheme = true)
+
+            if (widgetBackground == WidgetBackground.TRANSPARENT) {
+                return resolveTransparent(theme, light, dark)
+            }
+
+            val lightBg = if (widgetBackground == WidgetBackground.TRANSLUCENT) {
+                R.drawable.widget_background_translucent_light
+            } else {
+                R.drawable.widget_background_light
+            }
+            val darkBg = if (widgetBackground == WidgetBackground.TRANSLUCENT) {
+                R.drawable.widget_background_translucent_dark
+            } else {
+                R.drawable.widget_background_dark
+            }
+            val systemBg = if (widgetBackground == WidgetBackground.TRANSLUCENT) {
+                R.drawable.widget_background_translucent
+            } else {
+                R.drawable.widget_background
+            }
+
             return when {
-                theme == ThemePreference.LIGHT -> fixed(light, R.drawable.widget_background_light)
-                theme == ThemePreference.DARK -> fixed(dark, R.drawable.widget_background_dark)
+                theme == ThemePreference.LIGHT -> fixed(light, lightBg, isTransparent = false)
+                theme == ThemePreference.DARK -> fixed(dark, darkBg, isTransparent = false)
 
                 // Only newer launchers can switch the colors of a widget that is already drawn.
                 Build.VERSION.SDK_INT < Build.VERSION_CODES.S -> if (isNight(context)) {
-                    fixed(dark, R.drawable.widget_background_dark)
+                    fixed(dark, darkBg, isTransparent = false)
                 } else {
-                    fixed(light, R.drawable.widget_background_light)
+                    fixed(light, lightBg, isTransparent = false)
                 }
 
                 else -> WidgetColors(
@@ -51,16 +78,48 @@ class WidgetColors private constructor(
                     iconLayers = Layer.entries.associateWith {
                         ColorProvider(day = light.markOf(it), night = dark.markOf(it))
                     },
-                    background = R.drawable.widget_background,
+                    background = systemBg,
+                    isTransparent = false,
                 )
             }
         }
 
-        private fun fixed(palette: AtmospherePalette, @DrawableRes background: Int) = WidgetColors(
+        /**
+         * Over photo wallpapers, white text with a soft dark veil stays readable across both light
+         * and dark photos unless the user explicitly chose the light theme.
+         */
+        private fun resolveTransparent(
+            theme: ThemePreference,
+            light: AtmospherePalette,
+            dark: AtmospherePalette,
+        ): WidgetColors = if (theme == ThemePreference.LIGHT) {
+            WidgetColors(
+                primary = ColorProvider(light.onBackdropPrimary),
+                secondary = ColorProvider(Color(0xFF23323D)),
+                iconLayers = Layer.entries.associateWith { ColorProvider(light.markOf(it)) },
+                background = R.drawable.widget_background_transparent_light,
+                isTransparent = true,
+            )
+        } else {
+            WidgetColors(
+                primary = ColorProvider(Color.White),
+                secondary = ColorProvider(Color(0xFFE8EEF2)),
+                iconLayers = Layer.entries.associateWith { ColorProvider(dark.markOf(it)) },
+                background = R.drawable.widget_background_transparent_dark,
+                isTransparent = true,
+            )
+        }
+
+        private fun fixed(
+            palette: AtmospherePalette,
+            @DrawableRes background: Int,
+            isTransparent: Boolean,
+        ) = WidgetColors(
             primary = ColorProvider(palette.onBackdropPrimary),
             secondary = ColorProvider(palette.onBackdropSecondary),
             iconLayers = Layer.entries.associateWith { ColorProvider(palette.markOf(it)) },
             background = background,
+            isTransparent = isTransparent,
         )
 
         private fun AtmospherePalette.markOf(layer: Layer): Color = when (layer) {

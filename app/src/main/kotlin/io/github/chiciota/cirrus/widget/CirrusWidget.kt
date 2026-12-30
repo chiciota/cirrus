@@ -46,6 +46,9 @@ import io.github.chiciota.cirrus.R
 import io.github.chiciota.cirrus.background.BackgroundEntryPoint
 import io.github.chiciota.cirrus.background.LaunchTarget
 import io.github.chiciota.cirrus.data.local.AppLocaleManager
+import io.github.chiciota.cirrus.domain.WidgetLayout
+import io.github.chiciota.cirrus.domain.WidgetLayoutMode
+import io.github.chiciota.cirrus.domain.WidgetLayoutSpec
 import io.github.chiciota.cirrus.ui.alerts.AlertFormatter
 import io.github.chiciota.cirrus.ui.components.SummaryFormatter
 import io.github.chiciota.cirrus.ui.components.WeatherFormatter
@@ -55,8 +58,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 
 /**
- * One widget with two layouts. The launcher offers it in two sizes, and either of them changes its
- * layout when it is resized.
+ * One widget that adapts to every launcher size, from a 1x1 tile or a 4x1 top strip to a tall
+ * 4x3 forecast card.
  */
 class CirrusWidget : GlanceAppWidget() {
 
@@ -76,8 +79,16 @@ class CirrusWidget : GlanceAppWidget() {
 private class WidgetScope(baseContext: Context, state: WidgetState) {
     val context: Context = AppLocaleManager.localizedContext(baseContext, state.settings.language)
     val locale: Locale = Locale.forLanguageTag(state.settings.language.tag)
-    val colors: WidgetColors = WidgetColors.resolve(state.settings.theme, baseContext)
+    val colors: WidgetColors = WidgetColors.resolve(
+        theme = state.settings.theme,
+        widgetBackground = state.settings.background.widgetBackground,
+        context = baseContext,
+    )
     val weather = WeatherFormatter(context.resources, state.settings, locale)
+
+    /** Slightly firmer weight over transparent photo wallpapers so thin strokes stay crisp. */
+    val secondaryWeight: FontWeight
+        get() = if (colors.isTransparent) FontWeight.Medium else FontWeight.Normal
 
     fun string(id: Int, vararg arguments: Any): String = context.getString(id, *arguments)
 }
@@ -101,10 +112,15 @@ private fun WidgetRoot(state: WidgetState) {
             is WidgetState.NoForecast ->
                 Message(state.place.name, scope.string(R.string.widget_no_forecast), scope)
 
-            is WidgetState.Ready -> if (size.width >= SUMMARY_MIN_WIDTH && size.height >= SUMMARY_MIN_HEIGHT) {
-                SummaryLayout(state, scope)
-            } else {
-                CompactLayout(state, scope)
+            is WidgetState.Ready -> {
+                val spec = WidgetLayout.choose(size.width.value, size.height.value)
+                when (spec.mode) {
+                    WidgetLayoutMode.MINI -> MiniLayout(state, spec, scope)
+                    WidgetLayoutMode.COMPACT -> CompactLayout(state, scope)
+                    WidgetLayoutMode.SQUARE -> SquareLayout(state, spec, scope)
+                    WidgetLayoutMode.STRIP -> StripLayout(state, spec, scope)
+                    WidgetLayoutMode.SUMMARY -> SummaryLayout(state, spec, scope)
+                }
             }
         }
     }
@@ -129,11 +145,45 @@ private fun Message(title: String?, text: String, scope: WidgetScope) {
         if (title != null) {
             WidgetText(title, scale.size(14f), scope.colors.primary, weight = FontWeight.Medium)
         }
-        WidgetText(text, scale.size(13f), scope.colors.secondary, maxLines = 3, align = TextAlign.Center)
+        WidgetText(
+            text = text,
+            size = scale.size(13f),
+            color = scope.colors.secondary,
+            weight = scope.secondaryWeight,
+            maxLines = 3,
+            align = TextAlign.Center,
+        )
     }
 }
 
-/** Icon and temperature, with the city underneath. */
+/** Tight 1x1 tile: icon and temperature stacked, with the city when there is vertical room. */
+@Composable
+private fun MiniLayout(state: WidgetState.Ready, spec: WidgetLayoutSpec, scope: WidgetScope) {
+    val size = LocalSize.current
+    val scale = WidgetTextScale(
+        scope.context,
+        maxScale = minOf(size.height.value / 72f, size.width.value / 76f),
+    )
+    Column(
+        modifier = GlanceModifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        WeatherIcon(state.weatherCode, state.isDay, if (spec.showCity) 26.dp else 22.dp, scope)
+        Temperature(state.temperatureC, scale.size(if (spec.showCity) 24f else 22f), scope)
+        if (spec.showCity) {
+            WidgetText(
+                text = state.place.name,
+                size = scale.size(11f),
+                color = scope.colors.secondary,
+                weight = FontWeight.Medium,
+                align = TextAlign.Center,
+            )
+        }
+    }
+}
+
+/** Classic 2x1 tile: icon and temperature, with the city underneath. */
 @Composable
 private fun CompactLayout(state: WidgetState.Ready, scope: WidgetScope) {
     val size = LocalSize.current
@@ -160,15 +210,82 @@ private fun CompactLayout(state: WidgetState.Ready, scope: WidgetScope) {
     }
 }
 
-/** Current conditions with the one-line summary, and the next hours below. */
+/** Roughly 2x2 square: icon and temperature at the top, city and summary underneath. */
 @Composable
-private fun SummaryLayout(state: WidgetState.Ready, scope: WidgetScope) {
+private fun SquareLayout(state: WidgetState.Ready, spec: WidgetLayoutSpec, scope: WidgetScope) {
     val size = LocalSize.current
-    val isTall = size.height >= TALL_MIN_HEIGHT
-    val showsHours = size.height >= HOURS_MIN_HEIGHT
     val scale = WidgetTextScale(
         scope.context,
-        maxScale = if (showsHours) (size.height.value - 60f) / 90f else size.height.value / 84f,
+        maxScale = minOf(size.height.value / 128f, size.width.value / 140f),
+    )
+    Column(
+        modifier = GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            WeatherIcon(state.weatherCode, state.isDay, 34.dp, scope)
+            Spacer(GlanceModifier.width(6.dp))
+            Temperature(state.temperatureC, scale.size(34f), scope)
+        }
+        Spacer(GlanceModifier.height(4.dp))
+        WidgetText(
+            text = placeLabel(state, scope),
+            size = scale.size(13f),
+            color = scope.colors.primary,
+            weight = FontWeight.Medium,
+        )
+        WidgetText(
+            text = formattedSummary(state, scope),
+            size = scale.size(12f),
+            color = scope.colors.secondary,
+            weight = scope.secondaryWeight,
+            maxLines = spec.summaryMaxLines,
+        )
+    }
+}
+
+/** Wide 3x1 or 4x1 banner, suited for top-of-screen slots and minimal launchers. */
+@Composable
+private fun StripLayout(state: WidgetState.Ready, spec: WidgetLayoutSpec, scope: WidgetScope) {
+    val size = LocalSize.current
+    val scale = WidgetTextScale(
+        scope.context,
+        maxScale = minOf(size.height.value / 68f, size.width.value / 240f),
+    )
+    val horizontalPadding = if (scope.colors.isTransparent) 10.dp else 14.dp
+    Row(
+        modifier = GlanceModifier.fillMaxSize().padding(horizontal = horizontalPadding, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        WeatherIcon(state.weatherCode, state.isDay, 34.dp, scope)
+        Spacer(GlanceModifier.width(6.dp))
+        Temperature(state.temperatureC, scale.size(32f), scope)
+        Spacer(GlanceModifier.width(12.dp))
+        Column(modifier = GlanceModifier.defaultWeight()) {
+            WidgetText(
+                text = placeLabel(state, scope),
+                size = scale.size(13f),
+                color = scope.colors.primary,
+                weight = FontWeight.Medium,
+            )
+            WidgetText(
+                text = formattedSummary(state, scope),
+                size = scale.size(12f),
+                color = scope.colors.secondary,
+                weight = scope.secondaryWeight,
+                maxLines = spec.summaryMaxLines,
+            )
+        }
+    }
+}
+
+/** Current conditions with the one-line summary, and the next hours below. */
+@Composable
+private fun SummaryLayout(state: WidgetState.Ready, spec: WidgetLayoutSpec, scope: WidgetScope) {
+    val size = LocalSize.current
+    val scale = WidgetTextScale(
+        scope.context,
+        maxScale = if (spec.showHours) (size.height.value - 60f) / 90f else size.height.value / 84f,
     )
     Column(
         modifier = GlanceModifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -178,9 +295,9 @@ private fun SummaryLayout(state: WidgetState.Ready, scope: WidgetScope) {
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            WeatherIcon(state.weatherCode, state.isDay, if (isTall) 48.dp else 40.dp, scope)
+            WeatherIcon(state.weatherCode, state.isDay, if (spec.isTall) 48.dp else 40.dp, scope)
             Spacer(GlanceModifier.width(8.dp))
-            Temperature(state.temperatureC, scale.size(if (isTall) 44f else 36f), scope)
+            Temperature(state.temperatureC, scale.size(if (spec.isTall) 44f else 36f), scope)
             Spacer(GlanceModifier.width(14.dp))
             Column(modifier = GlanceModifier.defaultWeight()) {
                 WidgetText(
@@ -190,20 +307,16 @@ private fun SummaryLayout(state: WidgetState.Ready, scope: WidgetScope) {
                     weight = FontWeight.Medium,
                 )
                 WidgetText(
-                    text = SummaryFormatter.format(
-                        context = scope.context,
-                        summary = state.summary,
-                        temperatureUnit = state.settings.temperatureUnit,
-                        locale = scope.locale,
-                    ),
+                    text = formattedSummary(state, scope),
                     size = scale.size(13f),
                     color = scope.colors.secondary,
-                    maxLines = if (isTall) 3 else 2,
+                    weight = scope.secondaryWeight,
+                    maxLines = spec.summaryMaxLines,
                 )
             }
         }
-        if (showsHours && state.hours.isNotEmpty()) {
-            Spacer(if (isTall) GlanceModifier.defaultWeight() else GlanceModifier.height(8.dp))
+        if (spec.showHours && state.hours.isNotEmpty()) {
+            Spacer(if (spec.isTall) GlanceModifier.defaultWeight() else GlanceModifier.height(8.dp))
             HoursRow(state.hours, scale, scope)
         }
     }
@@ -219,7 +332,12 @@ private fun HoursRow(hours: List<WidgetHour>, scale: WidgetTextScale, scope: Wid
                 modifier = GlanceModifier.defaultWeight(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                WidgetText(scope.weather.hour(hour.hourOfDay), scale.size(12f), scope.colors.secondary)
+                WidgetText(
+                    text = scope.weather.hour(hour.hourOfDay),
+                    size = scale.size(12f),
+                    color = scope.colors.secondary,
+                    weight = scope.secondaryWeight,
+                )
                 WeatherIcon(hour.weatherCode, hour.isDay, 26.dp, scope)
                 WidgetText(
                     text = scope.weather.temperature(hour.temperatureC),
@@ -233,6 +351,14 @@ private fun HoursRow(hours: List<WidgetHour>, scale: WidgetTextScale, scope: Wid
 }
 
 private fun WidgetScope.fontScale(): Float = context.resources.configuration.fontScale
+
+private fun formattedSummary(state: WidgetState.Ready, scope: WidgetScope): String =
+    SummaryFormatter.format(
+        context = scope.context,
+        summary = state.summary,
+        temperatureUnit = state.settings.temperatureUnit,
+        locale = scope.locale,
+    )
 
 /** The city is always named, because it can differ from where the phone is right now. */
 private fun placeLabel(state: WidgetState.Ready, scope: WidgetScope): String {
@@ -250,7 +376,7 @@ private fun Temperature(celsius: Double?, size: TextUnit, scope: WidgetScope) {
         style = TextStyle(
             color = scope.colors.primary,
             fontSize = size,
-            fontFamily = FontFamily("sans-serif-light"),
+            fontFamily = FontFamily(if (scope.colors.isTransparent) "sans-serif" else "sans-serif-light"),
         ),
     )
 }
@@ -289,8 +415,3 @@ private fun WidgetText(
         style = TextStyle(color = color, fontSize = size, fontWeight = weight, textAlign = align),
     )
 }
-
-private val SUMMARY_MIN_WIDTH = 220.dp
-private val SUMMARY_MIN_HEIGHT = 84.dp
-private val HOURS_MIN_HEIGHT = 138.dp
-private val TALL_MIN_HEIGHT = 180.dp

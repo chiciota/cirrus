@@ -43,7 +43,9 @@ class BackgroundCoordinator @Inject constructor(
                 .collect { LaunchTheme.apply(context, it) }
         }
         scope.launch {
-            settingsRepository.settings.map { it.background }.distinctUntilChanged()
+            settingsRepository.settings
+                .map { it.background.copy(widgetBackground = io.github.chiciota.cirrus.domain.model.WidgetBackground.CARD) }
+                .distinctUntilChanged()
                 .withIndex()
                 .collect { (index, background) ->
                     scheduler.sync()

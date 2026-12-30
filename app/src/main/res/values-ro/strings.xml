@@ -376,11 +376,26 @@
     <string name="notify_forecast_from">Prognoză actualizată %1$s</string>
 
     <!-- Widget and notification settings -->
+    <string name="settings_section_widget">Widget</string>
+    <string name="settings_add_widget">Adaugă un widget</string>
+    <string name="settings_add_widget_desc">Alege mic sau mare, cu card sau fundal transparent</string>
+    <string name="home_widget_title">Widget pe ecranul de pornire</string>
+    <string name="home_widget_subtitle">Temperatură sau rezumat, în mai multe mărimi</string>
+    <string name="widget_screen_title">Widget pe ecran</string>
+    <string name="widget_style_label">Fundal</string>
+    <string name="widget_style_card">Card</string>
+    <string name="widget_style_translucent">Translucid</string>
+    <string name="widget_style_transparent">Transparent</string>
+    <string name="widget_style_transparent_note">Un voal discret păstrează textul lizibil peste poze luminoase.</string>
+    <string name="widget_section_choose">Alege mărimea</string>
+    <string name="widget_compact_size_note">2×1 · se poate micșora la 1×1 sau mări la 2×2</string>
+    <string name="widget_summary_size_note">4×2 · se poate strânge într-o bandă 4×1 sau mări</string>
+    <string name="widget_pin_action">Adaugă</string>
+    <string name="widget_pin_manual_note">Acest launcher adaugă widgeturi de pe ecranul de pornire: ține apăsat pe un loc gol, deschide Widgeturi și alege Cirrus.</string>
     <string name="settings_section_place">Orașul pentru widget și notificări</string>
     <string name="settings_place_last_known">Locația mea</string>
     <string name="settings_place_last_known_desc">Acum %1$s. Se actualizează când deschizi Cirrus, niciodată în fundal.</string>
     <string name="settings_place_empty">Adaugă întâi un oraș.</string>
-    <string name="settings_add_widget">Adaugă un widget</string>
     <string name="settings_section_notifications">Notificări</string>
     <string name="settings_morning">Rezumatul de dimineață</string>
     <string name="settings_morning_desc">Ziua pe scurt, într-un rând, în jurul orei alese.</string>

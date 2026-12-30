@@ -2,8 +2,6 @@ package io.github.chiciota.cirrus.ui.settings
 
 import android.Manifest
 import android.app.Activity
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -68,12 +66,26 @@ import io.github.chiciota.cirrus.ui.components.SoftTextButton
 import io.github.chiciota.cirrus.ui.components.WeatherFormatter
 import io.github.chiciota.cirrus.ui.components.withoutUnit
 import io.github.chiciota.cirrus.ui.theme.AtmospherePalette
-import io.github.chiciota.cirrus.widget.SummaryWidgetReceiver
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 typealias BackgroundChange = (BackgroundSettings) -> BackgroundSettings
+
+@Composable
+internal fun WidgetSection(
+    palette: AtmospherePalette,
+    onOpenWidget: () -> Unit,
+) {
+    SettingsGroup(title = stringResource(R.string.settings_section_widget), palette = palette) {
+        EntryRow(
+            title = stringResource(R.string.settings_add_widget),
+            text = stringResource(R.string.settings_add_widget_desc),
+            palette = palette,
+            onClick = onOpenWidget,
+        )
+    }
+}
 
 /** Which city the widget and the notifications are about. */
 @Composable
@@ -83,7 +95,6 @@ internal fun BackgroundPlaceSection(
     palette: AtmospherePalette,
     onChange: (BackgroundChange) -> Unit,
 ) {
-    val context = LocalContext.current
     SettingsGroup(title = stringResource(R.string.settings_section_place), palette = palette) {
         val fallback = BackgroundPlaceSelector.select(places, fixedPlaceId = null)
         if (fallback == null) {
@@ -107,10 +118,6 @@ internal fun BackgroundPlaceSection(
                     onClick = { onChange { it.copy(fixedPlaceId = place.id) } },
                 )
             }
-        }
-        if (remember(context) { canPinWidget(context) }) {
-            RowDivider(palette)
-            EntryRow(stringResource(R.string.settings_add_widget), text = null, palette) { pinWidget(context) }
         }
     }
 }
@@ -415,11 +422,3 @@ private fun openAppDetails(context: Context) = context.startActivity(
 
 private fun Intent.addNewTaskFlagOutsideActivity(context: Context): Intent =
     if (context is Activity) this else addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-private fun canPinWidget(context: Context): Boolean =
-    AppWidgetManager.getInstance(context)?.isRequestPinAppWidgetSupported == true
-
-private fun pinWidget(context: Context) {
-    AppWidgetManager.getInstance(context)
-        ?.requestPinAppWidget(ComponentName(context, SummaryWidgetReceiver::class.java), null, null)
-}

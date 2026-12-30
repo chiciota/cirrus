@@ -16,6 +16,9 @@ sealed interface CirrusDestination : NavKey {
     data object Settings : CirrusDestination
 
     @Serializable
+    data object Widget : CirrusDestination
+
+    @Serializable
     data object About : CirrusDestination
 
     @Serializable
