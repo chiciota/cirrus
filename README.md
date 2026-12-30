@@ -81,6 +81,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to help and [CHANGELOG.md](CHANGELOG.md) 
 - Map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, through [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/)
 - County borders: [geoBoundaries](https://www.geoboundaries.org/), CC BY 4.0
 
+## Contributors
+
+- [@chiciota](https://github.com/chiciota) — creator, direction and on-device testing
+- Claude (Anthropic) and Antigravity / Gemini (Google) — code, tests and release engineering
+
 ## License
 
 [GNU General Public License v3.0](LICENSE)

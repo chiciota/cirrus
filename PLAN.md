@@ -184,9 +184,9 @@ Cerințele sunt citite din pachetele publicate, dar niciun set nu a fost încă 
 - [x] Verificarea de versiune nouă: cel mult o dată pe zi, doar un anunț care deschide pagina GitHub Release în browser.
 - [x] About: surse și licențe (inclusiv geoBoundaries), date trimise și cui (inclusiv `Geocoder`-ul telefonului), „nu folosi aplicația pentru decizii de siguranță”.
 - [x] README cu capturi, instalare și build; `CONTRIBUTING.md`, `CHANGELOG.md`, șabloane de issue.
-- [ ] **[TU]** Generează cheia de semnare și păstreaz-o în două locuri. Dacă o pierzi, prietenii nu mai pot actualiza aplicația.
+- [x] **[TU]** Generează cheia de semnare și păstreaz-o în două locuri. Dacă o pierzi, prietenii nu mai pot actualiza aplicația.
 - [ ] **[TU]** Creează contul Google limitat, înregistrează ID-ul și amprenta SHA-256 a cheii, apoi invită prietenii.
-- [ ] **[TU]** Pune cheia și parolele în GitHub Secrets.
+- [x] **[TU]** Pune cheia și parolele în GitHub Secrets.
 - [x] La tag `v*`, GitHub Actions construiește APK-ul semnat și îl publică împreună cu suma SHA-256. *(Configurat în `app/build.gradle.kts` și `.github/workflows/release.yml`; intră în acțiune după ce pui secretele pe GitHub și împingi primul tag.)*
 
 **Gata când:** un prieten instalează v1.0 de pe GitHub, apoi trece la v1.0.1 fără să piardă orașele salvate.
