@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -24,12 +25,41 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        val keystoreProps = Properties().apply {
+            val file = rootProject.file("keystore.properties")
+            if (file.isFile) file.inputStream().use(::load)
+        }
+        val storePath = System.getenv("CIRRUS_KEYSTORE_PATH")
+            ?: keystoreProps.getProperty("storeFile")
+        val storePass = System.getenv("CIRRUS_KEYSTORE_PASSWORD")
+            ?: keystoreProps.getProperty("storePassword")
+        val keyAliasValue = System.getenv("CIRRUS_KEY_ALIAS")
+            ?: keystoreProps.getProperty("keyAlias")
+        val keyPass = System.getenv("CIRRUS_KEY_PASSWORD")
+            ?: keystoreProps.getProperty("keyPassword")
+
+        if (!storePath.isNullOrBlank() &&
+            !storePass.isNullOrBlank() &&
+            !keyAliasValue.isNullOrBlank() &&
+            !keyPass.isNullOrBlank()
+        ) {
+            create("release") {
+                storeFile = rootProject.file(storePath)
+                storePassword = storePass
+                keyAlias = keyAliasValue
+                keyPassword = keyPass
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // Recent phones and the emulator.
             ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
             // The map library is native code. Phones are ARM, so the x86 copies would only add size.
             ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             isMinifyEnabled = true
